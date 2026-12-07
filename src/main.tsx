@@ -13,7 +13,6 @@
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.tsx";
-import App1 from "./App1.tsx";
 
 const root = createRoot(document.getElementById("root")!);
 root.render(<App />);
