@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Only the people listed below can read or write anything. Everyone else, including anybody who
+// finds your Firebase config in the website's source, gets "permission denied".
+//
+// HOW TO ADD YOURSELF AND YOUR FRIEND
+//   Firebase console > Authentication > Users > copy the "User UID" of each account,
+//   paste both into the list below, then publish these rules
+//   (Firestore Database > Rules > Publish, or:  npx firebase-tools deploy --only firestore:rules).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.uid in [
+        'oVqHk8HhfvhwuCpAyYGbCSv1euE2',
+        '1ikwh11UAaZwKKTjtvVVkBMtjpt1'
+      ];
+    }
+
+    // The audit trail can be added to and read, but never edited or deleted.
+    match /adminLogs/{id} {
+      allow read, create: if isAdmin();
+    }
+
+    // Everything the dashboard stores.
+    match /{collection}/{id} {
+      allow read, write: if isAdmin()
+        && collection in ['customers', 'plans', 'subscriptions', 'payments', 'accessKeys', 'servers', 'meta'];
+    }
+  }
+}
