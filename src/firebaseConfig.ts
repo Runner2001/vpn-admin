@@ -12,6 +12,3 @@ export const firebaseConfig = {
   messagingSenderId: "199297377861",
   appId: "1:199297377861:web:a4d4ea347838a22a3be52c"
 };
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
