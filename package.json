@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "security:check": "node scripts/security-audit.mjs",
+    "test:security": "node --test tests/security/security-audit.test.mjs",
+    "test:security:rules": "firebase emulators:exec --only firestore \"node --test tests/security/firestore.rules.test.mjs\""
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
