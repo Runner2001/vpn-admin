@@ -131,6 +131,25 @@ function parsePayment(body: Partial<PaymentInput>): PaymentInput {
   return { plan_id, amount, method };
 }
 
+function parsePlanInput(data: { name: string; price: number; duration: number; dataLimit: number }) {
+  const name = String(data?.name || "").trim();
+  const price = Number(data?.price);
+  const duration = Number(data?.duration);
+  const dataLimit = Number(data?.dataLimit || 0);
+  if (
+    !name ||
+    !Number.isFinite(price) ||
+    price < 0 ||
+    !Number.isInteger(duration) ||
+    duration <= 0 ||
+    !Number.isInteger(dataLimit) ||
+    dataLimit < 0
+  ) {
+    fail(400, "Valid name, price, whole-number duration (days) and whole-number data limit (GB) are required");
+  }
+  return { name, price, duration, dataLimit };
+}
+
 // null = left blank, NaN = invalid, otherwise the number
 function parseOptionalNumber(value: unknown, opts: { min: number; max?: number; integer?: boolean }): number | null {
   if (value === undefined || value === null || value === "") return null;
@@ -616,21 +635,60 @@ export const api = {
   }),
 
   createPlan: guarded(async (data: { name: string; price: number; duration: number; dataLimit: number }) => {
-    const name = String(data?.name || "").trim();
-    const price = Number(data?.price);
-    const duration = Number(data?.duration);
-    const dataLimit = Number(data?.dataLimit || 0);
-    if (!name || !(price >= 0) || !Number.isInteger(duration) || duration <= 0 || !Number.isInteger(dataLimit) || dataLimit < 0) {
-      fail(400, "Valid name, price, whole-number duration (days) and whole-number data limit (GB) are required");
-    }
+    const parsed = parsePlanInput(data);
 
     const id = await runTransaction(db, async (tx) => {
       const ids = await allocate(tx, ["plans"]);
-      tx.set(doc(db, "plans", String(ids.plans)), { name, price, duration, dataLimit, createdAt: nowIso() });
+      tx.set(doc(db, "plans", String(ids.plans)), { ...parsed, createdAt: nowIso() });
       return ids.plans;
     });
     invalidate();
-    return { id, name, price, duration, dataLimit };
+    return { id, ...parsed };
+  }),
+
+  updatePlan: guarded(
+    async (id: string | number, data: { name: string; price: number; duration: number; dataLimit: number }) => {
+      const pid = Number(id);
+      if (!Number.isInteger(pid) || pid <= 0) fail(400, "Invalid plan id");
+      const existing = await getRow("plans", pid);
+      if (!existing) fail(404, "Plan not found");
+
+      const parsed = parsePlanInput(data);
+      const batch = writeBatch(db);
+      batch.update(doc(db, "plans", String(pid)), { ...parsed, updatedAt: nowIso() });
+      batch.set(
+        doc(collection(db, "adminLogs")),
+        logAction("update_plan", "plan", pid, `Updated plan "${parsed.name}"`)
+      );
+      await batch.commit();
+      invalidate();
+      return { id: pid, ...parsed };
+    }
+  ),
+
+  deletePlan: guarded(async (id: string | number) => {
+    const pid = Number(id);
+    if (!Number.isInteger(pid) || pid <= 0) fail(400, "Invalid plan id");
+    const existing = await getRow("plans", pid);
+    if (!existing) fail(404, "Plan not found");
+
+    const [subs, payments] = await Promise.all([
+      queryRows("subscriptions", "planId", pid),
+      queryRows("payments", "planId", pid),
+    ]);
+    if (subs.length > 0 || payments.length > 0) {
+      fail(409, "Cannot delete this plan because existing subscriptions or payments reference it.");
+    }
+
+    const batch = writeBatch(db);
+    batch.delete(doc(db, "plans", String(pid)));
+    batch.set(
+      doc(collection(db, "adminLogs")),
+      logAction("delete_plan", "plan", pid, `Deleted plan "${existing.name}"`)
+    );
+    await batch.commit();
+    invalidate();
+    return { id: pid };
   }),
 
   /* ---------- payments ---------- */

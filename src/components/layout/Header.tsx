@@ -1,0 +1,46 @@
+import { Bell, Menu, Search } from "lucide-react";
+
+interface HeaderProps {
+  title: string;
+  search: string;
+  setSearch: (value: string) => void;
+  setOpen: (open: boolean) => void;
+}
+
+/**
+ * Top bar with mobile drawer toggle, current page title, and global search input.
+ */
+export function Header({ title, search, setSearch, setOpen }: HeaderProps) {
+  return (
+    <header className="bg-white border-b border-gray-200 h-20 px-5 lg:px-8 flex items-center justify-between">
+      <div className="flex items-center gap-4">
+        <button className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
+          <Menu size={23} />
+        </button>
+
+        <div>
+          <h2 className="font-bold text-xl text-slate-800">{title}</h2>
+          <p className="text-xs text-gray-500">VPN Admin / {title}</p>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <div className="hidden md:flex items-center bg-gray-100 px-3 py-2 rounded-lg">
+          <Search size={17} className="text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="bg-transparent outline-none ml-2 text-sm w-44"
+          />
+        </div>
+
+        <button className="relative text-gray-500" aria-label="Notifications">
+          <Bell size={21} />
+          <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full" />
+        </button>
+      </div>
+    </header>
+  );
+}
