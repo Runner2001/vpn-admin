@@ -112,6 +112,7 @@ export default function App() {
                 element={
                   <SubscriptionsPage
                     search={search}
+                    onNotice={setNotice}
                     onError={setError}
                     onAuthError={handleLogout}
                   />
@@ -131,13 +132,23 @@ export default function App() {
               <Route
                 path="/payments"
                 element={
-                  <PaymentsPage search={search} onError={setError} onAuthError={handleLogout} />
+                  <PaymentsPage
+                    search={search}
+                    onNotice={setNotice}
+                    onError={setError}
+                    onAuthError={handleLogout}
+                  />
                 }
               />
               <Route
                 path="/access-keys"
                 element={
-                  <AccessKeysPage search={search} onError={setError} onAuthError={handleLogout} />
+                  <AccessKeysPage
+                    search={search}
+                    onNotice={setNotice}
+                    onError={setError}
+                    onAuthError={handleLogout}
+                  />
                 }
               />
               <Route

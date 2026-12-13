@@ -3,10 +3,46 @@
  * Kept aligned with the shapes returned by `src/services/api.ts`.
  */
 
+export interface DashboardDateRange {
+  startDate?: string; // YYYY-MM-DD (inclusive)
+  endDate?: string;   // YYYY-MM-DD (inclusive)
+}
+
+export interface RevenueBreakdownItem {
+  label: string;
+  amount: number;
+  count: number;
+}
+
+export interface RecentPaymentSummary {
+  id: string | number;
+  customer: string;
+  plan: string;
+  type: string;
+  amount: number;
+  method: string;
+  date: string;
+  status: string;
+}
+
+export interface ExpiringSubscriptionSummary {
+  id: string | number;
+  customer: string;
+  plan: string;
+  expiryDate: string;
+  daysLeft: number;
+  status: string;
+}
+
 export interface DashboardStats {
   totalCustomers: number;
+  newCustomers: number;
   activeSubscriptions: number;
+  expiredSubscriptions: number;
   totalRevenue: number;
+  confirmedPaymentsCount: number;
+  pendingRevenue: number;
+  pendingPaymentsCount: number;
   expiringSoon: number;
 }
 
@@ -22,6 +58,10 @@ export interface RecentSubscription {
 export interface DashboardResponse {
   stats: DashboardStats;
   recentSubscriptions: RecentSubscription[];
+  recentPayments: RecentPaymentSummary[];
+  expiringSubscriptions: ExpiringSubscriptionSummary[];
+  revenueByMethod: RevenueBreakdownItem[];
+  revenueByPlan: RevenueBreakdownItem[];
 }
 
 export interface CustomerItem {
@@ -42,9 +82,11 @@ export interface SubscriptionItem {
   id: string | number;
   customer: string;
   plan: string;
+  planId?: number;
   startDate: string;
   expiryDate: string;
   status: string;
+  rawStatus?: string;
 }
 
 export interface PlanItem {
@@ -59,16 +101,19 @@ export interface PaymentItem {
   id: string | number;
   customer: string;
   plan?: string | null;
+  planId?: number | null;
   type?: string;
   amount: number;
   method: string;
   date: string;
   status: string;
+  rawStatus?: string;
 }
 
 export interface AccessKeyItem {
   id: string | number;
   customer: string;
+  keyName?: string | null;
   outlineKeyId: string;
   accessUrl?: string | null;
   serverId?: number;

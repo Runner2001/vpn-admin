@@ -49,10 +49,14 @@ vpn-admin/
 │   │   │   ├── Sidebar.tsx           # Collapsible navigation sidebar using <NavLink>
 │   │   │   └── Header.tsx            # Top bar with mobile menu button, page title, and search
 │   │   ├── modals/
-│   │   │   ├── CustomerModal.tsx     # Add Customer & Renew Subscription modal
-│   │   │   ├── PlanModal.tsx         # Create Plan modal
-│   │   │   ├── ServerModal.tsx       # Add / Edit Outline Server modal + self-signed cert helper
-│   │   │   └── KeyDeliveryModal.tsx  # Post-payment modal showing ss:// access URL & copy button
+│   │   │   ├── CustomerModal.tsx         # Add Customer & Renew Subscription modal
+│   │   │   ├── EditCustomerModal.tsx     # Edit customer name, phone, and status
+│   │   │   ├── EditKeyModal.tsx          # Rename Outline key & update data limit (GB)
+│   │   │   ├── EditPaymentModal.tsx      # Edit payment plan, amount, method, type, status
+│   │   │   ├── EditSubscriptionModal.tsx # Edit subscription plan, dates, and status
+│   │   │   ├── PlanModal.tsx             # Create / Edit Plan modal
+│   │   │   ├── ServerModal.tsx           # Add / Edit Outline Server modal + self-signed cert helper
+│   │   │   └── KeyDeliveryModal.tsx      # Post-payment modal showing ss:// access URL & copy button
 │   │   └── ui/
 │   │       ├── AlertBanner.tsx       # Dismissible success / error banner
 │   │       ├── LoadingCard.tsx       # Consistent page/suspense loading placeholder
@@ -62,12 +66,12 @@ vpn-admin/
 │   │       ├── Table.tsx             # Reusable horizontally-scrollable table
 │   │       └── UsageCell.tsx         # Data usage progress bar (used / limit / remaining GB)
 │   └── pages/
-│       ├── DashboardPage.tsx         # KPIs, recent subscriptions, server health summary
-│       ├── CustomersPage.tsx         # Customer directory, live usage, Add & Renew actions
-│       ├── SubscriptionsPage.tsx     # Subscription list sorted by expiry date
-│       ├── PlansPage.tsx             # Plan cards & Create Plan action
-│       ├── PaymentsPage.tsx          # Payment ledger & Confirm action -> KeyDeliveryModal
-│       ├── AccessKeysPage.tsx        # Issued Outline keys, copy ss:// link, revoke key
+│       ├── DashboardPage.tsx         # Date/quarter-filtered KPIs, revenue breakdowns, expiring alerts
+│       ├── CustomersPage.tsx         # Customer directory, live usage, Add, Renew, Edit & Delete
+│       ├── SubscriptionsPage.tsx     # Subscription list sorted by expiry date, Edit & Delete
+│       ├── PlansPage.tsx             # Plan cards & Create, Edit, Delete actions
+│       ├── PaymentsPage.tsx          # Payment ledger, Confirm -> KeyDeliveryModal, Edit & Delete
+│       ├── AccessKeysPage.tsx        # Issued Outline keys, copy ss:// link, Edit, Revoke & Delete
 │       ├── MonitoringPage.tsx        # Per-server capacity/cycle cards + all Outline keys & device peaks
 │       └── SettingsPage.tsx          # Server CRUD (Add/Edit/Disable) & admin account info
 ├── firestore.rules          # Admin UID allow-list for Firestore read/write

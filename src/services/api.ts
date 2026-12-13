@@ -401,7 +401,7 @@ export const api = {
 
   /* ---------- dashboard ---------- */
 
-  getDashboard: guarded(async () => {
+  getDashboard: guarded(async (range?: { startDate?: string; endDate?: string }) => {
     const [customers, subs, payments, plans] = await Promise.all([
       listDocs("customers"),
       listDocs("subscriptions"),
@@ -410,14 +410,66 @@ export const api = {
     ]);
     await refreshSubscriptionStatuses(subs);
 
+    const startMs = range?.startDate ? new Date(`${range.startDate}T00:00:00`).getTime() : null;
+    const endMs = range?.endDate ? new Date(`${range.endDate}T23:59:59.999`).getTime() : null;
+    const inRange = (iso?: string | null) => {
+      if (startMs == null && endMs == null) return true;
+      if (!iso) return false;
+      const t = Date.parse(iso);
+      if (Number.isNaN(t)) return false;
+      if (startMs != null && t < startMs) return false;
+      if (endMs != null && t > endMs) return false;
+      return true;
+    };
+
     const now = Date.now();
     const active = subs.filter((s) => s.status === "active");
-    const expiringSoon = active.filter((s) => {
-      const t = Date.parse(s.expiryDate);
-      return t >= now && t <= now + 7 * DAY_MS;
-    }).length;
+    const expired = subs.filter((s) => s.status === "expired");
+    const expiringSoonList = active
+      .filter((s) => {
+        const t = Date.parse(s.expiryDate);
+        return t >= now && t <= now + 7 * DAY_MS;
+      })
+      .sort((a, b) => Date.parse(a.expiryDate) - Date.parse(b.expiryDate));
 
-    const recent = [...subs]
+    const paymentsInRange = payments.filter((p) =>
+      inRange(p.status === "verified" ? (p.confirmedAt ?? p.createdAt) : p.createdAt)
+    );
+    const verifiedInRange = paymentsInRange.filter((p) => p.status === "verified");
+    const pendingInRange = paymentsInRange.filter(
+      (p) => p.status === "pending" || p.status === "processing"
+    );
+
+    const customersInRange = customers.filter((c) => inRange(c.createdAt));
+    const subsInRange = subs.filter((s) => inRange(s.startDate ?? s.createdAt));
+
+    const methodMap = new Map<string, { amount: number; count: number }>();
+    const planMap = new Map<string, { amount: number; count: number }>();
+    for (const p of verifiedInRange) {
+      const amt = Number(p.amount || 0);
+      const method = String(p.method || "Other");
+      const m = methodMap.get(method) ?? { amount: 0, count: 0 };
+      m.amount += amt;
+      m.count += 1;
+      methodMap.set(method, m);
+
+      const planId = p.planId ?? subs.find((s) => s.id === p.subscriptionId)?.planId;
+      const planName = plans.find((x) => x.id === planId)?.name ?? "Unknown Plan";
+      const pl = planMap.get(planName) ?? { amount: 0, count: 0 };
+      pl.amount += amt;
+      pl.count += 1;
+      planMap.set(planName, pl);
+    }
+
+    const paymentLabel: Record<string, string> = {
+      pending: "Pending",
+      processing: "Pending",
+      verified: "Confirmed",
+      failed: "Failed",
+      refunded: "Refunded",
+    };
+
+    const recentSubscriptions = [...subsInRange]
       .sort((a, b) => b.id - a.id)
       .slice(0, 5)
       .map((s) => ({
@@ -429,14 +481,51 @@ export const api = {
         status: subscriptionStatus(s),
       }));
 
+    const recentPayments = [...paymentsInRange]
+      .sort((a, b) => b.id - a.id)
+      .slice(0, 5)
+      .map((p) => {
+        const planId = p.planId ?? subs.find((s) => s.id === p.subscriptionId)?.planId;
+        return {
+          id: p.id,
+          customer: customers.find((c) => c.id === p.customerId)?.fullName ?? "Unknown Customer",
+          plan: plans.find((x) => x.id === planId)?.name ?? "—",
+          type: String(p.type || "—"),
+          amount: Number(p.amount || 0),
+          method: String(p.method || "—"),
+          date: dateOrBlank(p.createdAt),
+          status: paymentLabel[p.status] ?? titleCase(p.status),
+        };
+      });
+
     return {
       stats: {
         totalCustomers: customers.filter((c) => c.status === "Active").length,
+        newCustomers: customersInRange.length,
         activeSubscriptions: active.length,
-        totalRevenue: payments.filter((p) => p.status === "verified").reduce((sum, p) => sum + Number(p.amount || 0), 0),
-        expiringSoon,
+        expiredSubscriptions: expired.length,
+        totalRevenue: verifiedInRange.reduce((sum, p) => sum + Number(p.amount || 0), 0),
+        confirmedPaymentsCount: verifiedInRange.length,
+        pendingRevenue: pendingInRange.reduce((sum, p) => sum + Number(p.amount || 0), 0),
+        pendingPaymentsCount: pendingInRange.length,
+        expiringSoon: expiringSoonList.length,
       },
-      recentSubscriptions: recent,
+      recentSubscriptions,
+      recentPayments,
+      expiringSubscriptions: expiringSoonList.slice(0, 8).map((s) => ({
+        id: s.id,
+        customer: customers.find((c) => c.id === s.customerId)?.fullName ?? "Unknown Customer",
+        plan: plans.find((p) => p.id === s.planId)?.name ?? "Unknown Plan",
+        expiryDate: dateOrBlank(s.expiryDate),
+        daysLeft: Math.max(0, Math.ceil((Date.parse(s.expiryDate) - now) / DAY_MS)),
+        status: subscriptionStatus(s),
+      })),
+      revenueByMethod: [...methodMap.entries()]
+        .map(([label, v]) => ({ label, ...v }))
+        .sort((a, b) => b.amount - a.amount),
+      revenueByPlan: [...planMap.entries()]
+        .map(([label, v]) => ({ label, ...v }))
+        .sort((a, b) => b.amount - a.amount),
     };
   }),
 
@@ -597,6 +686,69 @@ export const api = {
     return { payment: { payment_id: paymentId, payment_status: "pending" } };
   }),
 
+  updateCustomer: guarded(
+    async (customerId: string | number, data: { full_name: string; phone_number: string; status: string }) => {
+      const cid = Number(customerId);
+      if (!Number.isInteger(cid) || cid <= 0) fail(400, "Invalid customer id");
+      const existing = await getRow("customers", cid);
+      if (!existing) fail(404, "Customer not found");
+
+      const fullName = String(data?.full_name || "").trim();
+      const phone = String(data?.phone_number || "").trim();
+      const status = data?.status === "Active" ? "Active" : "Inactive";
+      if (!fullName || !phone) fail(400, "Full name and phone number are required");
+
+      const samePhone = await queryRows("customers", "phoneNumber", phone);
+      if (samePhone.some((c) => c.id !== cid)) {
+        fail(409, "Another customer already uses this phone number.");
+      }
+
+      const batch = writeBatch(db);
+      batch.update(doc(db, "customers", String(cid)), {
+        fullName,
+        phoneNumber: phone,
+        status,
+        updatedAt: nowIso(),
+      });
+      batch.set(
+        doc(collection(db, "adminLogs")),
+        logAction("update_customer", "customer", cid, `Updated customer "${fullName}"`)
+      );
+      await batch.commit();
+      invalidate();
+      return { customer_id: cid, full_name: fullName, phone_number: phone, status };
+    }
+  ),
+
+  deleteCustomer: guarded(async (customerId: string | number) => {
+    const cid = Number(customerId);
+    if (!Number.isInteger(cid) || cid <= 0) fail(400, "Invalid customer id");
+    const existing = await getRow("customers", cid);
+    if (!existing) fail(404, "Customer not found");
+
+    const [keys, subs, payments] = await Promise.all([
+      queryRows("accessKeys", "customerId", cid),
+      queryRows("subscriptions", "customerId", cid),
+      queryRows("payments", "customerId", cid),
+    ]);
+    if (keys.some((k) => !k.revokedAt)) {
+      fail(409, "Revoke or delete this customer's active access key first before deleting.");
+    }
+
+    const batch = writeBatch(db);
+    batch.delete(doc(db, "customers", String(cid)));
+    for (const s of subs) batch.delete(doc(db, "subscriptions", String(s.id)));
+    for (const p of payments) batch.delete(doc(db, "payments", String(p.id)));
+    for (const k of keys) batch.delete(doc(db, "accessKeys", String(k.id)));
+    batch.set(
+      doc(collection(db, "adminLogs")),
+      logAction("delete_customer", "customer", cid, `Deleted customer "${existing.fullName}"`)
+    );
+    await batch.commit();
+    invalidate();
+    return { customer_id: cid };
+  }),
+
   /* ---------- subscriptions ---------- */
 
   getSubscriptions: guarded(async () => {
@@ -613,10 +765,76 @@ export const api = {
         id: s.id,
         customer: customers.find((c) => c.id === s.customerId)?.fullName ?? "Unknown Customer",
         plan: plans.find((p) => p.id === s.planId)?.name ?? "Unknown Plan",
+        planId: Number(s.planId),
         startDate: dateOrBlank(s.startDate),
         expiryDate: dateOrBlank(s.expiryDate),
         status: subscriptionStatus(s),
+        rawStatus: String(s.status || "pending").toLowerCase(),
       }));
+  }),
+
+  updateSubscription: guarded(
+    async (
+      id: string | number,
+      data: { plan_id: number; startDate: string; expiryDate: string; status: string }
+    ) => {
+      const sid = Number(id);
+      if (!Number.isInteger(sid) || sid <= 0) fail(400, "Invalid subscription id");
+      const existing = await getRow("subscriptions", sid);
+      if (!existing) fail(404, "Subscription not found");
+
+      const planId = Number(data?.plan_id);
+      if (!Number.isInteger(planId) || planId <= 0) fail(400, "Please select a valid plan");
+      const plan = await getRow("plans", planId);
+      if (!plan) fail(404, "Plan not found");
+
+      const startMs = Date.parse(String(data?.startDate || ""));
+      const expiryMs = Date.parse(String(data?.expiryDate || ""));
+      if (Number.isNaN(startMs) || Number.isNaN(expiryMs)) {
+        fail(400, "Valid start date and expiry date are required");
+      }
+      const allowedStatuses = ["active", "pending", "expired", "canceled"];
+      const status = String(data?.status || "").toLowerCase();
+      if (!allowedStatuses.includes(status)) fail(400, "Invalid subscription status");
+
+      const batch = writeBatch(db);
+      batch.update(doc(db, "subscriptions", String(sid)), {
+        planId,
+        startDate: new Date(`${data.startDate}T00:00:00`).toISOString(),
+        expiryDate: new Date(`${data.expiryDate}T23:59:59`).toISOString(),
+        status,
+        updatedAt: nowIso(),
+      });
+      batch.set(
+        doc(collection(db, "adminLogs")),
+        logAction("update_subscription", "subscription", sid, `Plan ${plan.name}, status ${status}`)
+      );
+      await batch.commit();
+      invalidate();
+      return { id: sid };
+    }
+  ),
+
+  deleteSubscription: guarded(async (id: string | number) => {
+    const sid = Number(id);
+    if (!Number.isInteger(sid) || sid <= 0) fail(400, "Invalid subscription id");
+    const existing = await getRow("subscriptions", sid);
+    if (!existing) fail(404, "Subscription not found");
+
+    const keys = await queryRows("accessKeys", "subscriptionId", sid);
+    if (keys.some((k) => !k.revokedAt)) {
+      fail(409, "Revoke or delete the active access key for this subscription first.");
+    }
+
+    const batch = writeBatch(db);
+    batch.delete(doc(db, "subscriptions", String(sid)));
+    batch.set(
+      doc(collection(db, "adminLogs")),
+      logAction("delete_subscription", "subscription", sid, `Deleted subscription #${sid}`)
+    );
+    await batch.commit();
+    invalidate();
+    return { id: sid };
   }),
 
   /* ---------- plans ---------- */
@@ -715,13 +933,69 @@ export const api = {
           id: p.id,
           customer: customers.find((c) => c.id === p.customerId)?.fullName ?? "Unknown Customer",
           plan: plans.find((x) => x.id === planId)?.name ?? null,
+          planId: planId != null ? Number(planId) : null,
           type: p.type as string,
           amount: Number(p.amount),
           method: String(p.method),
           date: dateOrBlank(p.createdAt),
           status: label[p.status] ?? titleCase(p.status),
+          rawStatus: String(p.status || "pending").toLowerCase(),
         };
       });
+  }),
+
+  updatePayment: guarded(
+    async (
+      id: string | number,
+      data: { plan_id?: number | null; amount: number; method: string; type: string; status: string }
+    ) => {
+      const pid = Number(id);
+      if (!Number.isInteger(pid) || pid <= 0) fail(400, "Invalid payment id");
+      const existing = await getRow("payments", pid);
+      if (!existing) fail(404, "Payment not found");
+
+      const amount = Number(data?.amount);
+      const method = String(data?.method || "").trim();
+      const type = String(data?.type || "New").trim();
+      const status = String(data?.status || "").toLowerCase();
+      if (!Number.isFinite(amount) || amount <= 0) fail(400, "Amount must be greater than 0");
+      if (!method) fail(400, "Payment method is required");
+      if (!["pending", "verified", "failed", "refunded"].includes(status)) {
+        fail(400, "Invalid payment status");
+      }
+
+      const patch: Record<string, unknown> = { amount, method, type, status, updatedAt: nowIso() };
+      if (data?.plan_id != null && Number.isInteger(Number(data.plan_id)) && Number(data.plan_id) > 0) {
+        patch.planId = Number(data.plan_id);
+      }
+
+      const batch = writeBatch(db);
+      batch.update(doc(db, "payments", String(pid)), patch);
+      batch.set(
+        doc(collection(db, "adminLogs")),
+        logAction("update_payment", "payment", pid, `Amount ${amount} MMK, method ${method}, status ${status}`)
+      );
+      await batch.commit();
+      invalidate();
+      return { id: pid };
+    }
+  ),
+
+  deletePayment: guarded(async (id: string | number) => {
+    const pid = Number(id);
+    if (!Number.isInteger(pid) || pid <= 0) fail(400, "Invalid payment id");
+    const existing = await getRow("payments", pid);
+    if (!existing) fail(404, "Payment not found");
+
+    const batch = writeBatch(db);
+    batch.delete(doc(db, "payments", String(pid)));
+    batch.set(
+      doc(collection(db, "adminLogs")),
+      logAction("delete_payment", "payment", pid, `Deleted payment #${pid} (${existing.amount} MMK)`)
+    );
+    await batch.commit();
+    invalidate();
+    return { id: pid };
   }),
 
   // Confirming a payment creates the Outline key (new customer) or extends it (renewal).
@@ -897,6 +1171,7 @@ export const api = {
         return {
           id: k.id,
           customer: (customer?.fullName ?? "Unknown Customer") as string,
+          keyName: (k.keyName ?? null) as string | null,
           outlineKeyId: String(k.outlineKeyId),
           accessUrl: k.accessUrl as string,
           serverId: k.serverId as number,
@@ -910,6 +1185,94 @@ export const api = {
           status: k.revokedAt ? "Revoked" : "Active",
         };
       });
+  }),
+
+  updateKey: guarded(
+    async (keyId: string | number, data: { keyName?: string; dataLimitGB?: number }) => {
+      const id = Number(keyId);
+      if (!Number.isInteger(id) || id <= 0) fail(400, "Invalid key id");
+      const key = await getRow("accessKeys", id);
+      if (!key) fail(404, "Key not found");
+      if (key.revokedAt) fail(409, "Cannot edit a revoked key");
+
+      const keyName = data.keyName !== undefined ? String(data.keyName).trim() : undefined;
+      if (keyName !== undefined && !keyName) fail(400, "Key name cannot be empty");
+
+      const limitGB = data.dataLimitGB !== undefined ? Number(data.dataLimitGB) : undefined;
+      if (limitGB !== undefined && (!Number.isFinite(limitGB) || limitGB < 0)) {
+        fail(400, "Data limit must be 0 (unlimited) or a positive number of GB");
+      }
+
+      const server = await getRow("servers", key.serverId);
+      if (!server) fail(409, "This key's server no longer exists");
+      const outline = clientFor(server);
+
+      if (keyName !== undefined) {
+        await outline.renameKey(String(key.outlineKeyId), keyName.slice(0, 120));
+      }
+      if (limitGB !== undefined) {
+        if (limitGB === 0) {
+          await outline.removeDataLimit(String(key.outlineKeyId));
+        } else {
+          const base = Number(key.usageBaselineBytes) || 0;
+          await outline.setDataLimit(String(key.outlineKeyId), base + Math.round(limitGB * GB));
+        }
+      }
+
+      const batch = writeBatch(db);
+      if (keyName !== undefined) {
+        batch.update(doc(db, "accessKeys", String(id)), {
+          keyName: keyName.slice(0, 120),
+          updatedAt: nowIso(),
+        });
+      }
+      batch.set(
+        doc(collection(db, "adminLogs")),
+        logAction(
+          "update_access_key",
+          "access_key",
+          id,
+          `Updated Outline key ${key.outlineKeyId}`
+        )
+      );
+      await batch.commit();
+      invalidate();
+      return { id };
+    }
+  ),
+
+  deleteKey: guarded(async (keyId: string | number) => {
+    const id = Number(keyId);
+    if (!Number.isInteger(id) || id <= 0) fail(400, "Invalid key id");
+    const key = await getRow("accessKeys", id);
+    if (!key) fail(404, "Key not found");
+
+    if (!key.revokedAt) {
+      const server = await getRow("servers", key.serverId);
+      if (server) {
+        try {
+          await clientFor(server).deleteKey(String(key.outlineKeyId));
+        } catch (e) {
+          if (!(e instanceof OutlineError && e.status === 404)) throw e;
+        }
+      }
+    }
+
+    const batch = writeBatch(db);
+    batch.delete(doc(db, "accessKeys", String(id)));
+    if (!key.revokedAt && key.subscriptionId != null) {
+      batch.update(doc(db, "subscriptions", String(key.subscriptionId)), { status: "canceled" });
+    }
+    if (!key.revokedAt && key.customerId != null) {
+      batch.update(doc(db, "customers", String(key.customerId)), { status: "Inactive" });
+    }
+    batch.set(
+      doc(collection(db, "adminLogs")),
+      logAction("delete_access_key", "access_key", id, `Deleted Outline key ${key.outlineKeyId}`)
+    );
+    await batch.commit();
+    invalidate();
+    return { id };
   }),
 
   revokeKey: guarded(async (keyId: string | number) => {

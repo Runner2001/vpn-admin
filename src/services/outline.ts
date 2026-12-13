@@ -83,6 +83,7 @@ export function summarizeUsage(
 export interface OutlineClient {
   getServerInfo(): Promise<ServerInfo>;
   createKey(name: string): Promise<{ id: string; accessUrl: string }>;
+  renameKey(keyId: string, name: string): Promise<void>;
   setDataLimit(keyId: string, bytes: number): Promise<void>;
   removeDataLimit(keyId: string): Promise<void>;
   deleteKey(keyId: string): Promise<void>;
@@ -184,6 +185,11 @@ function makeClient(baseUrl: string): OutlineClient {
     if (name) await request("PUT", `/access-keys/${key.id}/name`, { name });
     invalidate();
     return { id: String(key.id), accessUrl: key.accessUrl };
+  }
+
+  async function renameKey(keyId: string, name: string) {
+    await request("PUT", `/access-keys/${keyId}/name`, { name });
+    invalidate();
   }
 
   async function setDataLimit(keyId: string, bytes: number) {
@@ -318,6 +324,7 @@ function makeClient(baseUrl: string): OutlineClient {
   return {
     getServerInfo,
     createKey,
+    renameKey,
     setDataLimit,
     removeDataLimit,
     deleteKey,

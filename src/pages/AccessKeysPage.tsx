@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Copy } from "lucide-react";
+import { Copy, Pencil, Trash2 } from "lucide-react";
 import { api } from "../services/api";
 import type { AccessKeyItem } from "../types";
 import { copyToClipboard, filterBySearch } from "../utils/format";
@@ -7,21 +7,30 @@ import { Table } from "../components/ui/Table";
 import { UsageCell } from "../components/ui/UsageCell";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { LoadingCard } from "../components/ui/LoadingCard";
+import { EditKeyModal } from "../components/modals/EditKeyModal";
 
 interface AccessKeysPageProps {
   search: string;
+  onNotice: (msg: string) => void;
   onError: (msg: string) => void;
   onAuthError: () => void;
 }
 
 /**
- * Lists all Outline access keys tracked in Firestore with copy-link and revoke actions.
+ * Lists all Outline access keys tracked in Firestore with copy-link, edit, revoke, and delete actions.
  */
-export default function AccessKeysPage({ search, onError, onAuthError }: AccessKeysPageProps) {
+export default function AccessKeysPage({
+  search,
+  onNotice,
+  onError,
+  onAuthError,
+}: AccessKeysPageProps) {
   const [accessKeys, setAccessKeys] = useState<AccessKeyItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
   const [copiedId, setCopiedId] = useState("");
+  const [deletingId, setDeletingId] = useState<string | number | null>(null);
+  const [editTarget, setEditTarget] = useState<AccessKeyItem | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -54,11 +63,35 @@ export default function AccessKeysPage({ search, onError, onAuthError }: AccessK
 
   async function handleRevoke(keyId: string | number) {
     onError("");
+    onNotice("");
     try {
       await api.revokeKey(keyId);
+      onNotice(`Access key #${keyId} revoked.`);
       setRefreshKey((k) => k + 1);
     } catch (err: unknown) {
       onError(err instanceof Error ? err.message : "Failed to revoke key");
+    }
+  }
+
+  async function handleDelete(k: AccessKeyItem) {
+    if (
+      !window.confirm(
+        `Delete access key #${k.id} (${k.customer})? If active, it will also be removed from the Outline server.`
+      )
+    ) {
+      return;
+    }
+    onError("");
+    onNotice("");
+    setDeletingId(k.id);
+    try {
+      await api.deleteKey(k.id);
+      onNotice(`Access key #${k.id} deleted.`);
+      setRefreshKey((k) => k + 1);
+    } catch (err: unknown) {
+      onError(err instanceof Error ? err.message : "Failed to delete key");
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -102,19 +135,53 @@ export default function AccessKeysPage({ search, onError, onAuthError }: AccessK
             "—"
           ),
           <StatusBadge key={k.id} status={k.status} />,
-          k.status === "Active" ? (
+          <div key={`act-${k.id}`} className="flex items-center gap-3">
+            {k.status === "Active" && (
+              <>
+                <button
+                  onClick={() => {
+                    onError("");
+                    setEditTarget(k);
+                  }}
+                  title="Edit key"
+                  aria-label={`Edit key #${k.id}`}
+                  className="text-gray-500 hover:text-blue-600"
+                >
+                  <Pencil size={15} />
+                </button>
+                <button
+                  onClick={() => handleRevoke(k.id)}
+                  className="text-amber-600 font-medium hover:underline"
+                >
+                  Revoke
+                </button>
+              </>
+            )}
             <button
-              key={`rev-${k.id}`}
-              onClick={() => handleRevoke(k.id)}
-              className="text-red-600 font-medium hover:underline"
+              onClick={() => handleDelete(k)}
+              disabled={deletingId === k.id}
+              title="Delete key"
+              aria-label={`Delete key #${k.id}`}
+              className="text-gray-500 hover:text-red-600 disabled:opacity-50"
             >
-              Revoke
+              <Trash2 size={15} />
             </button>
-          ) : (
-            "—"
-          ),
+          </div>,
         ])}
       />
+
+      {editTarget && (
+        <EditKeyModal
+          accessKey={editTarget}
+          onClose={() => setEditTarget(null)}
+          onError={onError}
+          onSuccess={(msg) => {
+            onNotice(msg);
+            setEditTarget(null);
+            setRefreshKey((k) => k + 1);
+          }}
+        />
+      )}
     </div>
   );
 }
