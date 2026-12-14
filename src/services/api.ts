@@ -326,6 +326,8 @@ async function loadServers(stats: boolean) {
         createdAt: null as string | null,
         version: null as string | null,
         status: null as string | null,
+        error: null as string | null,
+        trustUrl: null as string | null,
         usedGB: null as number | null,
         remainingGB: null as number | null,
       };
@@ -350,8 +352,17 @@ async function loadServers(stats: boolean) {
           version: info.status === "fulfilled" ? (info.value.version ?? null) : null,
         };
       } catch (e) {
-        console.error(`Outline server #${s.id} unreachable:`, e instanceof Error ? e.message : e);
-        return { ...base, status: "Unreachable" as string | null };
+        const message = e instanceof Error ? e.message : "Could not reach the server.";
+        console.error(`Outline server #${s.id} unreachable: ${message}`);
+        const origin = hostOf(String(s.apiUrl));
+        return {
+          ...base,
+          status: "Unreachable" as string | null,
+          error: message,
+          // Opening the origin is enough to trigger the certificate warning. Keeping the
+          // management secret out of this URL also keeps it out of browser history.
+          trustUrl: (e instanceof OutlineError && e.trustUrl) || (origin ? `${origin}/` : null),
+        };
       }
     })
   );
@@ -1504,6 +1515,7 @@ export const api = {
           ? "Servers unreachable"
           : "Partly online",
       lastChecked: new Date().toLocaleTimeString(),
+      unreachableServers: active.filter((s) => s.status === "Unreachable"),
     };
   }),
 

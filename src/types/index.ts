@@ -155,6 +155,10 @@ export interface ServerItem {
   resetDay: number | null;
   activeKeys: number;
   status: string | null;
+  /** Human-readable reason when status is "Unreachable" (certificate, timeout, port blocked...). */
+  error?: string | null;
+  /** Origin of the server (without the management secret) for the certificate helper. */
+  trustUrl?: string | null;
   usedGB: number | null;
   remainingGB: number | null;
   createdAt?: string | null;
@@ -180,6 +184,8 @@ export interface ServerMonitoringData {
   dataRemaining?: string;
   vpnService?: string;
   lastChecked?: string;
+  /** Active servers whose Outline management API could not be reached. */
+  unreachableServers?: ServerItem[];
 }
 
 export interface SettingsData {

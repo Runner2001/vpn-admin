@@ -61,13 +61,26 @@ If you rename the repository, change `REPO_NAME` in `vite.config.ts` too.
 3. **Plans > New plan.**
 4. **Customers > New customer**, then **Payments > Confirm** to create the Outline key.
 
-#### Trusting the Outline certificate (once per browser)
+#### Trusting the Outline certificate (once per browser profile)
 
 Outline servers use a self-signed certificate. The old Node backend pinned its fingerprint; a browser
-can't, so instead each browser has to accept the certificate once: **Add Server** has an *Open server to
-trust its certificate* link. Click it, choose *Advanced > Proceed*, close the tab, and press Save.
-Do the same on your friend's browser and on your phone. If you ever see *"Could not reach the Outline
-server"*, repeat it.
+can't, so instead each browser has to accept the certificate once.
+
+1. Open the dashboard in the browser that shows "Unreachable".
+2. Click **Open … to trust its certificate** in the amber banner (or **Trust cert** /
+   **Trust certificate** on the server row, or the link in **Settings → Add/Edit Server**).
+3. Choose *Advanced → Proceed*. A 404 or JSON page is fine — only the certificate warning matters.
+4. Close that tab, return to the dashboard, and press **Retry connection**.
+
+Do the same on every browser profile and device (Chrome, Edge, Firefox, phone). If the browser is
+restarted and the exception is forgotten, repeat the step. If it still says *"Could not reach the
+Outline server"*, check that the server is running and that the management port is not blocked by a
+firewall.
+
+If the console shows **`net::ERR_CERT_AUTHORITY_INVALID`**, that is exactly this certificate step —
+JavaScript cannot bypass it. For a permanent fix on your own machine, install the Outline server's
+certificate in the operating system's trusted root store (or put the management API behind a domain
+with a real certificate).
 
 ---
 

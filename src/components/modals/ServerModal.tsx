@@ -118,6 +118,15 @@ export function ServerModal({ mode, server, onClose, onSuccess, onError }: Serve
             >
               Open server to trust its certificate
             </button>
+            {mode === "edit" && server?.trustUrl && (
+              <button
+                type="button"
+                onClick={() => window.open(server.trustUrl!, "_blank", "noopener,noreferrer")}
+                className="font-medium underline"
+              >
+                Open saved server to trust its certificate
+              </button>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-3">

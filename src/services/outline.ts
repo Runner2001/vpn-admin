@@ -12,11 +12,14 @@ const TIMEOUT_MS = 15_000;
 export class OutlineError extends Error {
   status?: number;
   unreachable: boolean;
-  constructor(message: string, opts: { status?: number; unreachable?: boolean } = {}) {
+  /** Origin of the server (no management secret), for the "trust certificate" helper. */
+  trustUrl?: string;
+  constructor(message: string, opts: { status?: number; unreachable?: boolean; trustUrl?: string } = {}) {
     super(message);
     this.name = "OutlineError";
     this.status = opts.status;
     this.unreachable = Boolean(opts.unreachable);
+    this.trustUrl = opts.trustUrl;
   }
 }
 
@@ -123,11 +126,11 @@ function makeClient(baseUrl: string): OutlineClient {
       const timedOut = e instanceof DOMException && e.name === "TimeoutError";
       throw new OutlineError(
         timedOut
-          ? `Outline server ${host} did not answer in time.`
+          ? `Outline server ${host} did not answer in time. Check that the server is running and its management port is open.`
           : `Could not reach the Outline server ${host}. If this is the first time you use this browser, ` +
-            `open ${baseUrl}/server in a new tab, accept the certificate warning, then try again. ` +
+            `open the server once, accept the certificate warning, then try again. ` +
             `Otherwise check that the server is running and its management port is open.`,
-        { unreachable: true }
+        { unreachable: true, trustUrl: `${host}/` }
       );
     }
 

@@ -8,6 +8,7 @@ import { StatusBadge } from "../components/ui/StatusBadge";
 import { Table } from "../components/ui/Table";
 import { UsageCell } from "../components/ui/UsageCell";
 import { LoadingCard } from "../components/ui/LoadingCard";
+import { ServerConnectionAlert } from "../components/ui/ServerConnectionAlert";
 
 interface MonitoringPageProps {
   search: string;
@@ -24,9 +25,11 @@ export default function MonitoringPage({ search, onError, onAuthError }: Monitor
   const [servers, setServers] = useState<ServerItem[]>([]);
   const [outlineKeys, setOutlineKeys] = useState<OutlineKeyItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
     (async () => {
       try {
         const [mon, serverList, keyList] = await Promise.all([
@@ -53,12 +56,14 @@ export default function MonitoringPage({ search, onError, onAuthError }: Monitor
     return () => {
       cancelled = true;
     };
-  }, [onAuthError, onError]);
+  }, [onAuthError, onError, refreshKey]);
 
   if (loading) return <LoadingCard label="Server Monitoring" />;
 
   return (
     <div className="space-y-8">
+      <ServerConnectionAlert servers={servers} onRetry={() => setRefreshKey((k) => k + 1)} />
+
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
         {(
           [
@@ -100,7 +105,19 @@ export default function MonitoringPage({ search, onError, onAuthError }: Monitor
                     {sv.version ? ` · Outline ${sv.version}` : ""}
                   </p>
                 </div>
-                <StatusBadge status={!sv.active ? "Disabled" : sv.status || "Active"} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusBadge status={!sv.active ? "Disabled" : sv.status || "Active"} />
+                  {sv.status === "Unreachable" && sv.trustUrl && (
+                    <button
+                      type="button"
+                      onClick={() => window.open(sv.trustUrl!, "_blank", "noopener,noreferrer")}
+                      className="text-xs font-medium text-amber-700 underline hover:text-amber-900"
+                      title="Open the server once in this browser and accept its self-signed certificate"
+                    >
+                      Trust certificate
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="grid sm:grid-cols-3 gap-4">

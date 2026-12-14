@@ -142,3 +142,27 @@ The modular structure above prepares the codebase for the next milestone—makin
 - **Mobile Search Bar:** Expose search directly on mobile viewports (currently hidden below `md`).
 - **Card Views on Mobile:** Replace wide horizontal tables (`Customers`, `Payments`, `Access Keys`, `Subscriptions`) with touch-friendly stacked cards on small screens (`< md`).
 - **Quick Mobile Actions:** Large tap targets for **Copy Key**, **Confirm Payment**, **Renew**, and **Add Customer** (e.g., bottom-sheet/full-screen friendly modals and QR code key sharing).
+
+---
+
+## 8. Troubleshooting: "Unreachable" Outline server
+
+The dashboard calls each Outline server directly from the browser. If the browser does not trust the
+server's self-signed TLS certificate, the request fails with `net::ERR_CERT_AUTHORITY_INVALID` before
+any app code runs. JavaScript cannot catch or bypass this error, so the app can only guide the admin.
+
+The dashboard now:
+- returns the underlying connection message and the server origin (`trustUrl`) in `ServerItem`;
+- shows a **Cannot reach …** banner on Dashboard, Monitoring and Settings;
+- offers an **Open … to trust its certificate** button and a **Retry connection** button;
+- avoids putting the management secret in `trustUrl` or console messages (origin only).
+
+To fix it in a new browser profile:
+1. Click the trust button (or open `https://<server-host>/`).
+2. Accept the certificate warning (*Advanced → Proceed*).
+3. Close the tab and press **Retry connection**.
+
+Permanent alternatives: install the server certificate in the OS trusted-root store, or put the
+Outline management API behind a reverse proxy/domain with a valid certificate (for example Caddy or
+Cloudflare Tunnel). The browser's `ERR_CERT_AUTHORITY_INVALID` is browser configuration, not an app
+bug.

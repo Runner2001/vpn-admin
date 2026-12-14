@@ -6,6 +6,7 @@ import { Table } from "../components/ui/Table";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { UsageCell } from "../components/ui/UsageCell";
 import { LoadingCard } from "../components/ui/LoadingCard";
+import { ServerConnectionAlert } from "../components/ui/ServerConnectionAlert";
 import { ServerModal } from "../components/modals/ServerModal";
 
 interface SettingsPageProps {
@@ -77,7 +78,10 @@ export default function SettingsPage({
   if (loading) return <LoadingCard label="Settings" />;
 
   return (
-    <div className="bg-white rounded-xl border p-6 space-y-4">
+    <div className="space-y-4">
+      <ServerConnectionAlert servers={servers} onRetry={() => setRefreshKey((k) => k + 1)} />
+
+      <div className="bg-white rounded-xl border p-6 space-y-4">
       <h3 className="font-semibold text-lg">System Settings</h3>
       <div className="border rounded-lg p-4 space-y-4">
         <div className="flex justify-between items-start gap-3">
@@ -133,6 +137,15 @@ export default function SettingsPage({
             ),
             sv.resetDay != null ? `Day ${sv.resetDay}` : "—",
             <div key={`act-${sv.id}`} className="flex gap-4">
+              {sv.status === "Unreachable" && sv.trustUrl && (
+                <button
+                  onClick={() => window.open(sv.trustUrl!, "_blank", "noopener,noreferrer")}
+                  className="text-amber-600 font-medium hover:underline"
+                  title="Open the server once in this browser and accept its self-signed certificate"
+                >
+                  Trust cert
+                </button>
+              )}
               <button
                 onClick={() => {
                   onError("");
@@ -178,6 +191,7 @@ export default function SettingsPage({
           }}
         />
       )}
+      </div>
     </div>
   );
 }

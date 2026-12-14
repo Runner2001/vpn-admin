@@ -7,6 +7,7 @@ import { formatDate } from "../utils/format";
 import { StatCard } from "../components/ui/StatCard";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { LoadingCard } from "../components/ui/LoadingCard";
+import { ServerConnectionAlert } from "../components/ui/ServerConnectionAlert";
 
 interface DashboardPageProps {
   user: AuthUser;
@@ -121,6 +122,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
   const [data, setData] = useState<DashboardResponse>(INITIAL_DASHBOARD);
   const [monitoring, setMonitoring] = useState<ServerMonitoringData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const activeRange = useMemo(
     () => computePresetRange(preset, quarterYear, singleDate, customStart, customEnd),
@@ -153,7 +155,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
     return () => {
       cancelled = true;
     };
-  }, [activeRange, onAuthError, onError]);
+  }, [activeRange, onAuthError, onError, refreshKey]);
 
   if (loading) return <LoadingCard label="Dashboard" />;
 
@@ -174,8 +176,31 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
       ? formatDate(activeRange.startDate)
       : `${formatDate(activeRange.startDate)} – ${formatDate(activeRange.endDate)}`;
 
+  const serviceState = monitoring?.vpnService;
+  const serviceDot =
+    !serviceState || serviceState === "No server added"
+      ? "bg-gray-400"
+      : serviceState === "All servers online"
+      ? "bg-green-500"
+      : serviceState === "Partly online"
+      ? "bg-amber-500"
+      : "bg-red-500";
+  const serviceText =
+    !serviceState || serviceState === "No server added"
+      ? "text-gray-500"
+      : serviceState === "All servers online"
+      ? "text-green-600"
+      : serviceState === "Partly online"
+      ? "text-amber-600"
+      : "text-red-600";
+
   return (
     <div className="space-y-6">
+      <ServerConnectionAlert
+        servers={monitoring?.unreachableServers ?? []}
+        onRetry={() => setRefreshKey((k) => k + 1)}
+      />
+
       {/* Top greeting + Date Filter bar */}
       <div className="bg-white rounded-xl border border-gray-100 p-4 sm:p-5 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -410,9 +435,9 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
         <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
           <h3 className="font-semibold text-slate-800">Server Status</h3>
           <div className="flex items-center gap-2 mt-5">
-            <span className="w-3 h-3 bg-green-500 rounded-full" />
-            <span className="text-sm font-medium text-green-600">
-              {monitoring?.vpnService || "Checking..."}
+            <span className={`w-3 h-3 rounded-full ${serviceDot}`} />
+            <span className={`text-sm font-medium ${serviceText}`}>
+              {serviceState || "Checking..."}
             </span>
           </div>
 
