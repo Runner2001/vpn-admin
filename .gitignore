@@ -46,3 +46,4 @@ build/
 firebase-debug.log*
 .env
 .env.*
+!.env.example

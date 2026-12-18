@@ -63,11 +63,16 @@ export default function PaymentsPage({
     setConfirmingId(paymentId);
     try {
       const result = await api.confirmPayment(paymentId);
+      const publicToken = result?.public_token ? String(result.public_token) : "";
+      const usageUrl = publicToken
+        ? `${window.location.origin}${window.location.pathname}#/usage/${encodeURIComponent(publicToken)}`
+        : null;
       setKeyDelivery({
         server: result?.server,
         customer: result?.customer,
         type: result?.type,
         accessUrl: result?.access_url ?? null,
+        usageUrl,
         expiresAt: result?.expires_at ? String(result.expires_at).slice(0, 10) : undefined,
         simulated: Boolean(result?.simulated),
       });

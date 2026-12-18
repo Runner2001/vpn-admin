@@ -23,6 +23,13 @@ export function KeyDeliveryModal({
     setTimeout(() => setCopyState(""), 2000);
   }
 
+  async function handleCopyUsage() {
+    if (!delivery.usageUrl) return;
+    const ok = await copyToClipboard(delivery.usageUrl);
+    setCopyState(ok ? "copied" : "failed");
+    setTimeout(() => setCopyState(""), 2000);
+  }
+
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-xl w-full max-w-lg p-6">
@@ -94,6 +101,29 @@ export function KeyDeliveryModal({
           <p className="text-sm text-slate-600">
             No access link is stored for this key. Open it in Outline Manager instead.
           </p>
+        )}
+
+        {delivery.usageUrl && (
+          <div className="mt-5 border-t pt-4">
+            <label className="block text-sm font-medium mb-2">Public usage link</label>
+            <div className="flex gap-2">
+              <input
+                readOnly
+                value={delivery.usageUrl}
+                onFocus={(e) => e.currentTarget.select()}
+                className="flex-1 border rounded-lg px-3 py-2 text-sm font-mono bg-slate-50"
+              />
+              <button
+                onClick={handleCopyUsage}
+                className="border border-blue-600 text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm"
+              >
+                Copy
+              </button>
+            </div>
+            <p className="text-xs text-slate-500 mt-2">
+              This link shows usage and connected devices without an account or password.
+            </p>
+          </div>
         )}
 
         <button onClick={onClose} className="mt-5 w-full border rounded-lg py-2">

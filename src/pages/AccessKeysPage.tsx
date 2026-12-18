@@ -29,6 +29,7 @@ export default function AccessKeysPage({
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
   const [copiedId, setCopiedId] = useState("");
+  const [creatingUsageId, setCreatingUsageId] = useState<string | number | null>(null);
   const [deletingId, setDeletingId] = useState<string | number | null>(null);
   const [editTarget, setEditTarget] = useState<AccessKeyItem | null>(null);
 
@@ -59,6 +60,29 @@ export default function AccessKeysPage({
     const ok = await copyToClipboard(url);
     setCopiedId(ok ? id : "failed");
     setTimeout(() => setCopiedId(""), 2000);
+  }
+
+  async function handleUsageLink(k: AccessKeyItem) {
+    onError("");
+    setCreatingUsageId(k.id);
+    try {
+      let token = k.publicToken;
+      if (!token) {
+        const result = await api.ensureUsageLink(k.id);
+        token = result.publicToken;
+        setAccessKeys((keys) =>
+          keys.map((item) => (item.id === k.id ? { ...item, publicToken: token } : item))
+        );
+      }
+      const url = `${window.location.origin}${window.location.pathname}#/usage/${encodeURIComponent(token)}`;
+      const ok = await copyToClipboard(url);
+      setCopiedId(ok ? `usage-${k.id}` : "failed");
+      setTimeout(() => setCopiedId(""), 2000);
+    } catch (err: unknown) {
+      onError(err instanceof Error ? err.message : "Failed to create usage link");
+    } finally {
+      setCreatingUsageId(null);
+    }
   }
 
   async function handleRevoke(keyId: string | number) {
@@ -108,6 +132,7 @@ export default function AccessKeysPage({
           "Outline Key ID",
           "Data",
           "Access Link",
+          "Usage Link",
           "Status",
           "Action",
         ]}
@@ -130,6 +155,22 @@ export default function AccessKeysPage({
             >
               <Copy size={14} />
               {copiedId === `key-${k.id}` ? "Copied!" : "Copy link"}
+            </button>
+          ) : (
+            "—"
+          ),
+          k.status === "Active" ? (
+            <button
+              key={`usage-link-${k.id}`}
+              onClick={() => void handleUsageLink(k)}
+              disabled={creatingUsageId === k.id}
+              className="text-blue-600 font-medium hover:underline disabled:opacity-50"
+            >
+              {creatingUsageId === k.id
+                ? "Creating..."
+                : copiedId === `usage-${k.id}`
+                  ? "Copied!"
+                  : "Copy link"}
             </button>
           ) : (
             "—"
