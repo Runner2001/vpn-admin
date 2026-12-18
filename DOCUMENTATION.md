@@ -75,6 +75,9 @@ vpn-admin/
 │       ├── MonitoringPage.tsx        # Per-server capacity/cycle cards + all Outline keys & device peaks
 │       └── SettingsPage.tsx          # Server CRUD (Add/Edit/Disable) & admin account info
 ├── firestore.rules          # Admin UID allow-list for Firestore read/write
+├── vercel/                  # Zero-dependency Vercel serverless API for customer usage lookups
+│   ├── api/usage/[token].js # Queries Firestore by publicToken & fetches Outline usage/limits
+│   └── vercel.json          # Rewrites /usage/:token -> /api/usage/:token
 ├── vite.config.ts           # Vite config (sets `base: '/vpn-admin/'` on production build)
 ├── README.md                # Setup & deployment guide
 └── DOCUMENTATION.md         # This architecture & product structure reference
