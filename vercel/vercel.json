@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/usage/:token", "destination": "/api/usage/:token" }
+  ]
+}
