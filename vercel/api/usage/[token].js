@@ -91,7 +91,7 @@ async function firestoreFindByToken(projectId, accessToken, token) {
         from: [{ collectionId: "accessKeys" }],
         where: {
           fieldFilter: {
-            field: { fieldPath: "usageToken" },
+            field: { fieldPath: "publicToken" },
             op: "EQUAL",
             value: { stringValue: token },
           },
