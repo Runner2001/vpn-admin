@@ -25,6 +25,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          VITE_BASE_PATH: /vpn-admin/
+          VITE_USAGE_WORKER_URL: ${{ vars.VITE_USAGE_WORKER_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

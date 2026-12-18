@@ -7,6 +7,7 @@ import { Sidebar } from "./components/layout/Sidebar";
 import { Header } from "./components/layout/Header";
 import { AlertBanner } from "./components/ui/AlertBanner";
 import { LoadingCard } from "./components/ui/LoadingCard";
+import CustomerUsagePage from "./pages/CustomerUsagePage";
 
 // Lazy-load page bundles so initial load stays small and fast
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
@@ -59,6 +60,15 @@ export default function App() {
       setCheckingAuth(false);
     });
   }, []);
+
+  if (location.pathname.startsWith("/usage/")) {
+    const token = location.pathname.slice("/usage/".length).replace(/\/$/, "");
+    return token ? (
+      <CustomerUsagePage token={decodeURIComponent(token)} />
+    ) : (
+      <CustomerUsagePage token="" />
+    );
+  }
 
   if (checkingAuth) {
     return (

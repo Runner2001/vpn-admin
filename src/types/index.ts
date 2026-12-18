@@ -116,6 +116,7 @@ export interface AccessKeyItem {
   keyName?: string | null;
   outlineKeyId: string;
   accessUrl?: string | null;
+  publicToken?: string | null;
   serverId?: number;
   dataLimitGB?: number;
   usedGB?: number | null;
@@ -173,8 +174,19 @@ export interface KeyDelivery {
   customer?: string;
   type?: string;
   accessUrl: string | null;
+  usageUrl?: string | null;
   expiresAt?: string;
   simulated?: boolean;
+}
+
+export interface PublicUsageResponse {
+  status: "Active" | "Expired" | "Revoked";
+  expiryDate: string | null;
+  usedGB: number | null;
+  limitGB: number | null;
+  remainingGB: number | null;
+  peakDevices: number | null;
+  lastSeen: string | null;
 }
 
 export interface ServerMonitoringData {

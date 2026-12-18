@@ -110,6 +110,11 @@ function guarded<A extends unknown[], R>(fn: (...args: A) => Promise<R>) {
 /* ------------------------------------------------------------------ */
 
 const nowIso = () => new Date().toISOString();
+const randomPublicToken = () => {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+};
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fmtDate = (iso?: string | null): string | null => {
@@ -1068,6 +1073,7 @@ export const api = {
       let expiryDate: Date;
       let usedBytes = 0;
       let newKeyDocId: number | null = null;
+      let publicToken = existing?.publicToken ? String(existing.publicToken) : randomPublicToken();
 
       if (existing) {
         // RENEWAL: same key. Outline usage is cumulative, so new limit = usage so far + plan allowance.
@@ -1098,7 +1104,10 @@ export const api = {
       const batch = writeBatch(db);
       if (existing) {
         // Count only traffic from this point on, for every renewal (including the same plan again).
-        batch.update(doc(db, "accessKeys", String(existing.id)), { usageBaselineBytes: usedBytes });
+        batch.update(doc(db, "accessKeys", String(existing.id)), {
+          usageBaselineBytes: usedBytes,
+          publicToken,
+        });
       } else {
         batch.set(doc(db, "accessKeys", String(newKeyDocId)), {
           subscriptionId: sub.id,
@@ -1108,6 +1117,7 @@ export const api = {
           keyName: `${customer.fullName} #${customer.id}`.slice(0, 120),
           accessUrl,
           usageBaselineBytes: 0,
+          publicToken,
           revokedAt: null,
           createdAt: now.toISOString(),
         });
@@ -1136,6 +1146,7 @@ export const api = {
         customer: String(customer.fullName),
         outline_key_id: outlineKeyId,
         access_url: accessUrl,
+        public_token: publicToken,
         expires_at: expiryDate.toISOString(),
         server_id: server.id,
         server: String(server.name),
@@ -1185,6 +1196,7 @@ export const api = {
           keyName: (k.keyName ?? null) as string | null,
           outlineKeyId: String(k.outlineKeyId),
           accessUrl: k.accessUrl as string,
+          publicToken: (k.publicToken ?? null) as string | null,
           serverId: k.serverId as number,
           startDate: sub ? fmtDate(sub.startDate) : null,
           expiryDate: sub ? fmtDate(sub.expiryDate) : null,
@@ -1196,6 +1208,23 @@ export const api = {
           status: k.revokedAt ? "Revoked" : "Active",
         };
       });
+  }),
+
+  ensureUsageLink: guarded(async (keyId: string | number) => {
+    const id = Number(keyId);
+    if (!Number.isInteger(id) || id <= 0) fail(400, "Invalid key id");
+    const key = await getRow("accessKeys", id);
+    if (!key) fail(404, "Key not found");
+    if (key.revokedAt) fail(409, "Cannot create a usage link for a revoked key");
+
+    const publicToken = String(key.publicToken || randomPublicToken());
+    if (!key.publicToken) {
+      await runTransaction(db, async (tx) => {
+        tx.update(doc(db, "accessKeys", String(id)), { publicToken });
+      });
+      invalidate();
+    }
+    return { publicToken };
   }),
 
   updateKey: guarded(

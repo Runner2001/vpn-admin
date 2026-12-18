@@ -14,7 +14,7 @@ customers, plans, subscriptions, payments, access keys and usage.
 
 Everything fits in Firebase's free **Spark** plan. No credit card is needed.
 
-Live site (after you finish the setup below): `https://ktzm.github.io/vpn-admin/`
+Live site (after you finish the setup below): `https://runner2001.github.io/vpn-admin/`
 
 ---
 
@@ -43,7 +43,7 @@ publish: **Firestore Database > Rules**, paste the file, **Publish**.
 `firebaseConfig` values into `src/firebaseConfig.ts`. It is safe to commit that file.
 
 *Optional hardening:* in Google Cloud Console > APIs & Services > Credentials, restrict that API key to the
-HTTP referrers `https://ktzm.github.io/*` and `http://localhost:*`.
+HTTP referrers `https://runner2001.github.io/*` and `http://localhost:*`.
 
 ### 4. Deploy to GitHub Pages
 
@@ -51,7 +51,8 @@ HTTP referrers `https://ktzm.github.io/*` and `http://localhost:*`.
 2. **Repo > Settings > Pages > Build and deployment > Source: GitHub Actions.**
 3. The workflow in `.github/workflows/deploy.yml` builds and publishes on every push to `main`.
 
-If you rename the repository, change `REPO_NAME` in `vite.config.ts` too.
+If you rename the repository, update `VITE_BASE_PATH` in `.github/workflows/deploy.yml` to match
+the new GitHub Pages project-site path.
 
 ### 5. First use
 
@@ -91,6 +92,17 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # type-checks and builds into dist/
 ```
+
+## Public customer usage page
+
+Customer usage links do not require Firebase sign-in. The browser calls a Cloudflare Worker, and
+the Worker reads private Firestore data and the Outline management API using a restricted service
+account. Outline API URLs and secrets are never sent to the customer browser.
+
+1. Copy `.env.example` to `.env.local` and set `VITE_USAGE_WORKER_URL`.
+2. Follow `cloudflare/README.md` to deploy the free Cloudflare Worker.
+3. Confirm a payment or open an existing row on the **Access Keys** page, then use **Copy usage link**.
+4. Send that link to the customer. Revoking or deleting the key disables the public usage view.
 
 ---
 
