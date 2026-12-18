@@ -1,5 +1,12 @@
 const GB = 1024 ** 3;
 
+class UsageError extends Error {
+  constructor(code) {
+    super();
+    this.name = code;
+  }
+}
+
 function jsonResponse(body, status = 200, origin = "") {
   return new Response(JSON.stringify(body), {
     status,
@@ -58,10 +65,19 @@ async function getAccessToken(serviceAccount) {
   const response = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: `grant_type=urn%3Aietf%3Aparams%3AoAuth%3Agrant-type%3Ajwt-bearer&assertion=${encodeURIComponent(assertion)}`,
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion,
+    }),
   });
-  if (!response.ok) throw new Error("Could not authorize Firestore access.");
   const body = await response.json();
+  if (!response.ok) {
+    const errorCode =
+      typeof body.error === "string" && /^[a-z_]+$/.test(body.error)
+        ? body.error.toUpperCase()
+        : "UNKNOWN";
+    throw new UsageError(`GOOGLE_TOKEN_${errorCode}_HTTP_${response.status}`);
+  }
   return body.access_token;
 }
 
@@ -114,7 +130,7 @@ async function findAccessKey(baseUrl, accessToken, token) {
       },
     }),
   });
-  if (!response.ok) throw new Error("Could not read usage information.");
+  if (!response.ok) throw new UsageError(`FIRESTORE_QUERY_HTTP_${response.status}`);
   const rows = await response.json();
   for (const row of rows) {
     if (row.document) return parseDocument(row.document);
@@ -130,7 +146,7 @@ async function fetchOutlineJson(apiUrl, path) {
       signal: controller.signal,
       headers: { accept: "application/json" },
     });
-    if (!response.ok) throw new Error(`Outline request failed (${response.status}).`);
+    if (!response.ok) throw new UsageError(`OUTLINE_HTTP_${response.status}`);
     return await response.json();
   } finally {
     clearTimeout(timer);
