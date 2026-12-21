@@ -6,15 +6,33 @@
 
 ## 1. High-Level Architecture
 
-VPN Admin is a **100% client-side Single Page Application (SPA)** with **no custom backend server**. It runs in the browser and communicates directly with two external systems:
+VPN Admin is a React Single Page Application (SPA) for VPN management, paired with a small **Vercel Serverless Functions** backend under `vercel/`. The VPN management UI mostly talks directly to Firebase and Outline; the usage lookup and social messaging endpoints run on Vercel.
 
 | Layer | Technology | Responsibility |
 | :--- | :--- | :--- |
-| **UI / Routing** | React 19, TypeScript, Vite, Tailwind CSS, `react-router-dom` (`HashRouter`) | Admin dashboard, forms, modals, client-side search, responsive layout |
-| **Authentication** | Firebase Authentication (Email/Password) | Admin sign-in and session persistence |
-| **Database & Audit** | Cloud Firestore (`firestore.rules`) | Stores customers, plans, subscriptions, payments, access keys, servers, and `adminLogs` |
+| **UI / Routing** | React 19, TypeScript, Vite, Tailwind CSS, `react-router-dom` (`HashRouter`) | Admin dashboard, forms, modals, client-side search, responsive layout, messaging inbox |
+| **Authentication** | Firebase Authentication (Email/Password) + ID token check in Vercel API | Admin sign-in, session persistence, admin UID allow-list verification on messaging endpoints |
+| **Database & Audit** | Cloud Firestore (`firestore.rules`) | VPN collections and separate `message*` collections for the inbox |
 | **VPN Provisioning** | Outline Server Management API (`src/services/outline.ts`) | Creates/deletes keys, sets/removes data limits, reads transfer & device metrics directly from the browser |
-| **Hosting** | GitHub Pages (`.github/workflows/deploy.yml`) | Static build deployed from `main` |
+| **Usage + Messaging API** | Vercel Serverless Functions (`vercel/api/*`) | Public usage lookup (`/usage/:token`), Telegram webhook ingestion, authenticated sends, channel connect, AI suggestions/summaries |
+| **Hosting** | GitHub Pages (`.github/workflows/deploy.yml`) + Vercel (`vercel/`) | Static frontend on GitHub Pages; serverless API on Vercel |
+
+> **Legacy note:** `cloudflare/` is an unused legacy Worker implementation of the usage endpoint. All active backend work lives in `vercel/`.
+
+### Active Vercel backend
+- **Root Directory:** The repo has no `.vercel/project.json`; configure the Vercel project **Root Directory = `vercel`** so `vercel/vercel.json`, `vercel/api/usage/[token].js`, and `vercel/api/messaging/*` are deployed.
+- **Existing rewrite preserved:** `/usage/:token -> /api/usage/:token` in `vercel/vercel.json` is unchanged.
+- **Messaging API routes (authenticated, Firebase ID token + admin UID allow-list):**
+  - `GET /api/messaging/channels` — connected channels, Telegram business connections, provider capabilities, AI status
+  - `GET|POST|DELETE /api/messaging/channels/:provider` — provider status, Telegram connect (`{ botToken }`), disconnect; reports `botTokenValidatedAt`, `webhookConfiguredAt` and `businessConnections` separately
+  - `POST /api/messaging/business-connections/refresh` — re-reads Telegram `getBusinessConnection` state for stored connections
+  - `GET|POST /api/messaging/conversations/:id/messages` — message history and provider send (business replies include `business_connection_id` and fail closed without `can_reply`, an enabled connection and Telegram's 24-hour window)
+  - `POST /api/messaging/ai/suggest-reply`, `POST /api/messaging/ai/summarize`
+- **Webhook routes (public, provider-verified):**
+  - `POST /api/messaging/webhooks/telegram?channelId=...` — verifies `X-Telegram-Bot-Api-Secret-Token`, deduplicates `update_id`, persists contact/conversation/message before returning `200`, returns `500` on persistence failure for retry. Subscribed updates: `message`, `edited_message`, `business_connection`, `business_message`, `edited_business_message`, `deleted_business_messages`; business connection enable/update/disable events and message edits/deletions are applied in place.
+  - `webhooks/messenger.js` and `webhooks/tiktok.js` — verification/not-enabled scaffolds only; no fake ingestion
+- **Security:** platform tokens are encrypted at rest with AES-256-GCM (`TOKEN_ENCRYPTION_KEY`) in `messageChannelSecrets`; webhook audit and secrets collections deny all browser access; messaging uses a separate `MESSAGING_SERVICE_ACCOUNT_JSON` with write access; secrets never enter React or `VITE_*` variables; logs avoid tokens/PII.
+- **Adapters:** `vercel/lib/messaging/adapters/` defines a provider interface (`telegram.js` implements ordinary bot chats and Telegram Business Connections; `messenger.js` / `tiktok.js` report missing config and unimplemented status honestly). Business helpers live in `vercel/lib/messaging/business.js`; offline fixtures run via `npm run test:messaging`.
 
 ### Why `HashRouter`?
 GitHub Pages serves static files from `https://<user>.github.io/vpn-admin/` without server-side SPA rewrite rules. Using `HashRouter` (`/#/customers`, `/#/payments`, etc.) ensures browser refreshes and bookmarked URLs never return a 404.
@@ -36,9 +54,11 @@ vpn-admin/
 │   │   └── firebase.ts      # Initializes Firebase app, Auth, and Firestore
 │   ├── services/
 │   │   ├── api.ts           # Business logic, Firestore CRUD, caching, and atomic payment confirmation
-│   │   └── outline.ts       # Browser client for Outline Management API (with 15s cache & cert error hints)
+│   │   ├── outline.ts       # Browser client for Outline Management API (with 15s cache & cert error hints)
+│   │   └── messaging.ts     # Messaging API client (Vercel), Firestore listeners, operator metadata writes
 │   ├── types/
-│   │   └── index.ts         # Shared TypeScript interfaces for all domain entities & UI props
+│   │   ├── index.ts         # Shared TypeScript interfaces for all domain entities & UI props
+│   │   └── messaging.ts     # Messaging channel/conversation/message/settings types
 │   ├── utils/
 │   │   ├── format.ts        # Date formatting, relative timeAgo, clipboard fallback, search filter
 │   │   └── navigation.ts    # Route definitions, labels, and Lucide icons for Sidebar & Header
@@ -57,6 +77,14 @@ vpn-admin/
 │   │   │   ├── PlanModal.tsx             # Create / Edit Plan modal
 │   │   │   ├── ServerModal.tsx           # Add / Edit Outline Server modal + self-signed cert helper
 │   │   │   └── KeyDeliveryModal.tsx      # Post-payment modal showing ss:// access URL & copy button
+│   │   ├── messaging/
+│   │   │   ├── ConversationList.tsx      # 3-panel inbox list, search, platform/status filters
+│   │   │   ├── ChatPanel.tsx             # Message thread, composer, attachments, quick replies, AI draft/summary
+│   │   │   ├── CustomerInfoPanel.tsx     # Category, notes, linked VPN customer safe details
+│   │   │   ├── ChannelSettingsModal.tsx  # Bot token, webhook, Telegram Business account status, permissions + AI status
+│   │   │   ├── QuickRepliesModal.tsx     # Quick reply CRUD
+│   │   │   ├── AutomationSettingsModal.tsx # FAQs, AI policies, optional automation settings
+│   │   │   └── ProviderIcon.tsx          # Platform icon helper
 │   │   └── ui/
 │   │       ├── AlertBanner.tsx       # Dismissible success / error banner
 │   │       ├── LoadingCard.tsx       # Consistent page/suspense loading placeholder
@@ -73,11 +101,17 @@ vpn-admin/
 │       ├── PaymentsPage.tsx          # Payment ledger, Confirm -> KeyDeliveryModal, Edit & Delete
 │       ├── AccessKeysPage.tsx        # Issued Outline keys, copy ss:// link, Edit, Revoke & Delete
 │       ├── MonitoringPage.tsx        # Per-server capacity/cycle cards + all Outline keys & device peaks
+│       ├── MessagesPage.tsx          # Unified social messaging inbox (desktop 3-column, mobile full-screen chat)
 │       └── SettingsPage.tsx          # Server CRUD (Add/Edit/Disable) & admin account info
-├── firestore.rules          # Admin UID allow-list for Firestore read/write
-├── vercel/                  # Zero-dependency Vercel serverless API for customer usage lookups
+├── firestore.rules          # Admin UID allow-list + messaging collection rules
+├── vercel/                  # Active Vercel Serverless Functions backend
 │   ├── api/usage/[token].js # Queries Firestore by publicToken & fetches Outline usage/limits
+│   ├── api/messaging/       # Channels, business-connection refresh, webhooks, conversation messages, AI endpoints
+│   ├── lib/messaging/       # Shared backend libs (Firestore REST, auth, crypto, adapters, business, AI, automation)
+│   ├── test/                # Offline Telegram Business Mode fixture tests (`npm run test:messaging`)
+│   ├── scripts/             # Optional gated Telegram live smoke check
 │   └── vercel.json          # Rewrites /usage/:token -> /api/usage/:token
+├── cloudflare/              # LEGACY unused usage Worker (do not deploy for new setups)
 ├── vite.config.ts           # Vite config (sets `base: '/vpn-admin/'` on production build)
 ├── README.md                # Setup & deployment guide
 └── DOCUMENTATION.md         # This architecture & product structure reference
@@ -112,10 +146,13 @@ Because Cloud Firestore and the Outline Server are separate systems, confirmatio
 
 ## 4. Firestore Schema & Security
 
-- **Sequential IDs:** Document IDs are short integers (`1`, `2`, `3`, ...) allocated via `meta/counters` inside transactions.
-- **Collections:** `customers`, `plans`, `subscriptions`, `payments`, `accessKeys`, `servers`, `adminLogs`, `meta`.
-- **Security (`firestore.rules`):** Only Firebase Auth UIDs explicitly listed in `isAdmin()` can read or write. `adminLogs` allows `read, create` only (append-only audit trail).
+- **Sequential IDs (VPN collections only):** Document IDs are short integers (`1`, `2`, `3`, ...) allocated via `meta/counters` inside transactions.
+- **VPN Collections:** `customers`, `plans`, `subscriptions`, `payments`, `accessKeys`, `servers`, `adminLogs`, `meta`.
+- **Messaging Collections (separate):** `messageChannels`, `messageChannelSecrets`, `messageBusinessConnections`, `messageContacts`, `messageConversations`, `messageMessages`, `messageWebhookEvents`, `messageQuickReplies`, `messageFaqs`, `messageSettings`, `messageAiLogs`. All carry `workspaceId: "default"` and use generated/UUID or deterministic hashed IDs (no sequential counters). Business connections are stored per channel + `business_connection_id`; business conversations are keyed by connection + chat so multiple messages from one customer never duplicate the conversation.
+- **Messaging webhook/message writes:** performed server-side by Vercel functions using the dedicated `MESSAGING_SERVICE_ACCOUNT_JSON` (Firestore REST API, server timestamps as ISO strings). Incoming Telegram events are persisted before the webhook returns `200`; `messageWebhookEvents` deduplicates provider event IDs and retries failed/stale processing.
+- **Security (`firestore.rules`):** Only Firebase Auth UIDs explicitly listed in `isAdmin()` can read or write VPN data. `adminLogs` allows `read, create` only. `messageChannelSecrets` and `messageWebhookEvents` deny all client access; `messageChannels`, `messageBusinessConnections`, `messageMessages`, `messageAiLogs` are admin read-only; `messageContacts`/`messageConversations` allow admin read/update; `messageQuickReplies`, `messageFaqs`, `messageSettings` allow admin read/write.
 - **Outline Credentials:** Server `apiUrl` values (`https://IP:PORT/SECRET`) are stored in `servers` and never exposed to non-admin users. Each browser must trust the Outline server's self-signed TLS certificate once via `<apiUrl>/server`.
+- **Messaging credentials:** Encrypted at rest with AES-256-GCM using `TOKEN_ENCRYPTION_KEY`; Telegram webhook verified via secret header; authenticated messaging endpoints verify a Firebase ID token and admin UID. AI keys live only in Vercel Environment Variables.
 
 ---
 

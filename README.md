@@ -3,16 +3,22 @@
 A small admin portal for selling and managing [Outline](https://getoutline.org/) VPN access keys:
 customers, plans, subscriptions, payments, access keys and usage.
 
-**There is no backend to host.** The React app runs in the browser and uses
+The React portal runs in the browser. A small **Vercel Serverless Functions** project under
+`vercel/` provides the public customer usage endpoint and the social messaging inbox API.
 
 | Job | Service |
 | --- | --- |
 | Sign-in | Firebase Authentication (email + password) |
 | Database | Cloud Firestore |
 | VPN keys and usage | Your Outline servers' management API, called straight from the browser |
-| Hosting | GitHub Pages (built by GitHub Actions) |
+| Frontend hosting | GitHub Pages (built by GitHub Actions) |
+| Usage lookup + social messaging API | Vercel Serverless Functions (`vercel/api/*`) |
 
-Everything fits in Firebase's free **Spark** plan. No credit card is needed.
+The frontend only needs Firebase's free **Spark** plan. The Vercel Functions use a dedicated service
+account for backend Firestore writes and never run permanently.
+
+> **Legacy note:** the `cloudflare/` directory is an older, unused Cloudflare Worker implementation
+> of the usage endpoint. The active backend is `vercel/`; do not deploy `cloudflare/` for new setups.
 
 Live site (after you finish the setup below): `https://runner2001.github.io/vpn-admin/`
 
@@ -95,22 +101,94 @@ npm run build    # type-checks and builds into dist/
 
 ## Public customer usage page
 
-Customer usage links do not require Firebase sign-in. The browser calls a Cloudflare Worker, and
-the Worker reads private Firestore data and the Outline management API using a restricted service
-account. Outline API URLs and secrets are never sent to the customer browser.
+Customer usage links do not require Firebase sign-in. The browser calls the Vercel serverless
+function, which reads private Firestore data and the Outline management API using a restricted
+service account. Outline API URLs and secrets are never sent to the customer browser.
 
-1. Copy `.env.example` to `.env.local` and set `VITE_USAGE_WORKER_URL`.
-2. Follow `cloudflare/README.md` to deploy the free Cloudflare Worker.
+1. Copy `.env.example` to `.env.local` and set `VITE_USAGE_WORKER_URL` (despite the historical name,
+   set it to your Vercel deployment URL, e.g. `https://<project>.vercel.app`). The existing rewrite
+   `/usage/:token -> /api/usage/:token` is preserved.
+2. Deploy the `vercel/` directory to Vercel. **Set the Vercel project Root Directory to `vercel`**
+   (the repository does not contain `.vercel/project.json`, so this must be confirmed in the Vercel
+   dashboard). Add the environment variables listed below and a dedicated service account JSON with
+   read access to `accessKeys` for the usage endpoint.
 3. Confirm a payment or open an existing row on the **Access Keys** page, then use **Copy usage link**.
 4. Send that link to the customer. Revoking or deleting the key disables the public usage view.
+
+The `cloudflare/` folder is legacy and no longer required; it can be left untouched or deleted later.
+
+---
+
+## Social messaging inbox (Telegram first)
+
+The **Messages** page (`#/messages`) is a unified inbox for customer conversations. Telegram is
+fully implemented; Facebook Messenger and TikTok show honest not-configured / not-enabled status and
+never appear connected without official credentials and approval.
+
+### What it does
+- Telegram bot connection: paste a BotFather token in **Messages → Channels**. The Vercel API
+  validates it with `getMe`, registers the webhook automatically, and stores the token encrypted
+  with AES-256-GCM in Firestore `messageChannelSecrets` (no browser access).
+- Telegram Business Mode: connect the same bot in Telegram **Settings → Business → Chatbots** and
+  grant “Reply to messages”. The webhook subscribes to `message`, `edited_message`,
+  `business_connection`, `business_message`, `edited_business_message` and
+  `deleted_business_messages`. Business connections are stored separately in
+  `messageBusinessConnections` (account, `is_enabled`, rights, timestamps), so **Channels** shows
+  bot-token validation, webhook configuration and business-account connection as distinct steps.
+  Replies in business chats include `chat_id`, `business_connection_id` and `text` in
+  `sendMessage` (and `sendPhoto`/`sendDocument` for media). The portal enforces `can_reply`, an
+  enabled connection and Telegram's 24-hour reply window, and never falls back to a normal bot
+  message for a business conversation.
+- Incoming Telegram private chats (ordinary bot chats and business chats) are verified via the
+  webhook secret header, deduplicated by `update_id` and message id, and persisted before Telegram
+  receives `200 OK`. Edited business messages update the stored content; deleted business messages
+  are kept as placeholders with text and attachments cleared. Messages the account owner sends
+  from the Telegram app are stored as outgoing and do not trigger automation.
+- Reply from the inbox (text or image/document attachment up to 3 MB). Delivery status is shown only
+  after Telegram confirms the send; failures are stored as failed with an error code.
+- Tests: `npm run test:messaging` runs the offline Telegram adapter/Business Mode fixtures. An
+  optional read-only live check is `TELEGRAM_BOT_TOKEN=... node vercel/scripts/telegram-business-smoke.mjs`.
+- Conversation management: open / resolved status, unread counts, categories, internal notes,
+  search and platform filters, quick replies, and manual linking to an existing VPN customer
+  (shows safe customer/plan/expiry info; never access keys or `ss://` links).
+- AI assistance (OpenAI-compatible provider, configurable via `AI_API_KEY`, `AI_MODEL`,
+  `AI_BASE_URL`): editable reply suggestions (operator must review and send manually) and
+  conversation summaries. When no AI credentials exist, AI controls are clearly disabled. Optional
+  automation (welcome, business-hours, FAQ keyword reply, handover) is off by default and logged.
+
+### Required Vercel Environment Variables
+| Variable | Purpose |
+| --- | --- |
+| `MESSAGING_SERVICE_ACCOUNT_JSON` | Service account JSON with Firestore read/write for the messaging collections. Keep separate from the usage service account. |
+| `TOKEN_ENCRYPTION_KEY` | 32-byte key as base64 or 64-char hex for AES-256-GCM token encryption. |
+| `FIREBASE_PROJECT_ID` | Optional project id fallback when not present in the service account JSON. |
+| `ADMIN_UIDS` | Optional comma-separated admin UID allow-list; defaults to the UIDs in `firebaseAuth.js`. |
+| `MESSAGING_PUBLIC_URL` | Optional public Vercel base URL used to build the Telegram webhook URL (otherwise inferred from request headers). |
+| `ALLOWED_ORIGIN` | Optional CORS origin (defaults to `https://runner2001.github.io`; localhost is allowed). |
+| `AI_API_KEY` | Enables AI suggestions and summaries. Optional `AI_MODEL` (default `gpt-4o-mini`), `AI_BASE_URL`. |
+| `MESSENGER_*`, `TIKTOK_*` | Future integration parameters only; not required until those providers are implemented. |
+
+Frontend build variable: set `VITE_MESSAGING_API_URL` to the same Vercel deployment URL (no trailing
+slash) in `.env.local` and as a GitHub Actions repository variable (`.github/workflows/deploy.yml`
+already passes it). **Never** put bot tokens, service account JSON, encryption keys, or AI keys in
+`VITE_*` variables.
+
+### Messaging Firestore collections
+`messageChannels`, `messageChannelSecrets` (server-only), `messageBusinessConnections` (read-only
+for admins, backend-written), `messageContacts`, `messageConversations`, `messageMessages`,
+`messageWebhookEvents` (server-only), `messageQuickReplies`, `messageFaqs`, `messageSettings`,
+`messageAiLogs`. All use `workspaceId: "default"` and generated/UUID/deterministic-hash ids (no
+sequential counters). `firestore.rules` denies all browser access to secrets and webhook records and
+allows only operator metadata/template writes where appropriate. Business conversations are keyed
+by connection + chat, so the same customer's bot chat and business chat never collide or duplicate.
 
 ---
 
 ## How the data is stored
 
-Firestore collections: `customers`, `plans`, `subscriptions`, `payments`, `accessKeys`, `servers`,
+VPN collections: `customers`, `plans`, `subscriptions`, `payments`, `accessKeys`, `servers`,
 `adminLogs` (audit trail of confirmations and revocations) and `meta` (id counters). Ids are sequential
-numbers (1, 2, 3 ...) like before.
+numbers (1, 2, 3 ...) like before. Messaging data lives in the separate `message*` collections above.
 
 Confirming a payment can't be one database transaction, because Outline is a separate system. The order is:
 claim the payment (so two admins can't confirm it twice), talk to Outline, then save everything to Firestore

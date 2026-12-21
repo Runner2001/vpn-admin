@@ -1,6 +1,10 @@
 const STATUS_STYLES: Record<string, string> = {
   Active: "bg-green-100 text-green-700",
   Confirmed: "bg-green-100 text-green-700",
+  Open: "bg-blue-100 text-blue-700",
+  Resolved: "bg-green-100 text-green-700",
+  Connected: "bg-green-100 text-green-700",
+  Disconnected: "bg-gray-100 text-gray-600",
   "Expiring Soon": "bg-yellow-100 text-yellow-700",
   Pending: "bg-yellow-100 text-yellow-700",
   Expired: "bg-red-100 text-red-700",

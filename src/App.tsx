@@ -18,6 +18,7 @@ const PaymentsPage = lazy(() => import("./pages/PaymentsPage"));
 const AccessKeysPage = lazy(() => import("./pages/AccessKeysPage"));
 const MonitoringPage = lazy(() => import("./pages/MonitoringPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
+const MessagesPage = lazy(() => import("./pages/MessagesPage"));
 
 /**
  * Root application shell:
@@ -165,6 +166,17 @@ export default function App() {
                 path="/monitoring"
                 element={
                   <MonitoringPage search={search} onError={setError} onAuthError={handleLogout} />
+                }
+              />
+              <Route
+                path="/messages"
+                element={
+                  <MessagesPage
+                    search={search}
+                    onNotice={setNotice}
+                    onError={setError}
+                    onAuthError={handleLogout}
+                  />
                 }
               />
               <Route

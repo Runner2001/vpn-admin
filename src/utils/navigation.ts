@@ -7,6 +7,7 @@ import {
   KeyRound,
   Server,
   Settings,
+  MessageSquare,
 } from "lucide-react";
 
 export interface NavItem {
@@ -27,6 +28,7 @@ export const NAVIGATION: NavItem[] = [
   { path: "/payments", name: "Payments", icon: CreditCard },
   { path: "/access-keys", name: "Access Keys", icon: KeyRound },
   { path: "/monitoring", name: "Server Monitoring", icon: Server },
+  { path: "/messages", name: "Messages", icon: MessageSquare },
   { path: "/settings", name: "Settings", icon: Settings },
 ];
 
