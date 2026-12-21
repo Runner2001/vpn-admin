@@ -1,4 +1,9 @@
-# Public Customer Usage Worker
+# Public Customer Usage Worker (LEGACY — UNUSED)
+
+> **Legacy notice:** This Cloudflare Worker is no longer the active backend. The active implementation
+> is the Vercel Serverless Functions project under `vercel/` (including the messaging API under
+> `vercel/api/messaging/`). Do not deploy this Worker for new setups. The files are kept only for
+> historical reference.
 
 This Worker keeps Firebase service credentials and Outline management secrets out of the GitHub Pages
 browser application.

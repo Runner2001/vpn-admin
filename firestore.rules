@@ -27,5 +27,63 @@ service cloud.firestore {
       allow read, write: if isAdmin()
         && collection in ['customers', 'plans', 'subscriptions', 'payments', 'accessKeys', 'servers', 'meta'];
     }
+
+    // --- Social messaging inbox -------------------------------------------
+    // Only the Vercel messaging API (service account, which bypasses these
+    // rules) may write channel credentials and webhook audit records.
+    match /messageChannelSecrets/{id} {
+      allow read, write: if false;
+    }
+
+    match /messageWebhookEvents/{id} {
+      allow read, write: if false;
+    }
+
+    // Connection state is written only after the backend verifies the provider.
+    match /messageChannels/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Telegram Business Connection state (account, permissions, enabled flag)
+    // is written only by the verified webhook / authenticated refresh endpoint.
+    match /messageBusinessConnections/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Message history is created only by the backend/webhooks.
+    match /messageMessages/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /messageAiLogs/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Operator-managed conversation metadata (linking, status, category, notes,
+    // unread count). Creation/deletion stays backend-only.
+    match /messageContacts/{id} {
+      allow read, update: if isAdmin();
+    }
+
+    match /messageConversations/{id} {
+      allow read, update: if isAdmin();
+    }
+
+    // Operator-managed templates and automation/AI settings.
+    match /messageQuickReplies/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /messageFaqs/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /messageSettings/{id} {
+      allow read, write: if isAdmin();
+    }
   }
 }
