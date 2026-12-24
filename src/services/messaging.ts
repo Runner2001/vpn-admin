@@ -17,9 +17,15 @@ import {
   setDoc,
   updateDoc,
   where,
+  writeBatch,
   type Unsubscribe,
 } from "firebase/firestore";
 import { auth, db } from "../lib/firebase";
+import {
+  dedupeFaqImports,
+  faqMatchKeys,
+  validateFaqImportDraft,
+} from "../data/faqImportUtils";
 import type {
   AiStatus,
   BusinessConnection,
@@ -27,6 +33,8 @@ import type {
   ChannelCapability,
   CustomerLinkOption,
   Faq,
+  FaqDraftCurrent,
+  FaqDraftSuggestion,
   LinkedCustomerDetail,
   MessageChannel,
   MessageContact,
@@ -207,6 +215,18 @@ export const messagingApi = {
     return apiRequest("/api/messaging/ai/summarize", {
       method: "POST",
       body: { conversationId },
+    });
+  },
+
+  // Returns an editable bilingual draft only; never writes to Firestore or sends.
+  generateFaqDraft(input: {
+    topic?: string;
+    category?: string;
+    current?: FaqDraftCurrent;
+  }): Promise<{ faq: FaqDraftSuggestion; model: string }> {
+    return apiRequest("/api/messaging/ai/faq-draft", {
+      method: "POST",
+      body: input,
     });
   },
 };
@@ -390,27 +410,136 @@ export async function deleteQuickReply(id: string): Promise<void> {
   await deleteDoc(doc(db, "messageQuickReplies", id));
 }
 
+export { faqMatchKeys };
+
+export interface FaqImportInput {
+  question: string;
+  questionMy?: string;
+  answer: string;
+  answerMy?: string;
+  category: string;
+  keywords?: string;
+  manualOnly?: boolean;
+  sourceKey?: string;
+}
+
+export interface FaqBulkImportResult {
+  saved: number;
+  skippedDuplicates: string[];
+  savedQuestions: string[];
+}
+
 export async function createFaq(input: {
   question: string;
+  questionMy?: string;
   answer: string;
+  answerMy?: string;
   category: string;
   keywords?: string;
   enabled: boolean;
+  manualOnly?: boolean;
 }): Promise<void> {
   const timestamp = nowIso();
-  await addDoc(collection(db, "messageFaqs"), {
+  const payload: Record<string, unknown> = {
     workspaceId: MESSAGING_WORKSPACE_ID,
-    ...input,
+    question: input.question,
+    answer: input.answer,
+    category: input.category,
+    keywords: input.keywords || "",
+    enabled: input.enabled,
     createdAt: timestamp,
     updatedAt: timestamp,
-  });
+  };
+  const questionMy = String(input.questionMy || "").trim();
+  const answerMy = String(input.answerMy || "").trim();
+  if (questionMy) payload.questionMy = questionMy;
+  if (answerMy) payload.answerMy = answerMy;
+  if (input.manualOnly) payload.manualOnly = true;
+  await addDoc(collection(db, "messageFaqs"), payload);
 }
 
 export async function updateFaq(
   id: string,
-  patch: Partial<Pick<Faq, "question" | "answer" | "category" | "keywords" | "enabled">>
+  patch: Partial<
+    Pick<
+      Faq,
+      | "question"
+      | "questionMy"
+      | "answer"
+      | "answerMy"
+      | "category"
+      | "keywords"
+      | "enabled"
+      | "manualOnly"
+    >
+  >
 ): Promise<void> {
   await updateDoc(doc(db, "messageFaqs", id), { ...patch, updatedAt: nowIso() });
+}
+
+// Saves reviewed FAQs as disabled drafts in the existing `messageFaqs`
+// collection. Re-checks Firestore immediately before writing and skips
+// duplicates (by sourceKey or normalized question/category). Uses a single
+// atomic batch: any write error leaves Firestore unchanged.
+export async function bulkCreateFaqs(drafts: FaqImportInput[]): Promise<FaqBulkImportResult> {
+  const cleaned: Array<
+    FaqImportInput & { question: string; answer: string; category: string; keywords: string }
+  > = [];
+  for (const draft of drafts) {
+    const validationError = validateFaqImportDraft(draft);
+    if (validationError) throw new Error(validationError);
+    cleaned.push({
+      ...draft,
+      question: String(draft.question || "").trim(),
+      answer: String(draft.answer || "").trim(),
+      category: String(draft.category || "").trim() || "General",
+      keywords: String(draft.keywords || "").trim(),
+      questionMy: String(draft.questionMy || "").trim(),
+      answerMy: String(draft.answerMy || "").trim(),
+    });
+  }
+  if (!cleaned.length) {
+    return { saved: 0, skippedDuplicates: [], savedQuestions: [] };
+  }
+
+  const snapshot = await getDocs(
+    query(collection(db, "messageFaqs"), where("workspaceId", "==", MESSAGING_WORKSPACE_ID))
+  );
+  const existing = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as Faq);
+  const { unique, skipped } = dedupeFaqImports(existing, cleaned);
+  const skippedDuplicates = skipped.map((draft) => draft.question);
+
+  const batch = writeBatch(db);
+  const timestamp = nowIso();
+  const savedQuestions: string[] = [];
+
+  for (const draft of unique) {
+    const payload: Record<string, unknown> = {
+      workspaceId: MESSAGING_WORKSPACE_ID,
+      question: draft.question,
+      answer: draft.answer,
+      category: draft.category,
+      keywords: draft.keywords,
+      // Imported FAQs always start disabled until an admin approves them.
+      enabled: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    };
+    const questionMy = String(draft.questionMy || "").trim();
+    const answerMy = String(draft.answerMy || "").trim();
+    if (questionMy) payload.questionMy = questionMy;
+    if (answerMy) payload.answerMy = answerMy;
+    if (draft.manualOnly || draft.sourceKey === "vpn-starter-14") payload.manualOnly = true;
+    if (draft.sourceKey) payload.sourceKey = draft.sourceKey;
+
+    batch.set(doc(collection(db, "messageFaqs")), payload);
+    savedQuestions.push(draft.question);
+  }
+
+  if (savedQuestions.length > 0) {
+    await batch.commit();
+  }
+  return { saved: savedQuestions.length, skippedDuplicates, savedQuestions };
 }
 
 export async function deleteFaq(id: string): Promise<void> {

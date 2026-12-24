@@ -178,13 +178,42 @@ export interface QuickReply {
 export interface Faq {
   id: string;
   workspaceId?: string;
+  /** English question (existing primary field). */
   question: string;
+  /** English answer (existing primary field). */
   answer: string;
+  /** Myanmar question (optional for backwards compatibility). */
+  questionMy?: string;
+  /** Myanmar answer (optional for backwards compatibility). */
+  answerMy?: string;
   category: string;
+  /** Comma-separated English and Myanmar keyword triggers. */
   keywords?: string;
   enabled: boolean;
+  /** Excluded from keyword auto-replies; send manually only. */
+  manualOnly?: boolean;
+  /** Stable starter-library key used for idempotent bulk import. */
+  sourceKey?: string;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface FaqDraftCurrent {
+  question?: string;
+  questionMy?: string;
+  answer?: string;
+  answerMy?: string;
+  keywords?: string;
+}
+
+export interface FaqDraftSuggestion {
+  question: string;
+  questionMy: string;
+  answer: string;
+  answerMy: string;
+  category: string;
+  keywords: string;
+  manualOnly: boolean;
 }
 
 export interface BusinessHoursSettings {

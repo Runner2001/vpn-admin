@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   ArrowLeft,
+  ArrowUp,
   Bot,
   Check,
   FileText,
   Image as ImageIcon,
   Info,
+  Menu,
   Paperclip,
   RefreshCw,
   Send,
@@ -37,6 +39,7 @@ interface ChatPanelProps {
   sendDisabledReason?: string | null;
   businessConnection?: BusinessConnection | null;
   businessReplyExpired?: boolean;
+  infoOpen?: boolean;
   onBack: () => void;
   onInfo: () => void;
   onToggleResolved: () => void;
@@ -97,6 +100,7 @@ export function ChatPanel({
   sendDisabledReason,
   businessConnection = null,
   businessReplyExpired = false,
+  infoOpen = false,
   onBack,
   onInfo,
   onToggleResolved,
@@ -112,8 +116,10 @@ export function ChatPanel({
   const [suggestionLoaded, setSuggestionLoaded] = useState(false);
   const [localError, setLocalError] = useState("");
   const [quickOpen, setQuickOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const composerRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -124,7 +130,39 @@ export function ChatPanel({
     setSuggestionLoaded(false);
     setLocalError("");
     setQuickOpen(false);
+    setMenuOpen(false);
   }, [conversation.id]);
+
+  // Auto-grow the composer textarea up to max-h-32.
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
+  }, [draft]);
+
+  // Close composer popovers on outside click or Escape.
+  useEffect(() => {
+    if (!menuOpen && !quickOpen) return;
+    function handlePointerDown(event: MouseEvent) {
+      if (composerRef.current && !composerRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+        setQuickOpen(false);
+      }
+    }
+    function handleKeyDown(event: globalThis.KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        setQuickOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen, quickOpen]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
@@ -323,9 +361,14 @@ export function ChatPanel({
           </button>
           <button
             onClick={onInfo}
-            className="rounded-lg border p-1.5 text-slate-600 hover:bg-gray-50 xl:hidden"
-            title="Customer details"
-            aria-label="Customer details"
+            aria-expanded={infoOpen}
+            aria-label={infoOpen ? "Hide customer details" : "Show customer details"}
+            className={`rounded-lg border p-1.5 hover:bg-gray-50 ${
+              infoOpen
+                ? "border-blue-200 bg-blue-50 text-blue-600"
+                : "text-slate-600"
+            }`}
+            title={infoOpen ? "Hide customer details" : "Customer details"}
           >
             <Info size={16} />
           </button>
@@ -489,7 +532,7 @@ export function ChatPanel({
         <div className="border-t bg-amber-50 px-4 py-2 text-xs text-amber-800">{sendDisabledReason}</div>
       )}
 
-      <div className="relative border-t bg-white p-3">
+      <div ref={composerRef} className="relative border-t bg-white p-3">
         {quickOpen && (
           <div className="absolute bottom-full left-3 z-20 mb-2 max-h-64 w-80 max-w-[calc(100%-1.5rem)] overflow-y-auto rounded-xl border bg-white shadow-lg">
             <div className="flex items-center justify-between border-b px-3 py-2">
@@ -520,6 +563,56 @@ export function ChatPanel({
           </div>
         )}
 
+        {menuOpen && (
+          <div
+            role="menu"
+            aria-label="Message actions"
+            className="absolute bottom-full right-3 z-20 mb-2 w-56 overflow-hidden rounded-xl border bg-white p-1.5 shadow-lg"
+          >
+            <button
+              role="menuitem"
+              onClick={() => {
+                setQuickOpen(true);
+                setMenuOpen(false);
+              }}
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-slate-700 hover:bg-gray-50"
+            >
+              <FileText size={16} className="text-slate-500" />
+              Quick replies
+            </button>
+            <button
+              role="menuitem"
+              onClick={() => {
+                setMenuOpen(false);
+                fileInputRef.current?.click();
+              }}
+              disabled={!apiConfigured}
+              title="Attach a file (Telegram supports images and documents up to 3 MB)"
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-slate-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Paperclip size={16} className="text-slate-500" />
+              Attach file
+            </button>
+            <button
+              role="menuitem"
+              onClick={() => {
+                setMenuOpen(false);
+                void handleSuggestReply();
+              }}
+              disabled={aiButtonDisabled}
+              title={
+                !aiConfigured
+                  ? "AI is not configured. Add AI_API_KEY in Vercel Environment Variables."
+                  : "Generate an editable AI reply suggestion"
+              }
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-slate-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Sparkles size={16} className="text-slate-500" />
+              {aiLoading ? "Thinking..." : "AI reply suggestion"}
+            </button>
+          </div>
+        )}
+
         {attachment && (
           <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border bg-gray-50 px-3 py-2 text-xs text-slate-600">
             <span className="flex min-w-0 items-center gap-2">
@@ -537,24 +630,34 @@ export function ChatPanel({
           </div>
         )}
 
-        <div className="flex items-end gap-2">
-          <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2 rounded-full border border-gray-300 bg-white py-2 pl-4 pr-2 transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20">
+          <textarea
+            ref={textareaRef}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={handleKeyDown}
+            rows={1}
+            aria-label="Message"
+            placeholder="Message..."
+            disabled={!apiConfigured}
+            className="max-h-32 min-h-[24px] min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-0 text-base font-medium leading-6 text-slate-800 outline-none placeholder:font-medium placeholder:text-gray-400 disabled:cursor-not-allowed"
+          />
+
+          <div className="flex shrink-0 items-center gap-2">
             <button
-              onClick={() => setQuickOpen((open) => !open)}
-              title="Quick replies"
-              aria-label="Quick replies"
-              className="rounded-lg border p-2 text-slate-500 hover:bg-gray-50"
+              onClick={() => {
+                setQuickOpen(false);
+                setMenuOpen((open) => !open);
+              }}
+              title="Message actions"
+              aria-label="Message actions"
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-black transition-colors hover:bg-gray-100 ${
+                menuOpen ? "bg-gray-100" : ""
+              }`}
             >
-              <FileText size={17} />
-            </button>
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              disabled={!apiConfigured}
-              title="Attach a file (Telegram supports images and documents up to 3 MB)"
-              aria-label="Attach file"
-              className="rounded-lg border p-2 text-slate-500 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Paperclip size={17} />
+              <Menu size={24} strokeWidth={2} />
             </button>
             <input
               ref={fileInputRef}
@@ -563,40 +666,19 @@ export function ChatPanel({
               onChange={(event) => void handleFileChange(event.target.files?.[0])}
             />
             <button
-              onClick={() => void handleSuggestReply()}
-              disabled={aiButtonDisabled}
-              title={
-                !aiConfigured
-                  ? "AI is not configured. Add AI_API_KEY in Vercel Environment Variables."
-                  : "Generate an editable AI reply suggestion"
-              }
-              aria-label="AI reply suggestion"
-              className="flex items-center gap-1.5 rounded-lg border p-2 text-slate-500 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={() => void handleSend()}
+              disabled={sending || !apiConfigured || !canSend || (!draft.trim() && !attachment)}
+              title="Send message"
+              aria-label="Send message"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-500 text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-[0.56]"
             >
-              <Sparkles size={17} />
-              <span className="hidden text-xs sm:inline">{aiLoading ? "Thinking..." : "AI reply"}</span>
+              {sending ? (
+                <RefreshCw size={18} className="animate-spin" />
+              ) : (
+                <ArrowUp size={24} strokeWidth={2} />
+              )}
             </button>
           </div>
-
-          <textarea
-            ref={textareaRef}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={handleKeyDown}
-            rows={1}
-            placeholder={canSend ? "Write a reply..." : "Replies are unavailable until the channel is connected."}
-            disabled={!apiConfigured}
-            className="max-h-32 min-h-[42px] flex-1 resize-y rounded-lg border px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
-          />
-
-          <button
-            onClick={() => void handleSend()}
-            disabled={sending || !apiConfigured || !canSend || (!draft.trim() && !attachment)}
-            className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Send size={16} />
-            <span className="hidden sm:inline">{sending ? "Sending..." : "Send"}</span>
-          </button>
         </div>
         <p className="mt-2 flex items-center gap-1 text-[11px] text-slate-400">
           <Bot size={12} />

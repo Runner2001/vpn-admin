@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Inbox,
-  MessageSquare,
   MessagesSquare,
   Plug,
   RefreshCw,
@@ -74,7 +73,8 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mobileChatOpen, setMobileChatOpen] = useState(false);
-  const [infoModalOpen, setInfoModalOpen] = useState(false);
+  // Customer details stay hidden until the operator opens them from the chat header.
+  const [infoOpen, setInfoOpen] = useState(false);
   const [channelsModalOpen, setChannelsModalOpen] = useState(false);
   const [quickRepliesOpen, setQuickRepliesOpen] = useState(false);
   const [automationOpen, setAutomationOpen] = useState(false);
@@ -233,7 +233,7 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
   function selectConversation(conversationId: string) {
     setSelectedId(conversationId);
     setMobileChatOpen(true);
-    setInfoModalOpen(false);
+    setInfoOpen(false);
     onError("");
     onNotice("");
   }
@@ -336,7 +336,7 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
         if (linkedError) setLinkedError("");
         onError(message);
       }}
-      onClose={infoModalOpen ? () => setInfoModalOpen(false) : undefined}
+      onClose={() => setInfoOpen(false)}
     />
   ) : null;
 
@@ -443,8 +443,9 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
               sendDisabledReason={sendDisabledReason}
               businessConnection={selectedBusinessConnection}
               businessReplyExpired={businessReplyExpired}
+              infoOpen={infoOpen}
               onBack={() => setMobileChatOpen(false)}
-              onInfo={() => setInfoModalOpen(true)}
+              onInfo={() => setInfoOpen((open) => !open)}
               onToggleResolved={() => void handleToggleResolved()}
               onSend={handleSend}
               onError={onError}
@@ -463,22 +464,17 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
           )}
         </div>
 
-        {/* Right: customer info (desktop) */}
-        <div className="hidden min-h-0 w-80 shrink-0 border-l xl:block">
-          {infoPanel || (
-            <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center text-sm text-slate-400">
-              <MessageSquare size={26} />
-              <p>Customer details appear here when a conversation is selected.</p>
-            </div>
-          )}
-        </div>
+        {/* Right: customer info (desktop, hidden until opened) */}
+        {infoOpen && infoPanel && (
+          <div className="hidden min-h-0 w-80 shrink-0 border-l xl:block">{infoPanel}</div>
+        )}
       </div>
 
-      {/* Customer info modal for mobile/tablet */}
-      {infoModalOpen && selectedConversation && (
+      {/* Customer info drawer for mobile/tablet */}
+      {infoOpen && selectedConversation && (
         <div
           className="fixed inset-0 z-50 flex justify-end bg-black/40 xl:hidden"
-          onClick={() => setInfoModalOpen(false)}
+          onClick={() => setInfoOpen(false)}
         >
           <div
             className="h-full w-full max-w-sm bg-white shadow-xl"
