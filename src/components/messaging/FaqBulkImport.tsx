@@ -93,13 +93,13 @@ export function FaqBulkImport({
               onChange={(event) => setAiTopic(event.target.value)}
               placeholder="Topic or question, e.g. Can I use VPN on two phones?"
               aria-label="Topic for AI-generated FAQ"
-              className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             />
             <select
               value={aiCategory}
               onChange={(event) => setAiCategory(event.target.value)}
               aria-label="Category for AI-generated FAQ"
-              className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             >
               {FAQ_CATEGORY_HINTS.map((category) => (
                 <option key={category} value={category}>
@@ -241,7 +241,7 @@ export function FaqBulkImport({
                             onChange={(event) =>
                               updateItem(item.localId, { question: event.target.value })
                             }
-                            className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                           />
                         </div>
                         <div>
@@ -257,7 +257,7 @@ export function FaqBulkImport({
                             onChange={(event) =>
                               updateItem(item.localId, { questionMy: event.target.value })
                             }
-                            className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                           />
                         </div>
                         <div>
@@ -274,7 +274,7 @@ export function FaqBulkImport({
                               updateItem(item.localId, { answer: event.target.value })
                             }
                             rows={4}
-                            className="w-full resize-y rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full resize-y rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                           />
                         </div>
                         <div>
@@ -291,7 +291,7 @@ export function FaqBulkImport({
                               updateItem(item.localId, { answerMy: event.target.value })
                             }
                             rows={4}
-                            className="w-full resize-y rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full resize-y rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                           />
                         </div>
                         <div className="grid gap-3 sm:grid-cols-2">
@@ -309,7 +309,7 @@ export function FaqBulkImport({
                               onChange={(event) =>
                                 updateItem(item.localId, { category: event.target.value })
                               }
-                              className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                              className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                             />
                           </div>
                           <div>
@@ -325,7 +325,7 @@ export function FaqBulkImport({
                               onChange={(event) =>
                                 updateItem(item.localId, { keywords: event.target.value })
                               }
-                              className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                              className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                             />
                           </div>
                         </div>
@@ -431,7 +431,7 @@ export function FaqBulkImport({
           type="button"
           onClick={() => void handleSave()}
           disabled={saving || selectedItems.length === 0}
-          className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex items-center gap-2 rounded-lg bg-[var(--color-action-primary-default)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-action-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Upload size={15} />
           {saving

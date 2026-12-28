@@ -103,7 +103,7 @@ export function ConversationList({
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search conversations..."
-            className="w-full rounded-lg border bg-gray-50 py-2 pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-lg border bg-gray-50 py-2 pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
           />
         </div>
 
@@ -114,7 +114,7 @@ export function ConversationList({
               onClick={() => setTab(item.value)}
               className={`shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
                 tab === item.value
-                  ? "bg-blue-600 text-white"
+                  ? "bg-[var(--color-action-primary-default)] text-white"
                   : "bg-gray-100 text-slate-600 hover:bg-gray-200"
               }`}
             >
@@ -129,7 +129,7 @@ export function ConversationList({
         <select
           value={providerFilter}
           onChange={(event) => setProviderFilter(event.target.value as "all" | MessagingProvider)}
-          className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
           aria-label="Filter by platform"
         >
           {PROVIDER_FILTERS.map((item) => (
@@ -163,7 +163,7 @@ export function ConversationList({
                   <button
                     onClick={() => onSelect(conversation.id)}
                     className={`flex w-full items-start gap-3 px-4 py-3 text-left transition ${
-                      isSelected ? "bg-blue-50" : "hover:bg-gray-50"
+                      isSelected ? "bg-[var(--color-action-primary-subtle)]" : "hover:bg-gray-50"
                     }`}
                   >
                     <div
