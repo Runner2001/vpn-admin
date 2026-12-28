@@ -8,6 +8,8 @@
 
 VPN Admin is a React Single Page Application (SPA) for VPN management, paired with a small **Vercel Serverless Functions** backend under `vercel/`. The VPN management UI mostly talks directly to Firebase and Outline; the usage lookup and social messaging endpoints run on Vercel.
 
+The **FAQ + messaging module** follows Clean Architecture boundaries: pure domain entities/rules (`src/domain/`, `vercel/lib/messaging/domain/`) ← application ports/use cases (`src/application/`, `vercel/lib/messaging/application/`) ← infrastructure adapters (`src/infrastructure/`, `vercel/lib/messaging/infrastructure/`) ← presentation (`src/presentation/`, `src/components/messaging/`). `src/services/messaging.ts` is the frontend composition root; the rest of the dashboard remains a pragmatic service/UI structure for now.
+
 | Layer | Technology | Responsibility |
 | :--- | :--- | :--- |
 | **UI / Routing** | React 19, TypeScript, Vite, Tailwind CSS, `react-router-dom` (`HashRouter`) | Admin dashboard, forms, modals, client-side search, responsive layout, messaging inbox |
@@ -28,11 +30,16 @@ VPN Admin is a React Single Page Application (SPA) for VPN management, paired wi
   - `POST /api/messaging/business-connections/refresh` — re-reads Telegram `getBusinessConnection` state for stored connections
   - `GET|POST /api/messaging/conversations/:id/messages` — message history and provider send (business replies include `business_connection_id` and fail closed without `can_reply`, an enabled connection and Telegram's 24-hour window)
   - `POST /api/messaging/ai/suggest-reply`, `POST /api/messaging/ai/summarize`
+  - `POST /api/messaging/ai/faq-draft` — generates an editable bilingual (English + Myanmar) FAQ draft from a topic/category or existing FAQ text. Draft only: requires admin auth, uses only confirmed business facts, redacts secrets in prompts/responses, never writes to Firestore or sends messages
 - **Webhook routes (public, provider-verified):**
   - `POST /api/messaging/webhooks/telegram?channelId=...` — verifies `X-Telegram-Bot-Api-Secret-Token`, deduplicates `update_id`, persists contact/conversation/message before returning `200`, returns `500` on persistence failure for retry. Subscribed updates: `message`, `edited_message`, `business_connection`, `business_message`, `edited_business_message`, `deleted_business_messages`; business connection enable/update/disable events and message edits/deletions are applied in place.
   - `webhooks/messenger.js` and `webhooks/tiktok.js` — verification/not-enabled scaffolds only; no fake ingestion
 - **Security:** platform tokens are encrypted at rest with AES-256-GCM (`TOKEN_ENCRYPTION_KEY`) in `messageChannelSecrets`; webhook audit and secrets collections deny all browser access; messaging uses a separate `MESSAGING_SERVICE_ACCOUNT_JSON` with write access; secrets never enter React or `VITE_*` variables; logs avoid tokens/PII.
-- **Adapters:** `vercel/lib/messaging/adapters/` defines a provider interface (`telegram.js` implements ordinary bot chats and Telegram Business Connections; `messenger.js` / `tiktok.js` report missing config and unimplemented status honestly). Business helpers live in `vercel/lib/messaging/business.js`; offline fixtures run via `npm run test:messaging`.
+- **Adapters & layered backend:** `vercel/lib/messaging/adapters/` defines a provider interface (`telegram.js` implements ordinary bot chats and Telegram Business Connections; `messenger.js` / `tiktok.js` report missing config and unimplemented status honestly). Business helpers live in `vercel/lib/messaging/business.js`; offline fixtures run via `npm run test:messaging`.
+  - `vercel/lib/messaging/domain/` holds pure FAQ keyword/bilingual-selection/manual-only rules (`faq.js`) and AI safety/redaction/confirmed facts (`aiSafety.js`).
+  - `vercel/lib/messaging/application/` holds prompt builders/FAQ draft parsing (`aiPrompts.js`), automated reply selection (`faqAutomation.js`), and injected automation orchestration (`runAutomation.js`).
+  - `vercel/lib/messaging/infrastructure/aiProvider.js` is the OpenAI-compatible provider client. `ai.js` and `automation.js` remain thin compatibility facades / composition root wiring used by existing handlers and tests.
+- **FAQ bulk import & automation:** Imported FAQs are saved disabled to `messageFaqs` in one atomic Firestore batch after bilingual validation and a fresh duplicate re-check (normalized `sourceKey`, English question + category, Myanmar question + category). FAQ 14 (checkout completed) is protected as `manualOnly` and hard-excluded from keyword auto-replies even if the flag is cleared. Keyword automation replies in Myanmar when the customer writes Myanmar script and `answerMy` exists; unknown VPN-app questions route to the setup FAQ or human handover without naming unconfirmed apps.
 
 ### Why `HashRouter`?
 GitHub Pages serves static files from `https://<user>.github.io/vpn-admin/` without server-side SPA rewrite rules. Using `HashRouter` (`/#/customers`, `/#/payments`, etc.) ensures browser refreshes and bookmarked URLs never return a 404.
@@ -55,10 +62,22 @@ vpn-admin/
 │   ├── services/
 │   │   ├── api.ts           # Business logic, Firestore CRUD, caching, and atomic payment confirmation
 │   │   ├── outline.ts       # Browser client for Outline Management API (with 15s cache & cert error hints)
-│   │   └── messaging.ts     # Messaging API client (Vercel), Firestore listeners, operator metadata writes
+│   │   └── messaging.ts     # Composition root wiring messaging/FAQ domain, application use cases, and infrastructure adapters
+│   ├── domain/
+│   │   ├── faq/             # FAQ entities, pure validation/dedupe/match rules, 14-entry bilingual starter library
+│   │   └── messaging/       # Messaging entities and shared constants/defaults (no framework imports)
+│   ├── application/
+│   │   ├── faq/             # FAQ ports, use cases (CRUD, atomic bulk import, draft generation), write-error copy
+│   │   └── messaging/       # Messaging ports and use-case assembly
+│   ├── infrastructure/
+│   │   ├── config.ts        # Workspace configuration constants
+│   │   ├── firebase/        # Firestore adapters: FAQ, conversations, quick replies, settings, linked customers
+│   │   └── http/            # Authenticated Vercel messaging API client
+│   ├── presentation/
+│   │   └── hooks/           # useFaqImport bulk-import workflow state/actions
 │   ├── types/
 │   │   ├── index.ts         # Shared TypeScript interfaces for all domain entities & UI props
-│   │   └── messaging.ts     # Messaging channel/conversation/message/settings types
+│   │   └── messaging.ts     # Compatibility type barrel re-exporting domain messaging/FAQ entities
 │   ├── utils/
 │   │   ├── format.ts        # Date formatting, relative timeAgo, clipboard fallback, search filter
 │   │   └── navigation.ts    # Route definitions, labels, and Lucide icons for Sidebar & Header
@@ -83,7 +102,8 @@ vpn-admin/
 │   │   │   ├── CustomerInfoPanel.tsx     # Category, notes, linked VPN customer safe details
 │   │   │   ├── ChannelSettingsModal.tsx  # Bot token, webhook, Telegram Business account status, permissions + AI status
 │   │   │   ├── QuickRepliesModal.tsx     # Quick reply CRUD
-│   │   │   ├── AutomationSettingsModal.tsx # FAQs, AI policies, optional automation settings
+│   │   │   ├── AutomationSettingsModal.tsx # Business FAQs editor, Bulk Import tab, AI policies & optional automation settings
+│   │   │   ├── FaqBulkImport.tsx         # Preview/edit 14 bilingual starter FAQs, AI drafts, duplicate badges & atomic save
 │   │   │   └── ProviderIcon.tsx          # Platform icon helper
 │   │   └── ui/
 │   │       ├── AlertBanner.tsx       # Dismissible success / error banner
@@ -106,9 +126,14 @@ vpn-admin/
 ├── firestore.rules          # Admin UID allow-list + messaging collection rules
 ├── vercel/                  # Active Vercel Serverless Functions backend
 │   ├── api/usage/[token].js # Queries Firestore by publicToken & fetches Outline usage/limits
-│   ├── api/messaging/       # Channels, business-connection refresh, webhooks, conversation messages, AI endpoints
-│   ├── lib/messaging/       # Shared backend libs (Firestore REST, auth, crypto, adapters, business, AI, automation)
-│   ├── test/                # Offline Telegram Business Mode fixture tests (`npm run test:messaging`)
+│   ├── api/messaging/       # Channels, business-connection refresh, webhooks, conversation messages, AI suggestion/summary/FAQ-draft endpoints
+│   ├── lib/messaging/       # Shared backend libs
+│   │   ├── domain/          # Pure FAQ rules (matching, manual-only, app guidance) + AI safety/redaction/confirmed facts
+│   │   ├── application/     # AI prompt builders/FAQ draft parsing, automated reply selection, injected automation orchestration
+│   │   ├── infrastructure/  # OpenAI-compatible AI provider adapter
+│   │   ├── adapters/        # Telegram/Business, Messenger, TikTok provider adapters
+│   │   └── ...              # Firestore REST, auth, crypto, business helpers, compatibility facades (ai.js, automation.js)
+│   ├── test/                # Offline Telegram Business Mode + bilingual FAQ library tests (`npm run test:messaging`)
 │   ├── scripts/             # Optional gated Telegram live smoke check
 │   └── vercel.json          # Rewrites /usage/:token -> /api/usage/:token
 ├── cloudflare/              # LEGACY unused usage Worker (do not deploy for new setups)
@@ -142,6 +167,13 @@ Because Cloud Firestore and the Outline Server are separate systems, confirmatio
 1. Deletes the key from the Outline server (`DELETE /access-keys/{id}`, ignoring `404` if already deleted).
 2. Atomically marks `accessKeys/{id}.revokedAt`, sets `subscriptions/{id}.status = "canceled"`, sets `customers/{id}.status = "Inactive"`, and logs to `adminLogs`.
 
+### D. Bilingual FAQ Bulk Import & Draft Editing
+1. Admin opens **AI & Automation → Bulk Import**. The 14 starter FAQs from the approved library are preloaded for preview/editing in English and Myanmar; nothing is written until **Save** is clicked.
+2. Each entry can be edited, expanded/collapsed, removed from pending, restored to starter text, or optionally regenerated with AI. AI buttons require `AI_API_KEY` in Vercel; missing configuration is reported clearly without fabricating drafts.
+3. Duplicate checks run live in the UI and are re-checked against `messageFaqs` immediately before save using normalized `sourceKey`, English question + category, and Myanmar question + category. Already-existing/duplicate entries are skipped.
+4. Saving validates all four bilingual fields, then writes the unique entries in one atomic Firestore batch to `messageFaqs` with `enabled: false`. Permission/offline/validation errors show clear messages and never claim success. Saved entries appear in **Business FAQs**, where admins can edit, enable/disable, mark manual-only, or delete them.
+5. FAQs marked `manualOnly` (including starter FAQ 14 about completed checkout) are excluded from keyword auto-replies and AI prompts. AI FAQ drafting is an authenticated draft-only endpoint; it uses only confirmed business facts and never writes to Firestore or sends messages.
+
 ---
 
 ## 4. Firestore Schema & Security
@@ -149,6 +181,7 @@ Because Cloud Firestore and the Outline Server are separate systems, confirmatio
 - **Sequential IDs (VPN collections only):** Document IDs are short integers (`1`, `2`, `3`, ...) allocated via `meta/counters` inside transactions.
 - **VPN Collections:** `customers`, `plans`, `subscriptions`, `payments`, `accessKeys`, `servers`, `adminLogs`, `meta`.
 - **Messaging Collections (separate):** `messageChannels`, `messageChannelSecrets`, `messageBusinessConnections`, `messageContacts`, `messageConversations`, `messageMessages`, `messageWebhookEvents`, `messageQuickReplies`, `messageFaqs`, `messageSettings`, `messageAiLogs`. All carry `workspaceId: "default"` and use generated/UUID or deterministic hashed IDs (no sequential counters). Business connections are stored per channel + `business_connection_id`; business conversations are keyed by connection + chat so multiple messages from one customer never duplicate the conversation.
+- **Bilingual FAQ fields (`messageFaqs`):** Existing fields (`question`, `answer`, `category`, `keywords`, `enabled`) remain; optional backward-compatible fields are `questionMy`, `answerMy` (Myanmar translations), `manualOnly` (never auto-send via keyword automation), and `sourceKey` (stable starter-library key for idempotent re-import). Imported FAQs always start with `enabled: false`.
 - **Messaging webhook/message writes:** performed server-side by Vercel functions using the dedicated `MESSAGING_SERVICE_ACCOUNT_JSON` (Firestore REST API, server timestamps as ISO strings). Incoming Telegram events are persisted before the webhook returns `200`; `messageWebhookEvents` deduplicates provider event IDs and retries failed/stale processing.
 - **Security (`firestore.rules`):** Only Firebase Auth UIDs explicitly listed in `isAdmin()` can read or write VPN data. `adminLogs` allows `read, create` only. `messageChannelSecrets` and `messageWebhookEvents` deny all client access; `messageChannels`, `messageBusinessConnections`, `messageMessages`, `messageAiLogs` are admin read-only; `messageContacts`/`messageConversations` allow admin read/update; `messageQuickReplies`, `messageFaqs`, `messageSettings` allow admin read/write.
 - **Outline Credentials:** Server `apiUrl` values (`https://IP:PORT/SECRET`) are stored in `servers` and never exposed to non-admin users. Each browser must trust the Outline server's self-signed TLS certificate once via `<apiUrl>/server`.
@@ -172,6 +205,7 @@ npm run dev      # Start local Vite dev server (http://localhost:5173)
 npm run lint     # Run oxlint static checks
 npm run build    # Type-check (tsc -b) and build production bundle into dist/
 npm run preview  # Preview production build locally
+npm run test:messaging # Run offline Telegram Business Mode + bilingual FAQ library tests (node --test vercel/test/*.test.mjs)
 ```
 
 ---

@@ -1,7 +1,7 @@
 import { handleOptions, json, methodNotAllowed, publicBaseUrl, sendError } from "../../../lib/messaging/http.js";
 import { requireAdmin } from "../../../lib/messaging/firebaseAuth.js";
 import { listAdapterCapabilities } from "../../../lib/messaging/adapters/index.js";
-import { getAiStatus } from "../../../lib/messaging/ai.js";
+import { getAiStatus } from "../../../lib/messaging/infrastructure/aiProvider.js";
 import { WORKSPACE_ID } from "../../../lib/messaging/constants.js";
 import { listBusinessConnections, listChannels } from "../../../lib/messaging/store.js";
 

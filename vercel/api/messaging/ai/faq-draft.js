@@ -9,9 +9,9 @@ import { requireAdmin } from "../../../lib/messaging/firebaseAuth.js";
 import { MessagingError } from "../../../lib/messaging/errors.js";
 import {
   buildFaqDraftMessages,
-  generateChatCompletion,
   parseFaqDraftResponse,
-} from "../../../lib/messaging/ai.js";
+} from "../../../lib/messaging/application/aiPrompts.js";
+import { generateChatCompletion } from "../../../lib/messaging/infrastructure/aiProvider.js";
 import { logAiEvent } from "../../../lib/messaging/store.js";
 
 function clip(value, max) {

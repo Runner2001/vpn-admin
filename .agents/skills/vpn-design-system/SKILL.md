@@ -1,0 +1,260 @@
+---
+name: vpn-dashboard-design-system
+description: Use this skill whenever designing, implementing, reviewing, or modifying the VPN Dashboard UI. Follow the approved Figma design system, design tokens, component specifications, interaction patterns, and accessibility rules. Do not invent or silently change design decisions.
+---
+
+# VPN Dashboard Design System
+
+## 1. Purpose
+
+This skill keeps the VPN Dashboard's design and implementation consistent.
+
+The goal is that designers, developers, and AI agents use the same component names, token names, visual rules, and interaction specifications. Before creating or changing UI, consult the approved Figma design system and the existing codebase.
+
+This skill is the operating guide for an AI agent. It is not a replacement for the detailed component specifications in Figma.
+
+## 2. Source-of-truth rules
+
+Use the following ownership model:
+
+1. **Figma is the design authority.** It defines approved visual intent: design tokens, component anatomy, variants, dimensions, states, layouts, and interaction specifications.
+2. **The codebase is the implementation authority.** It defines the actual reusable components, runtime behaviour, accessibility implementation, and responsive behaviour.
+3. **This skill defines the workflow.** It explains how an AI agent must consult and apply the design system.
+4. **Do not create a competing design specification.** Do not maintain alternative colours, spacing scales, component variants, or undocumented UI rules in prompts or local notes.
+
+When Figma and the code disagree:
+
+- Do not silently choose one or change both.
+- Identify the exact mismatch and report the Figma component/frame and code component/file involved, when available.
+- Treat the approved Figma specification as the intended design.
+- Ask for or follow an explicit decision before changing an approved design or intentionally deviating from it.
+- After an approved change, update the relevant Figma specification and implementation together.
+
+When a required value or component specification is missing, do not invent a permanent design-system value. Use an existing approved token or component where possible. Otherwise, clearly label the proposed value as provisional and request approval before treating it as standard.
+
+## 3. Required workflow before changing UI
+
+1. Identify the screen, flow, or component being changed.
+2. Inspect the existing project structure and identify the framework, styling method, shared components, and token files. Do not assume the project structure.
+3. Locate the corresponding Figma page, frame, component, and relevant annotations. Use the latest approved design, not an old screenshot or an unrelated frame.
+4. Check the design-system foundations and component specification before writing UI code.
+5. Reuse an existing code component when it matches the approved specification. Extend it through documented variants rather than duplicating it.
+6. Use approved tokens for all applicable visual values.
+7. Implement every required state and interaction, not just the default appearance.
+8. Run the available checks and compare the result with the Figma reference at the same viewport and state.
+9. Report any missing specifications, deviations, or decisions that need designer approval.
+
+If the agent cannot access the Figma file or the relevant frame, it must say so. It must not claim that an implementation matches Figma without inspecting the reference.
+
+## 4. Figma file structure
+
+Keep the design-system file organised with these pages, in this order:
+
+- `00 — Read Me`: purpose, product principles, file navigation, ownership, status labels, and contribution rules.
+- `01 — Foundations`: colour, typography, spacing, sizing, grid, radius, borders, elevation, and icon rules.
+- `02 — Variables & Tokens`: semantic token definitions, modes, descriptions, and naming conventions.
+- `03 — Components`: reusable components, component properties, variants, states, anatomy, and specifications.
+- `04 — Patterns`: reusable combinations such as search/filter toolbars, forms, tables, dialogs, and status summaries.
+- `05 — Templates`: reusable page structures and responsive layout examples.
+- `06 — Product Screens`: approved application screens that use the system.
+- `07 — Changelog`: dated records of approved design-system changes and migration notes.
+
+Use Figma components, component properties, variants, and variables instead of detached copies wherever practical. Mark work clearly as `Draft`, `In Review`, or `Approved`. Developers should implement only approved specifications unless explicitly instructed otherwise.
+
+## 5. Foundations and token rules
+
+Define foundations before building a large component library.
+
+### Token categories
+
+At minimum, establish tokens for:
+
+- Colour: background, surface, text, border, icon, primary action, and semantic status colours.
+- Typography: font family, size, weight, line height, and letter spacing.
+- Spacing: consistent layout and component spacing steps.
+- Sizing: control heights, icon sizes, content widths, and layout constraints.
+- Shape: border radius and border width.
+- Elevation: shadow or other approved layering treatments.
+- Motion: duration and easing, only where motion is used.
+
+### Semantic naming
+
+Prefer names that express purpose rather than appearance.
+
+Good examples:
+
+- `color.background.canvas`
+- `color.background.surface`
+- `color.text.primary`
+- `color.text.secondary`
+- `color.border.default`
+- `color.action.primary`
+- `color.status.success`
+- `color.status.warning`
+- `color.status.danger`
+- `spacing.1`, `spacing.2`, `spacing.3`
+- `radius.control`, `radius.card`
+- `typography.body.md`
+
+Avoid names that encode a temporary visual choice, such as `light-blue`, `dark-gray-2`, or `button-green`, unless they are explicitly primitive palette tokens.
+
+Use primitive tokens for raw values and semantic tokens for their UI meaning. Components should consume semantic tokens wherever possible. Do not duplicate a token under a new name merely to use it in one component.
+
+### VPN product considerations
+
+The interface should make operational information easy to understand. In particular:
+
+- Connection and server states must use clear text labels as well as colour or icons.
+- Do not use colour alone to communicate online, offline, warning, failed, or pending states.
+- Destructive actions must be visually distinct and require an appropriate confirmation flow.
+- Dense operational data should remain readable, scannable, and consistently aligned.
+- Avoid decorative effects that reduce clarity or make important status information harder to scan.
+
+These are product-level guidelines, not permission to invent unapproved colours or components.
+
+## 6. Component specification standard
+
+Every reusable Figma component should document the following, where relevant:
+
+1. **Name and purpose** — what the component is and when to use it.
+2. **Anatomy** — its internal parts and their names.
+3. **Properties and variants** — supported sizes, semantic variants, and configurable properties.
+4. **States** — default, hover, focus, pressed, selected, disabled, loading, error, empty, and other applicable states.
+5. **Measurements** — dimensions, spacing, typography, borders, radius, and icon sizing through tokens.
+6. **Behaviour** — what happens on click, keyboard interaction, submission, selection, loading, or failure.
+7. **Content rules** — labels, helper text, truncation, formatting, and empty-state messaging.
+8. **Accessibility** — accessible name, focus visibility, keyboard support, contrast, and status announcements where applicable.
+9. **Responsive rules** — what changes at supported viewport sizes.
+10. **Usage guidance** — when to use it, when not to use it, and examples of correct and incorrect use.
+11. **Code mapping** — the matching implementation component or intended component name, when known.
+12. **Status and ownership** — Draft, In Review, or Approved; include the last-updated date and owner when available.
+
+Do not create a new component when an existing component can support the use case through a sensible, documented property or variant.
+
+## 7. Component inventory to build progressively
+
+Start with components used across multiple screens. The following is a suggested inventory, not a claim that every item is already approved:
+
+### Core controls
+
+- Button
+- Icon button
+- Text field
+- Password field
+- Search field
+- Select / dropdown
+- Checkbox
+- Radio button
+- Switch
+- Tabs
+- Tooltip
+
+### Navigation and structure
+
+- Application sidebar
+- Top navigation bar
+- Breadcrumbs
+- Page header
+- Card / panel
+- Divider
+- Pagination
+
+### Data display
+
+- Data table
+- Table row and cell patterns
+- Status badge
+- Avatar or user identity indicator, if needed
+- Metric / statistic card
+- Empty state
+- Loading skeleton
+- Alert / inline message
+
+### Feedback and overlays
+
+- Toast / notification
+- Modal / dialog
+- Confirmation dialog
+- Dropdown menu
+- Context menu
+
+### VPN-domain components, if required by the product
+
+- Server status indicator
+- Client / device status row
+- Connection status summary
+- Protocol label
+- Usage / traffic metric
+- Subscription or plan status
+
+Prioritise the components that appear most often in the actual product screens. Do not build an extensive library before confirming the product's real UI needs.
+
+## 8. Patterns and templates
+
+Patterns describe how components work together. Document their rules once and reuse them across screens.
+
+Suggested patterns:
+
+- Page header with primary action
+- Search, filters, and table toolbar
+- Data table with sorting, selection, pagination, and empty/loading states
+- Create/edit form with validation
+- Destructive action confirmation
+- Status summary with supporting metrics
+- Detail page with tabs or sections
+
+Templates define page-level layout rules. A template should explain its content hierarchy, max-width or fluid behaviour, spacing, and responsive changes. Product screens should be composed from approved patterns, templates, and components rather than one-off styling.
+
+## 9. Developer implementation rules
+
+- Reuse the project's existing styling architecture. Do not introduce a second styling system without approval.
+- Map Figma semantic token names to code token names consistently.
+- If token files are generated or exported, edit the canonical source and regenerate them; do not hand-edit generated output.
+- Do not scatter raw colour, spacing, radius, shadow, or typography values through component files when an approved token exists.
+- Keep component APIs consistent with the Figma properties and variants.
+- Avoid one-off component copies. Add a documented variant or propose a new shared component instead.
+- Include accessible labels, keyboard behaviour, visible focus states, and appropriate semantic HTML.
+- Implement loading, empty, error, disabled, and success states where the specification requires them.
+- Do not change unrelated screens or global styling while implementing a single component unless the change is necessary and explained.
+- Preserve existing application behaviour unless the requested task explicitly changes it.
+
+## 10. Design-to-code quality check
+
+Before marking work complete, verify:
+
+- The correct approved Figma frame and viewport were used.
+- Layout, alignment, spacing, dimensions, and typography match the specification.
+- Colours, borders, radius, shadows, and icons use approved tokens.
+- Component variants and interaction states match Figma.
+- Text wrapping, truncation, and long values are handled correctly.
+- Loading, empty, error, disabled, and success states are covered where applicable.
+- Keyboard navigation and focus visibility work.
+- Responsive behaviour follows the documented rules.
+- No unnecessary duplicate components or unexplained hardcoded values were added.
+- Existing project checks pass, or any failures are reported accurately.
+
+When reporting a visual mismatch, state the screen/component, the observed difference, and the likely source. Do not say “pixel perfect” unless the comparison was actually performed.
+
+## 11. Change management
+
+A design-system change can affect multiple screens. Before changing a shared token or component:
+
+1. Identify the reason for the change.
+2. Find where the token or component is used in Figma and code, as far as the available tools allow.
+3. Check the impact on existing screens.
+4. Update the Figma specification and implementation in a coordinated change.
+5. Record the change in `07 — Changelog`, including date, reason, affected items, and migration notes.
+
+Do not silently rename or remove tokens, component properties, or variants that may already be used by the application.
+
+## 12. How to respond when information is missing
+
+When a task cannot be completed accurately because the design system is incomplete, report:
+
+- What is missing (for example, a disabled state, mobile layout, or semantic token).
+- Where the missing information is needed.
+- Which existing approved rule is closest, if any.
+- A clearly labelled proposal, when useful.
+- The decision required before the proposal becomes part of the standard.
+
+Keep the implementation moving where safe by reusing approved patterns, but never present an assumption as an approved design decision.

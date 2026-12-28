@@ -9,7 +9,8 @@ import { requireAdmin } from "../../../lib/messaging/firebaseAuth.js";
 import { COLLECTIONS, WORKSPACE_ID } from "../../../lib/messaging/constants.js";
 import { MessagingError } from "../../../lib/messaging/errors.js";
 import { getDoc, listCollection, runQuery } from "../../../lib/messaging/firestore.js";
-import { buildSuggestReplyMessages, generateChatCompletion } from "../../../lib/messaging/ai.js";
+import { buildSuggestReplyMessages } from "../../../lib/messaging/application/aiPrompts.js";
+import { generateChatCompletion } from "../../../lib/messaging/infrastructure/aiProvider.js";
 import { getMessagingSettings, logAiEvent } from "../../../lib/messaging/store.js";
 
 function sortMessages(messages) {

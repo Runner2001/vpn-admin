@@ -7,13 +7,12 @@ import assert from "node:assert/strict";
 import {
   STARTER_FAQ_LIBRARY,
   FAQ_LIBRARY_MANUAL_ONLY_SOURCE_KEYS,
-} from "../../src/data/faqStarterLibrary.ts";
+} from "../../src/domain/faq/library.ts";
 import {
   dedupeFaqImports,
-  describeFaqWriteError,
   faqMatchKeys,
   validateFaqImportDraft,
-} from "../../src/data/faqImportUtils.ts";
+} from "../../src/domain/faq/rules.ts";
 import {
   chooseAutomatedReply,
   containsMyanmar,
@@ -24,8 +23,9 @@ import {
   buildFaqDraftMessages,
   buildSuggestReplyMessages,
   parseFaqDraftResponse,
-  redactSecrets,
-} from "../lib/messaging/ai.js";
+} from "../lib/messaging/application/aiPrompts.js";
+import { redactSecrets } from "../lib/messaging/domain/aiSafety.js";
+import { describeFaqWriteError } from "../../src/application/faq/errors.ts";
 
 function enabledFaqs() {
   return STARTER_FAQ_LIBRARY.map((entry) => ({

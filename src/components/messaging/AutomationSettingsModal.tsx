@@ -1,11 +1,14 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
-import type { AiStatus, Faq, MessagingSettings } from "../../types/messaging";
+import type { Faq } from "../../domain/faq/entities";
+import { FAQ_CATEGORY_HINTS } from "../../domain/faq/library";
+import type { AiStatus, MessagingSettings } from "../../domain/messaging/entities";
 import {
   createFaq,
   deleteFaq,
   MESSAGING_WORKSPACE_ID,
   saveMessagingSettings,
+  toggleFaqEnabled,
   updateFaq,
 } from "../../services/messaging";
 import { AlertBanner } from "../ui/AlertBanner";
@@ -22,17 +25,6 @@ interface AutomationSettingsModalProps {
 }
 
 type ModalTab = "faqs" | "import" | "automation";
-
-const FAQ_CATEGORY_HINTS = [
-  "General",
-  "VPN Plans and Pricing",
-  "How to Purchase",
-  "Supported Devices",
-  "Installation Instructions",
-  "Payment Methods",
-  "Subscription Renewal",
-  "Connection Troubleshooting",
-];
 
 const EMPTY_FAQ_FORM = {
   question: "",
@@ -160,7 +152,7 @@ export function AutomationSettingsModal({
   async function handleFaqToggle(faq: Faq) {
     clearFeedback();
     try {
-      await updateFaq(faq.id, { enabled: !faq.enabled });
+      await toggleFaqEnabled(faq);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Could not update the FAQ.";
       setLocalError(message);
