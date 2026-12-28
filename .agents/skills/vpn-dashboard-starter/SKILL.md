@@ -25,7 +25,7 @@ Act as the task-orchestration skill for this repository. Establish context, iden
    - Design or Figma: `.agents/skills/vpn-design-system/SKILL.md`.
    - Code or implementation: `.agents/skills/vpn-dashboard-development/SKILL.md`.
    - UI implementation: read both.
-6. Locate the relevant screen, component, route, data flow, and Figma reference before making changes.
+6. Locate the relevant screen, component, route, data flow, and Figma reference before making changes. For UI work, run `npm run tokens:check` and follow `docs/design-system/token-sync.md` if generated tokens are stale; never hand-edit generated token files.
 7. Summarize the intended outcome, files likely to change, unknowns, risks, and validation steps. For a small, clear task, keep this brief.
 8. Implement in small, reviewable steps and verify the result.
 

@@ -18,31 +18,11 @@ Confirm the seven pages exist:
 
 Do not recreate pages or collections that already exist.
 
-## Step 2 — Resolve Noto Sans Myanmar availability
+## Step 2 — Verify Noto Sans Myanmar styles (resolved in live file)
 
-This is the most important outstanding item.
+The live Figma export on 2026-12-28 confirmed that all nine Myanmar text styles now use `Noto Sans Myanmar` with the correct 1px-smaller sizes, 100% line height, and 0 letter spacing. The English Roboto styles are unchanged. The previous `Myanmar Sans Pro` mismatch is resolved; see `03-typography.md` and `token-sync.md` before changing the styles again.
 
-1. Refresh/reopen the Figma file and editing session.
-2. Query the available fonts in the active Figma session.
-3. Search the returned font families for `Noto Sans Myanmar` and inspect the available styles.
-4. If it is available, update the nine existing Myanmar text styles in place.
-5. If it is not available, stop and report exactly what the session exposes. Do not silently use Myanmar Sans Pro or Padauk.
-6. After updating, verify all nine styles and test real Myanmar sample text.
-
-Preserve:
-- Caption 12px
-- Body Small 13px
-- Body 15px
-- Title Small 17px
-- Title 19px
-- Heading Small 22px
-- Heading 25px
-- Heading Large 28px
-- Display 31px
-- Line height 100%
-- Letter spacing 0
-
-Keep the English Roboto styles unchanged.
+When text styles change in Figma, refresh `scripts/figma-tokens.export.json` through the documented export step and run `npm run tokens:sync` / `npm run tokens:check`.
 
 ## Step 3 — Verify vertical trim
 
@@ -101,7 +81,7 @@ On `03 — Typography`, ensure the page clearly shows:
 - Vertical-trim status.
 - Side-by-side English and Myanmar samples at corresponding sizes.
 
-Do not mark the page complete until the Myanmar font is corrected and verified.
+The Myanmar font correction is verified in the live styles; the page still needs visual review before it is marked complete.
 
 ## Step 8 — Define component foundations
 
@@ -137,12 +117,16 @@ Use real VPN Dashboard workflows as examples, but do not expose secrets, credent
 
 On `06 — Documentation`, describe the handoff from Figma to code.
 
-Planned code files:
-- `src/styles/tokens.css` — generated/synchronized CSS custom properties.
-- Tailwind v3 configuration — map semantic tokens into theme values.
-- Shared React components — consume semantic tokens rather than arbitrary colors and dimensions.
+Current code files:
+- `src/styles/tokens.css` — generated CSS custom properties from the live Figma snapshot (do not hand-edit).
+- `src/styles/typography.css` — generated separate text-style metadata (do not hand-edit).
+- `src/styles/tokens.meta.js` — generated Tailwind v3 theme maps and literal breakpoints (do not hand-edit).
+- `tailwind.config.js` — imports the generated theme maps while remaining on Tailwind v3.
+- `src/index.css` — imports generated styles and uses semantic global tokens.
+- `scripts/sync-figma-tokens.mjs` / `scripts/figma-export-plugin/` — sync/check generator and read-only Figma export workflow; see `token-sync.md`.
+- `token-audit.md` — remaining component palette values and unresolved legacy `src/App.css` references.
 
-Before creating or editing these files, inspect the current repository state. Do not overwrite existing styles or configuration blindly.
+Shared React components have not been created yet. Consume semantic tokens rather than arbitrary colors and dimensions when implementation begins. Before changing UI files, inspect the current repository state and run `npm run tokens:check`; do not overwrite existing styles or configuration blindly.
 
 ## Step 11 — Implement a small pilot
 

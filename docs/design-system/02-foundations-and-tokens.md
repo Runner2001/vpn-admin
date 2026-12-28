@@ -2,7 +2,7 @@
 
 ## Color direction
 
-The color system is split into primitive and semantic collections.
+The color system is split into primitive and semantic collections. Runtime values are generated from the live Figma export into `src/styles/tokens.css`; see `token-sync.md` for the workflow and `token-audit.md` for remaining component palette usage.
 
 ### Primitive colors
 
@@ -111,10 +111,13 @@ User-selected range: **0.5px–3px**, in 0.5px increments.
 - Figma: slash notation, e.g. `color/text/primary`.
 - CSS: kebab-case, e.g. `--color-text-primary`.
 - In CSS declarations, reference custom properties using `var(--token-name)`.
-- Breakpoints are an exception: CSS custom properties cannot be substituted directly into standard `@media` query conditions. Keep breakpoint values as literal media-query values in the generated CSS or use a build-time approach; do not emit invalid `@media (min-width: var(--...))`.
+- Tailwind CSS v3 utilities use a non-breaking `ds-*` namespace generated from the Figma data, for example `bg-ds-background-canvas`, `p-ds-2`, `rounded-ds-4`, and `h-ds-control-button-standard`. Default Tailwind scales are not redefined.
+- Breakpoints are an exception: CSS custom properties cannot be substituted directly into standard `@media` query conditions. The four breakpoint variables are emitted as literal media-query values in `src/styles/tokens.meta.js` and the Tailwind `screens` config; do not emit invalid `@media (min-width: var(--...))`.
 
 ## Figma validation status
 
 The primitive and semantic color collections were created and checked. Semantic aliases point to primitive variables. The Dimensions collection currently contains 69 variables, including spacing, radius, borders, controls, icons, containers, layout, breakpoints, and grid values.
 
-Do not recreate these collections. Inspect and update existing variables if changes are needed.
+The live export on 2026-12-28 confirmed 3 local collections and 161 variables (37 + 55 + 69). `src/styles/tokens.css` contains 157 CSS custom properties for those variables; the four breakpoint variables are literal values in `src/styles/tokens.meta.js`. The 18 text styles are exported separately into `src/styles/typography.css` and are not counted as variables.
+
+Do not recreate these collections. Inspect and update existing variables if changes are needed, then refresh the snapshot and run `npm run tokens:sync` as documented in `token-sync.md`.

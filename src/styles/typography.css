@@ -1,0 +1,140 @@
+/* ==========================================================================
+ * GENERATED FILE — DO NOT EDIT MANUALLY.
+ * Source: Figma file "VPN Dashboard — Design System" (bmaIkylfvVZOvSIjeLE3Cj)
+ * Regenerate: npm run tokens:sync
+ * Check drift: npm run tokens:check
+ * Typography metadata exported separately from the 161 Figma Variables.
+ * Vertical trim metadata is not applied here; see docs/design-system/03-typography.md.
+ * ========================================================================== */
+:root {
+  /* Font families */
+  --font-family-english: "Roboto";
+  --font-family-myanmar: "Noto Sans Myanmar";
+  --font-family-ui: var(--font-family-english), var(--font-family-myanmar), Arial, sans-serif;
+
+  /* English/Body */
+  --typography-english-body-font-family: var(--font-family-english);
+  --typography-english-body-font-size: 16px;
+  --typography-english-body-font-weight: 400;
+  --typography-english-body-line-height: 100%;
+  --typography-english-body-letter-spacing: 0px;
+
+  /* English/Body Small */
+  --typography-english-body-small-font-family: var(--font-family-english);
+  --typography-english-body-small-font-size: 14px;
+  --typography-english-body-small-font-weight: 400;
+  --typography-english-body-small-line-height: 100%;
+  --typography-english-body-small-letter-spacing: 0px;
+
+  /* English/Caption */
+  --typography-english-caption-font-family: var(--font-family-english);
+  --typography-english-caption-font-size: 13px;
+  --typography-english-caption-font-weight: 400;
+  --typography-english-caption-line-height: 100%;
+  --typography-english-caption-letter-spacing: 0px;
+
+  /* English/Display */
+  --typography-english-display-font-family: var(--font-family-english);
+  --typography-english-display-font-size: 32px;
+  --typography-english-display-font-weight: 700;
+  --typography-english-display-line-height: 100%;
+  --typography-english-display-letter-spacing: 0px;
+
+  /* English/Heading */
+  --typography-english-heading-font-family: var(--font-family-english);
+  --typography-english-heading-font-size: 26px;
+  --typography-english-heading-font-weight: 600;
+  --typography-english-heading-line-height: 100%;
+  --typography-english-heading-letter-spacing: 0px;
+
+  /* English/Heading Large */
+  --typography-english-heading-large-font-family: var(--font-family-english);
+  --typography-english-heading-large-font-size: 29px;
+  --typography-english-heading-large-font-weight: 700;
+  --typography-english-heading-large-line-height: 100%;
+  --typography-english-heading-large-letter-spacing: 0px;
+
+  /* English/Heading Small */
+  --typography-english-heading-small-font-family: var(--font-family-english);
+  --typography-english-heading-small-font-size: 23px;
+  --typography-english-heading-small-font-weight: 600;
+  --typography-english-heading-small-line-height: 100%;
+  --typography-english-heading-small-letter-spacing: 0px;
+
+  /* English/Title */
+  --typography-english-title-font-family: var(--font-family-english);
+  --typography-english-title-font-size: 20px;
+  --typography-english-title-font-weight: 500;
+  --typography-english-title-line-height: 100%;
+  --typography-english-title-letter-spacing: 0px;
+
+  /* English/Title Small */
+  --typography-english-title-small-font-family: var(--font-family-english);
+  --typography-english-title-small-font-size: 18px;
+  --typography-english-title-small-font-weight: 500;
+  --typography-english-title-small-line-height: 100%;
+  --typography-english-title-small-letter-spacing: 0px;
+
+  /* Myanmar/Body */
+  --typography-myanmar-body-font-family: var(--font-family-myanmar);
+  --typography-myanmar-body-font-size: 15px;
+  --typography-myanmar-body-font-weight: 400;
+  --typography-myanmar-body-line-height: 100%;
+  --typography-myanmar-body-letter-spacing: 0px;
+
+  /* Myanmar/Body Small */
+  --typography-myanmar-body-small-font-family: var(--font-family-myanmar);
+  --typography-myanmar-body-small-font-size: 13px;
+  --typography-myanmar-body-small-font-weight: 400;
+  --typography-myanmar-body-small-line-height: 100%;
+  --typography-myanmar-body-small-letter-spacing: 0px;
+
+  /* Myanmar/Caption */
+  --typography-myanmar-caption-font-family: var(--font-family-myanmar);
+  --typography-myanmar-caption-font-size: 12px;
+  --typography-myanmar-caption-font-weight: 400;
+  --typography-myanmar-caption-line-height: 100%;
+  --typography-myanmar-caption-letter-spacing: 0px;
+
+  /* Myanmar/Display */
+  --typography-myanmar-display-font-family: var(--font-family-myanmar);
+  --typography-myanmar-display-font-size: 31px;
+  --typography-myanmar-display-font-weight: 700;
+  --typography-myanmar-display-line-height: 100%;
+  --typography-myanmar-display-letter-spacing: 0px;
+
+  /* Myanmar/Heading */
+  --typography-myanmar-heading-font-family: var(--font-family-myanmar);
+  --typography-myanmar-heading-font-size: 25px;
+  --typography-myanmar-heading-font-weight: 600;
+  --typography-myanmar-heading-line-height: 100%;
+  --typography-myanmar-heading-letter-spacing: 0px;
+
+  /* Myanmar/Heading Large */
+  --typography-myanmar-heading-large-font-family: var(--font-family-myanmar);
+  --typography-myanmar-heading-large-font-size: 28px;
+  --typography-myanmar-heading-large-font-weight: 700;
+  --typography-myanmar-heading-large-line-height: 100%;
+  --typography-myanmar-heading-large-letter-spacing: 0px;
+
+  /* Myanmar/Heading Small */
+  --typography-myanmar-heading-small-font-family: var(--font-family-myanmar);
+  --typography-myanmar-heading-small-font-size: 22px;
+  --typography-myanmar-heading-small-font-weight: 600;
+  --typography-myanmar-heading-small-line-height: 100%;
+  --typography-myanmar-heading-small-letter-spacing: 0px;
+
+  /* Myanmar/Title */
+  --typography-myanmar-title-font-family: var(--font-family-myanmar);
+  --typography-myanmar-title-font-size: 19px;
+  --typography-myanmar-title-font-weight: 500;
+  --typography-myanmar-title-line-height: 100%;
+  --typography-myanmar-title-letter-spacing: 0px;
+
+  /* Myanmar/Title Small */
+  --typography-myanmar-title-small-font-family: var(--font-family-myanmar);
+  --typography-myanmar-title-small-font-size: 17px;
+  --typography-myanmar-title-small-font-weight: 500;
+  --typography-myanmar-title-small-line-height: 100%;
+  --typography-myanmar-title-small-letter-spacing: 0px;
+}

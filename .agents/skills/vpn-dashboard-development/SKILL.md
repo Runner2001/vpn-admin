@@ -27,6 +27,8 @@ Do not assume a library, file location, command, or framework before verifying i
 - Keep components focused and reusable when reuse is real; avoid creating abstractions for one-off trivial markup.
 - Keep business/data logic separate from presentation where the existing architecture supports it.
 - Use the approved design tokens and shared components for UI. Do not introduce arbitrary colours, spacing, typography, shadows, or one-off component variants.
+- Use the generated token workflow: `src/styles/tokens.css`, `src/styles/tokens.meta.js`, and `src/styles/typography.css` are generated and must not be hand-edited. Run `npm run tokens:check` before UI work. If it fails, follow `docs/design-system/token-sync.md` to refresh the Figma export and run `npm run tokens:sync`; otherwise do not edit generated files.
+- Consume generated tokens through semantic CSS custom properties or the non-breaking Tailwind v3 `ds-*` utility namespace (see `docs/design-system/token-sync.md`). Do not duplicate token values in `tailwind.config.js` or component code, and do not globally redefine Tailwind's default spacing/color scale.
 - Implement loading, empty, error, success, disabled, and permission states where relevant.
 - Validate user input at the appropriate trust boundary. Never rely on client-side validation alone for privileged operations.
 - Enforce authorization on the server or trusted backend, not only by hiding UI controls.
@@ -39,16 +41,18 @@ Do not assume a library, file location, command, or framework before verifying i
 ## UI implementation workflow
 
 1. Read the design-system skill and identify the approved Figma frame/component.
-2. Map each Figma component to an existing code component or identify the smallest required addition.
-3. Map Figma semantic tokens to the project's existing token implementation. Do not create a second token source.
-4. Implement all specified variants, states, responsive behaviour, keyboard interaction, and accessible names.
-5. Compare the implementation with the Figma reference at the same viewport and state when practical.
-6. Record any unavoidable deviation and why it exists.
+2. Run `npm run tokens:check`. If generated tokens are stale or missing, refresh the Figma export and run `npm run tokens:sync` per `docs/design-system/token-sync.md`; never hand-edit generated files.
+3. Map each Figma component to an existing code component or identify the smallest required addition.
+4. Map Figma semantic tokens to the project's generated token implementation (`src/styles/tokens.css`, Tailwind `ds-*` utilities, or generated typography metadata). Do not create a second token source or duplicate values.
+5. Implement all specified variants, states, responsive behaviour, keyboard interaction, and accessible names.
+6. Compare the implementation with the Figma reference at the same viewport and state when practical.
+7. Record any unavoidable deviation and why it exists.
 
 ## Verification
 
 Run the relevant checks supported by the repository, such as:
 
+- Token drift check (`npm run tokens:check`) when UI/token files or generated artifacts are affected.
 - Formatter.
 - Linter/static analysis.
 - Type checks.

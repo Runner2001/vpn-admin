@@ -1,0 +1,13 @@
+{
+  "name": "VPN Dashboard Token Export",
+  "id": "158426738290471283",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "documentAccess": "dynamic-page",
+  "editorType": ["figma"],
+  "enablePrivatePluginApi": true,
+  "networkAccess": {
+    "allowedDomains": ["none"]
+  }
+}

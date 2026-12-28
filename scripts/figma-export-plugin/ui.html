@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, Arial, sans-serif;
+        font-size: 12px;
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        color: #1e293b;
+        background: #ffffff;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 14px;
+      }
+      p {
+        margin: 0 0 10px;
+        line-height: 1.45;
+        color: #475569;
+      }
+      .status {
+        margin: 12px 0;
+        padding: 10px;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        background: #f9fafb;
+        white-space: pre-wrap;
+      }
+      .status.error {
+        border-color: #fecaca;
+        background: #fef2f2;
+        color: #b91c1c;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      button {
+        appearance: none;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        padding: 8px 12px;
+        font: inherit;
+        color: #1e293b;
+        background: #ffffff;
+        cursor: pointer;
+      }
+      button.primary {
+        border-color: #2563eb;
+        color: #ffffff;
+        background: #2563eb;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.5;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>VPN Dashboard Token Export</h1>
+    <p>
+      Read-only export of local Figma variables and text styles. Save the file as
+      <code>scripts/figma-tokens.export.json</code>, then run
+      <code>npm run tokens:sync</code>.
+    </p>
+    <div id="status" class="status">Reading live Figma data…</div>
+    <div class="actions">
+      <button id="download" class="primary" type="button" disabled>Download JSON</button>
+      <button id="copy" type="button" disabled>Copy JSON</button>
+      <button id="close" type="button">Close</button>
+    </div>
+    <script>
+      let exportedText = "";
+      const statusElement = document.getElementById("status");
+      const downloadButton = document.getElementById("download");
+      const copyButton = document.getElementById("copy");
+      const closeButton = document.getElementById("close");
+
+      window.onmessage = (event) => {
+        const message = event.data.pluginMessage;
+        if (!message) return;
+        if (message.type === "export-ready") {
+          exportedText = JSON.stringify(message.payload, null, 2) + "\n";
+          statusElement.classList.remove("error");
+          statusElement.textContent =
+            "Ready: " +
+            message.counts.collections +
+            " collections, " +
+            message.counts.variables +
+            " variables, " +
+            message.counts.textStyles +
+            " text styles.";
+          downloadButton.disabled = false;
+          copyButton.disabled = false;
+        } else if (message.type === "export-error") {
+          statusElement.classList.add("error");
+          statusElement.textContent = "Export failed:\n" + message.message;
+        }
+      };
+
+      downloadButton.addEventListener("click", () => {
+        if (!exportedText) return;
+        const blob = new Blob([exportedText], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = "figma-tokens.export.json";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      copyButton.addEventListener("click", async () => {
+        if (!exportedText) return;
+        try {
+          await navigator.clipboard.writeText(exportedText);
+          statusElement.textContent = "Copied JSON to clipboard.";
+        } catch (error) {
+          statusElement.classList.add("error");
+          statusElement.textContent = "Clipboard failed: " + error;
+        }
+      });
+
+      closeButton.addEventListener("click", () => {
+        parent.postMessage({ pluginMessage: { type: "close" } }, "*");
+      });
+    </script>
+  </body>
+</html>

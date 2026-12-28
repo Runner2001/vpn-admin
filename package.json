@@ -8,10 +8,11 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test:messaging": "node --test vercel/test/*.test.mjs",
+    "tokens:sync": "node scripts/sync-figma-tokens.mjs",
+    "tokens:check": "node scripts/sync-figma-tokens.mjs --check",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.3.5",
     "firebase": "^13.4.0",
     "lucide-react": "^1.77.0",
     "react": "^19.3.1",

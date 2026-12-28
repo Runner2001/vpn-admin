@@ -20,7 +20,8 @@ Use the following ownership model:
 1. **Figma is the design authority.** It defines approved visual intent: design tokens, component anatomy, variants, dimensions, states, layouts, and interaction specifications.
 2. **The codebase is the implementation authority.** It defines the actual reusable components, runtime behaviour, accessibility implementation, and responsive behaviour.
 3. **This skill defines the workflow.** It explains how an AI agent must consult and apply the design system.
-4. **Do not create a competing design specification.** Do not maintain alternative colours, spacing scales, component variants, or undocumented UI rules in prompts or local notes.
+4. **Generated token files are the code representation of Figma, not a new source of truth.** Update tokens in Figma, refresh the snapshot through the documented export step, and regenerate. Never hand-edit `src/styles/tokens.css`, `src/styles/tokens.meta.js`, or `src/styles/typography.css`, and never duplicate token values into Tailwind config or React components.
+5. **Do not create a competing design specification.** Do not maintain alternative colours, spacing scales, component variants, or undocumented UI rules in prompts or local notes.
 
 When Figma and the code disagree:
 
@@ -36,13 +37,14 @@ When a required value or component specification is missing, do not invent a per
 
 1. Identify the screen, flow, or component being changed.
 2. Inspect the existing project structure and identify the framework, styling method, shared components, and token files. Do not assume the project structure.
-3. Locate the corresponding Figma page, frame, component, and relevant annotations. Use the latest approved design, not an old screenshot or an unrelated frame.
-4. Check the design-system foundations and component specification before writing UI code.
-5. Reuse an existing code component when it matches the approved specification. Extend it through documented variants rather than duplicating it.
-6. Use approved tokens for all applicable visual values.
-7. Implement every required state and interaction, not just the default appearance.
-8. Run the available checks and compare the result with the Figma reference at the same viewport and state.
-9. Report any missing specifications, deviations, or decisions that need designer approval.
+3. Run `npm run tokens:check` before UI work. If it fails, follow `docs/design-system/token-sync.md` to refresh the Figma export and run `npm run tokens:sync`; do not hand-edit generated token files.
+4. Locate the corresponding Figma page, frame, component, and relevant annotations. Use the latest approved design, not an old screenshot or an unrelated frame.
+5. Check the design-system foundations and component specification before writing UI code.
+6. Reuse an existing code component when it matches the approved specification. Extend it through documented variants rather than duplicating it.
+7. Use approved tokens for all applicable visual values.
+8. Implement every required state and interaction, not just the default appearance.
+9. Run the available checks and compare the result with the Figma reference at the same viewport and state.
+10. Report any missing specifications, deviations, or decisions that need designer approval.
 
 If the agent cannot access the Figma file or the relevant frame, it must say so. It must not claim that an implementation matches Figma without inspecting the reference.
 
@@ -99,6 +101,14 @@ Good examples:
 Avoid names that encode a temporary visual choice, such as `light-blue`, `dark-gray-2`, or `button-green`, unless they are explicitly primitive palette tokens.
 
 Use primitive tokens for raw values and semantic tokens for their UI meaning. Components should consume semantic tokens wherever possible. Do not duplicate a token under a new name merely to use it in one component.
+
+### Generated token workflow in this repository
+
+- **Canonical runtime tokens:** `src/styles/tokens.css` (CSS custom properties preserving Figma `codeSyntax.WEB` names) and `src/styles/typography.css` (separate text-style metadata). `src/styles/tokens.meta.js` supplies literal breakpoints and Tailwind v3 theme maps.
+- **Generator:** `scripts/sync-figma-tokens.mjs`, run with `npm run tokens:sync`; drift check with `npm run tokens:check`.
+- **Figma export:** a read-only local plugin at `scripts/figma-export-plugin/` produces `scripts/figma-tokens.export.json` from the live file. This is a required manual Figma export step because Figma Variables REST access is not available on this workspace's plan. See `docs/design-system/token-sync.md` for exact steps and limitations.
+- **Consumption:** `src/index.css` imports the generated stylesheets; `tailwind.config.js` spreads the generated `tailwindTheme` into `theme.extend`. Utilities use the non-breaking `ds-*` namespace (for example `bg-ds-background-canvas`, `p-ds-2`, `rounded-ds-4`, `h-ds-layout-header-shell-current`). Breakpoint variants are `ds-medium:`, `ds-expanded:`, `ds-large:`, and `ds-xlarge:` with literal media-query values.
+- **Rules:** never edit generated files by hand; never declare equivalent token values in Tailwind/React config; run `npm run tokens:check` after generating files; preserve the existing 80px header and do not add a dark theme without approval.
 
 ### VPN product considerations
 
@@ -209,8 +219,10 @@ Templates define page-level layout rules. A template should explain its content 
 
 - Reuse the project's existing styling architecture. Do not introduce a second styling system without approval.
 - Map Figma semantic token names to code token names consistently.
-- If token files are generated or exported, edit the canonical source and regenerate them; do not hand-edit generated output.
-- Do not scatter raw colour, spacing, radius, shadow, or typography values through component files when an approved token exists.
+- If token files are generated or exported, edit the canonical source (Figma) and regenerate them; do not hand-edit generated output (`src/styles/tokens.css`, `src/styles/tokens.meta.js`, `src/styles/typography.css`).
+- Run `npm run tokens:check` before UI implementation and after token changes. If it reports drift, follow `docs/design-system/token-sync.md` rather than patching generated CSS.
+- Do not scatter raw colour, spacing, radius, shadow, or typography values through component files when an approved token exists. Prefer semantic `ds-*` utilities or semantic CSS custom properties; do not redefine Tailwind's default spacing/color scales.
+- Do not duplicate generated token values or Tailwind theme maps inside `tailwind.config.js` or React files. Breakpoints must stay literal media-query values; never use `var(...)` in an ordinary `@media` condition.
 - Keep component APIs consistent with the Figma properties and variants.
 - Avoid one-off component copies. Add a documented variant or propose a new shared component instead.
 - Include accessible labels, keyboard behaviour, visible focus states, and appropriate semantic HTML.

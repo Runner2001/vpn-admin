@@ -38,40 +38,37 @@ Do not substitute Padauk, Myanmar Sans Pro, or another Myanmar font for Noto San
 
 Use only these four weights throughout the system unless a clear, approved need requires otherwise.
 
-## Figma text styles — current state
+## Figma text styles — verified live state
 
-The `03 — Typography` page contains 18 styles: nine English and nine Myanmar.
+The `03 — Typography` page contains 18 styles: nine English and nine Myanmar. The live Figma export on 2026-12-28 confirmed:
 
-- English styles were created with Roboto and the weight mapping above.
-- All styles currently have 100% line height and 0 letter spacing.
-- Myanmar styles currently use **Myanmar Sans Pro Regular**, not Noto Sans Myanmar.
-- Their sizes already follow the Myanmar scale in the table above.
-- The style descriptions mention the requested vertical trim, but vertical trim has not been verified as applied.
+- All nine English styles use `Roboto` with the weight mapping above.
+- All nine Myanmar styles use `Noto Sans Myanmar` with the weight mapping above.
+- Myanmar sizes are exactly 1px smaller than the matching English sizes in the table above.
+- All styles have 100% line height and 0 letter spacing.
+- The earlier mismatch where Myanmar styles used `Myanmar Sans Pro` is resolved in the live file. Do not reintroduce that font.
 
-## Required correction
+The 18 text styles are exported into a separate generated artifact, `src/styles/typography.css`, and are not part of the 161-variable count. The snapshot is refreshed and regenerated using the workflow in `token-sync.md`.
 
-Before treating typography as complete:
+## Vertical trim status
 
-1. Refresh/reopen the Figma file and editing session after ensuring Noto Sans Myanmar is installed and available.
-2. Inspect the exact font family and styles exposed by Figma's available-font list. Do not guess the font's internal family/style name.
-3. Update the existing nine Myanmar text styles in place to Noto Sans Myanmar. Do not create duplicate styles.
-4. Preserve the nine Myanmar font sizes, 100% line height, and 0 letter spacing.
-5. Leave all nine English Roboto styles unchanged.
-6. Verify the resulting style properties one by one.
-7. Test actual Myanmar sample text in Figma. Confirm glyph shaping, line wrapping, and visual alignment.
-8. Investigate whether Figma supports the requested top-and-bottom vertical trim on the relevant text nodes or styles. If it cannot be applied to a text style, document the limitation and the implementation strategy. Do not claim it is applied merely because it appears in a style description.
+The Figma style descriptions mention `Vertical trim: CAP_HEIGHT (top and bottom)`. That is descriptive metadata only in the exported text-style data: no verified vertical-trim property was available in the exported style fields, and the CSS implementation does not apply or claim vertical trim. Do not claim it is implemented unless it is verified and tested separately.
 
-## CSS implementation guidance
+## CSS implementation
 
-When foundations are approved, load Roboto and Noto Sans Myanmar explicitly and define separate language-aware font stacks. Avoid relying on a font family name that is not actually loaded.
+`npm run tokens:sync` generates `src/styles/typography.css` from the live Figma text-style metadata (via the machine-generated Figma export). It defines:
 
-Example direction only (verify the actual font-loading method and asset availability before implementation):
+- `--font-family-english: "Roboto";`
+- `--font-family-myanmar: "Noto Sans Myanmar";`
+- `--font-family-ui: var(--font-family-english), var(--font-family-myanmar), Arial, sans-serif;`
+- Per-style custom properties for family, size, weight, line height, and letter spacing for all 18 styles, e.g. `--typography-english-body-font-size` and `--typography-myanmar-body-font-size`.
 
-```css
-:root {
-  --font-family-english: "Roboto", sans-serif;
-  --font-family-myanmar: "Noto Sans Myanmar", sans-serif;
-}
-```
+`src/index.css` imports the generated token and typography stylesheets and sets the global font stack to `var(--font-family-ui)`. `index.html` loads both font families from the confirmed Google Fonts URL for weights 400–700. These fonts are hosted externally, not bundled in the repository; an offline or network-restricted deployment needs a self-hosted font decision.
 
-Use language-aware selectors or explicit typography utilities/components so Myanmar text receives the Myanmar family and its corresponding 1px-smaller sizes. Do not globally force every text node to one font if both languages appear in the same interface.
+Tailwind CSS v3 maps the generated typography metadata to namespaced utilities without redefining default scales:
+
+- Families: `font-ds-ui`, `font-ds-english`, `font-ds-myanmar`.
+- Weights: `font-ds-regular`, `font-ds-medium`, `font-ds-semibold`, `font-ds-bold`.
+- Style sizes with matching line height and letter spacing: for example `text-ds-english-body`, `text-ds-myanmar-body`, `text-ds-english-heading`, `text-ds-myanmar-heading`.
+
+The global UI stack uses Roboto first with Noto Sans Myanmar as the fallback for Myanmar glyphs. For explicit Myanmar text, prefer the Myanmar family/size utilities or a language-aware selector so the 1px-smaller Myanmar size is applied rather than relying on glyph fallback alone. Component-level typography migration is incremental and was not broadly performed in this task.

@@ -9,7 +9,7 @@ Create a consistent, maintainable design system for the VPN Dashboard. The syste
 Use this flow:
 
 1. **Figma** is the canonical source for approved design intent and visual token values.
-2. **Generated or synchronized CSS custom properties** are the code representation of approved token values, planned for `src/styles/tokens.css`.
+2. **Generated or synchronized CSS custom properties** are the code representation of approved token values, generated into `src/styles/tokens.css` and `src/styles/typography.css`.
 3. **Tailwind CSS v3 theme mapping** exposes those tokens to utility classes and components.
 4. **React components** consume the token-backed styles.
 5. **Documentation** explains the system and must stay aligned with Figma and code.

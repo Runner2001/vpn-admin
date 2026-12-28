@@ -1,0 +1,4020 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "figmaFileName": "VPN Dashboard — Design System",
+    "figmaFileKey": "bmaIkylfvVZOvSIjeLE3Cj",
+    "exporter": "figma-plugin-api",
+    "exportedAt": "2026-12-28T07:19:33.848Z"
+  },
+  "collections": [
+    {
+      "id": "VariableCollectionId:11:2",
+      "key": "b460784bf81b803d6fc675a017cfd9f17ca1e944",
+      "name": "Primitives — Color",
+      "defaultModeId": "11:0",
+      "modes": [
+        {
+          "modeId": "11:0",
+          "name": "Value"
+        }
+      ],
+      "variableIds": [
+        "VariableID:11:3",
+        "VariableID:11:4",
+        "VariableID:11:5",
+        "VariableID:11:6",
+        "VariableID:11:7",
+        "VariableID:11:8",
+        "VariableID:11:9",
+        "VariableID:11:10",
+        "VariableID:11:11",
+        "VariableID:11:12",
+        "VariableID:11:13",
+        "VariableID:11:14",
+        "VariableID:11:15",
+        "VariableID:11:16",
+        "VariableID:11:17",
+        "VariableID:11:18",
+        "VariableID:11:19",
+        "VariableID:11:20",
+        "VariableID:11:21",
+        "VariableID:11:22",
+        "VariableID:11:23",
+        "VariableID:11:24",
+        "VariableID:11:25",
+        "VariableID:11:26",
+        "VariableID:11:27",
+        "VariableID:11:28",
+        "VariableID:11:29",
+        "VariableID:11:30",
+        "VariableID:11:31",
+        "VariableID:11:32",
+        "VariableID:11:33",
+        "VariableID:11:34",
+        "VariableID:11:35",
+        "VariableID:11:36",
+        "VariableID:11:37",
+        "VariableID:11:38",
+        "VariableID:12:2"
+      ],
+      "remote": false,
+      "hiddenFromPublishing": false
+    },
+    {
+      "id": "VariableCollectionId:12:3",
+      "key": "bca6485ef20344868c535e49a086cb868e2b3400",
+      "name": "Semantic — Color",
+      "defaultModeId": "12:0",
+      "modes": [
+        {
+          "modeId": "12:0",
+          "name": "Light"
+        }
+      ],
+      "variableIds": [
+        "VariableID:12:4",
+        "VariableID:12:5",
+        "VariableID:12:6",
+        "VariableID:12:7",
+        "VariableID:12:8",
+        "VariableID:12:9",
+        "VariableID:12:10",
+        "VariableID:12:11",
+        "VariableID:12:12",
+        "VariableID:12:13",
+        "VariableID:12:14",
+        "VariableID:12:15",
+        "VariableID:12:16",
+        "VariableID:12:17",
+        "VariableID:12:18",
+        "VariableID:12:19",
+        "VariableID:12:20",
+        "VariableID:12:21",
+        "VariableID:12:22",
+        "VariableID:12:23",
+        "VariableID:12:24",
+        "VariableID:12:25",
+        "VariableID:12:26",
+        "VariableID:12:27",
+        "VariableID:12:28",
+        "VariableID:12:29",
+        "VariableID:12:30",
+        "VariableID:12:31",
+        "VariableID:12:32",
+        "VariableID:12:33",
+        "VariableID:12:34",
+        "VariableID:12:35",
+        "VariableID:12:36",
+        "VariableID:12:37",
+        "VariableID:12:38",
+        "VariableID:12:39",
+        "VariableID:12:40",
+        "VariableID:12:41",
+        "VariableID:12:42",
+        "VariableID:12:43",
+        "VariableID:12:44",
+        "VariableID:12:45",
+        "VariableID:12:46",
+        "VariableID:12:47",
+        "VariableID:12:48",
+        "VariableID:12:49",
+        "VariableID:12:50",
+        "VariableID:12:51",
+        "VariableID:12:52",
+        "VariableID:12:53",
+        "VariableID:12:54",
+        "VariableID:12:55",
+        "VariableID:12:56",
+        "VariableID:12:57",
+        "VariableID:12:58"
+      ],
+      "remote": false,
+      "hiddenFromPublishing": false
+    },
+    {
+      "id": "VariableCollectionId:14:2",
+      "key": "52f7e4cd31730781ab4340655f42fa2ca529dba1",
+      "name": "Dimensions",
+      "defaultModeId": "14:0",
+      "modes": [
+        {
+          "modeId": "14:0",
+          "name": "Value"
+        }
+      ],
+      "variableIds": [
+        "VariableID:14:3",
+        "VariableID:14:4",
+        "VariableID:14:5",
+        "VariableID:14:6",
+        "VariableID:14:7",
+        "VariableID:14:8",
+        "VariableID:14:9",
+        "VariableID:14:10",
+        "VariableID:14:11",
+        "VariableID:14:12",
+        "VariableID:14:13",
+        "VariableID:14:14",
+        "VariableID:14:15",
+        "VariableID:14:16",
+        "VariableID:14:17",
+        "VariableID:14:18",
+        "VariableID:14:19",
+        "VariableID:14:20",
+        "VariableID:14:21",
+        "VariableID:14:22",
+        "VariableID:14:23",
+        "VariableID:14:24",
+        "VariableID:14:25",
+        "VariableID:15:2",
+        "VariableID:15:3",
+        "VariableID:15:4",
+        "VariableID:15:5",
+        "VariableID:15:6",
+        "VariableID:15:7",
+        "VariableID:15:8",
+        "VariableID:15:9",
+        "VariableID:15:10",
+        "VariableID:15:11",
+        "VariableID:15:12",
+        "VariableID:15:13",
+        "VariableID:15:14",
+        "VariableID:15:15",
+        "VariableID:15:16",
+        "VariableID:15:17",
+        "VariableID:15:18",
+        "VariableID:15:19",
+        "VariableID:15:20",
+        "VariableID:15:21",
+        "VariableID:15:22",
+        "VariableID:15:23",
+        "VariableID:15:24",
+        "VariableID:15:25",
+        "VariableID:15:26",
+        "VariableID:15:27",
+        "VariableID:15:28",
+        "VariableID:15:29",
+        "VariableID:15:30",
+        "VariableID:15:31",
+        "VariableID:15:32",
+        "VariableID:15:33",
+        "VariableID:15:34",
+        "VariableID:15:35",
+        "VariableID:15:36",
+        "VariableID:15:37",
+        "VariableID:15:38",
+        "VariableID:15:39",
+        "VariableID:15:40",
+        "VariableID:15:41",
+        "VariableID:15:42",
+        "VariableID:15:43",
+        "VariableID:15:44",
+        "VariableID:15:45",
+        "VariableID:15:46",
+        "VariableID:15:47"
+      ],
+      "remote": false,
+      "hiddenFromPublishing": false
+    }
+  ],
+  "variables": [
+    {
+      "id": "VariableID:11:3",
+      "key": "8cc3d6a599b07ce9f1d05f91434b006be290e83e",
+      "name": "color/primitive/blue/50",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.9372549057006836,
+          "g": 0.9647058844566345,
+          "b": 1,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-blue-50)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:4",
+      "key": "66935d0242450952f1066ef8ca839b223476e968",
+      "name": "color/primitive/blue/100",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.8588235378265381,
+          "g": 0.9176470637321472,
+          "b": 0.9960784316062927,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-blue-100)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:5",
+      "key": "974df75b064899d216811f74202b5f957de55ea2",
+      "name": "color/primitive/blue/200",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.7490196228027344,
+          "g": 0.8588235378265381,
+          "b": 0.9960784316062927,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-blue-200)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:6",
+      "key": "c1f0f021e3cfef7ccc813f1246543f5fdcb4ff85",
+      "name": "color/primitive/blue/500",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.23137255012989044,
+          "g": 0.5098039507865906,
+          "b": 0.9647058844566345,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-blue-500)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:7",
+      "key": "d8f6431f887baff9323a9ff12ff20797ef7a7987",
+      "name": "color/primitive/blue/600",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.14509804546833038,
+          "g": 0.38823530077934265,
+          "b": 0.9215686321258545,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-blue-600)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:8",
+      "key": "a2a8abed3b358a86da7c4959b71d5da1bdd633ca",
+      "name": "color/primitive/blue/700",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.11372549086809158,
+          "g": 0.30588236451148987,
+          "b": 0.8470588326454163,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-blue-700)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:9",
+      "key": "1a580cea9604b751a808d92d53e9cf02c2c8903b",
+      "name": "color/primitive/blue/800",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.11764705926179886,
+          "g": 0.250980406999588,
+          "b": 0.686274528503418,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-blue-800)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:10",
+      "key": "9723f07bd7e3f4aec4c5b09985ba0936c0a11ba4",
+      "name": "color/primitive/gray/50",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.9764705896377563,
+          "g": 0.9803921580314636,
+          "b": 0.9843137264251709,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-gray-50)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:11",
+      "key": "5c055b34effcc23447e7117251e9f77550e6b808",
+      "name": "color/primitive/gray/100",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.9529411792755127,
+          "g": 0.95686274766922,
+          "b": 0.9647058844566345,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-gray-100)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:12",
+      "key": "3f5f3e73b390fa92ce6094ac23e2baed5ac36c49",
+      "name": "color/primitive/gray/200",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.8980392217636108,
+          "g": 0.9058823585510254,
+          "b": 0.9215686321258545,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-gray-200)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:13",
+      "key": "9c7651651a93cfba90163d34b1d1957b73d2580f",
+      "name": "color/primitive/gray/300",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.8196078538894653,
+          "g": 0.8352941274642944,
+          "b": 0.8588235378265381,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-gray-300)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:14",
+      "key": "d48f898f79e9c93c96fda661e3c5baae2037c9f5",
+      "name": "color/primitive/gray/400",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.6117647290229797,
+          "g": 0.6392157077789307,
+          "b": 0.686274528503418,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-gray-400)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:15",
+      "key": "cd529b9d0431402cff78c58d2d23fd985586c9cc",
+      "name": "color/primitive/gray/600",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.29411765933036804,
+          "g": 0.3333333432674408,
+          "b": 0.38823530077934265,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-gray-600)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:16",
+      "key": "0298af952e2776a63819d68c15e85963f5b4fc69",
+      "name": "color/primitive/slate/400",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.5803921818733215,
+          "g": 0.6392157077789307,
+          "b": 0.7215686440467834,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-slate-400)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:17",
+      "key": "4bd3228ac2f1324e7f3b93300cb0156ad26aae30",
+      "name": "color/primitive/slate/500",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.3921568691730499,
+          "g": 0.45490196347236633,
+          "b": 0.545098066329956,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-slate-500)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:18",
+      "key": "5a5a3921f41b46eace48ebe1bfd84e03a05feaed",
+      "name": "color/primitive/slate/600",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.27843138575553894,
+          "g": 0.3333333432674408,
+          "b": 0.4117647111415863,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-slate-600)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:19",
+      "key": "45ce0085ae85fb2b3144cd71ee8ac2e1b5310429",
+      "name": "color/primitive/slate/800",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.11764705926179886,
+          "g": 0.16078431904315948,
+          "b": 0.23137255012989044,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-slate-800)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:20",
+      "key": "b1c91fe581cff32d437cc2bd1afb54228cef3719",
+      "name": "color/primitive/slate/950",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.007843137718737125,
+          "g": 0.0235294122248888,
+          "b": 0.09019608050584793,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-slate-950)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:21",
+      "key": "dccca01dd69e7064a0853b763d96c9a8dd448548",
+      "name": "color/primitive/red/50",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.9960784316062927,
+          "g": 0.9490196108818054,
+          "b": 0.9490196108818054,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-red-50)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:22",
+      "key": "39d15ddb01f1c923a2c46b3d2b1c4c4c79781483",
+      "name": "color/primitive/red/100",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.9960784316062927,
+          "g": 0.886274516582489,
+          "b": 0.886274516582489,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-red-100)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:23",
+      "key": "6d3a085f35663e6626a8acad095ec05724b3b467",
+      "name": "color/primitive/red/200",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.9960784316062927,
+          "g": 0.7921568751335144,
+          "b": 0.7921568751335144,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-red-200)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:24",
+      "key": "5a3d201c15c21189a77f3a0c9d8c81974907029a",
+      "name": "color/primitive/red/500",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.9372549057006836,
+          "g": 0.2666666805744171,
+          "b": 0.2666666805744171,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-red-500)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:25",
+      "key": "30af796eb3ef90e8230ab6772994d689a0b7861a",
+      "name": "color/primitive/red/600",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.8627451062202454,
+          "g": 0.14901961386203766,
+          "b": 0.14901961386203766,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-red-600)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:26",
+      "key": "af6407323bcfbcfdd73d1c91290dee13e4de9ad8",
+      "name": "color/primitive/red/700",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.7254902124404907,
+          "g": 0.10980392247438431,
+          "b": 0.10980392247438431,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-red-700)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:27",
+      "key": "1541ebb155b9365dc556375f0904258f5d33c70f",
+      "name": "color/primitive/green/50",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.9411764740943909,
+          "g": 0.9921568632125854,
+          "b": 0.95686274766922,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-green-50)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:28",
+      "key": "b57725fe8c74d2bae556c3a6c86e7c0fb180d08d",
+      "name": "color/primitive/green/100",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.8627451062202454,
+          "g": 0.9882352948188782,
+          "b": 0.9058823585510254,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-green-100)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:29",
+      "key": "b9646bf35b2d74c5ae68c2b093921a0ef00d1715",
+      "name": "color/primitive/green/200",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.7333333492279053,
+          "g": 0.9686274528503418,
+          "b": 0.8156862854957581,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-green-200)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:30",
+      "key": "5bb4688b9841bc5f541a5dedd7ab71aa17991081",
+      "name": "color/primitive/green/500",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.13333334028720856,
+          "g": 0.772549033164978,
+          "b": 0.3686274588108063,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-green-500)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:31",
+      "key": "723e65f2859580647a7c8976e25b39703a74a30b",
+      "name": "color/primitive/green/700",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.08235294371843338,
+          "g": 0.501960813999176,
+          "b": 0.239215686917305,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-green-700)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:32",
+      "key": "98dd71b43c44d8f89fdb539a69bfb8fbb4beadca",
+      "name": "color/primitive/amber/50",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 1,
+          "g": 0.9843137264251709,
+          "b": 0.9215686321258545,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-amber-50)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:33",
+      "key": "b47ada8d26ff5e31a5c219d08dd13a4ba72222df",
+      "name": "color/primitive/amber/100",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.9960784316062927,
+          "g": 0.9529411792755127,
+          "b": 0.7803921699523926,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-amber-100)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:34",
+      "key": "82b3e7e96d31909779b7305718253bb044fb8f39",
+      "name": "color/primitive/amber/200",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.9921568632125854,
+          "g": 0.9019607901573181,
+          "b": 0.5411764979362488,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-amber-200)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:35",
+      "key": "3ae405d29d267652fbd8f64ce60f12656c9c37b0",
+      "name": "color/primitive/amber/500",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.9607843160629272,
+          "g": 0.6196078658103943,
+          "b": 0.04313725605607033,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-amber-500)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:36",
+      "key": "bb894b9e787061f6540b482e72dda8b836f8d4fd",
+      "name": "color/primitive/amber/800",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0.572549045085907,
+          "g": 0.250980406999588,
+          "b": 0.054901961237192154,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-amber-800)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:37",
+      "key": "4527caa05937d52e81bc9aab5fe9f446ef3672fe",
+      "name": "color/primitive/white",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-white)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:11:38",
+      "key": "1d0ee6295951e9b03cd15eb3856b1346418e8947",
+      "name": "color/primitive/black",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-black)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:12:2",
+      "key": "8e5e5edda8a70b28d1e04ab218c995504dcb1e5a",
+      "name": "color/primitive/black-alpha/50",
+      "variableCollectionId": "VariableCollectionId:11:2",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "11:0": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.5
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-primitive-black-alpha-50)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:12:4",
+      "key": "b73b7e8bbed19b6d6495e0afe74f5eb2ec5aac6a",
+      "name": "color/background/canvas",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:10"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-background-canvas)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:5",
+      "key": "89d5455c365f9cbedfadfbe4658c635d28a4b3ca",
+      "name": "color/background/surface",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:37"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-background-surface)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:6",
+      "key": "03be74b6c5c3c91e7920e9f2102033e718008e30",
+      "name": "color/background/surface-muted",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:10"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-background-surface-muted)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:7",
+      "key": "ceb1bedfb12949689b91be1cd4a5f6b496a8c8d9",
+      "name": "color/background/surface-strong",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:11"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-background-surface-strong)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:8",
+      "key": "ecb84429a089e64d2cc5c4ea80c9703329e5f666",
+      "name": "color/background/inverse",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:20"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-background-inverse)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:9",
+      "key": "bd093fee8b798d4040e03c2dfa3877ad2af4913a",
+      "name": "color/background/inverse-muted",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:19"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-background-inverse-muted)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:10",
+      "key": "0eb172216ed7ecba7041b80f65d42a1151d84598",
+      "name": "color/background/overlay",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:12:2"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-background-overlay)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:11",
+      "key": "5c925bf0faebf47bc3cd232142fff15429642fe8",
+      "name": "color/background/disabled",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:11"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-background-disabled)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:12",
+      "key": "bd8e5700cc7f6e423f44270ea1634369b3fe3bf7",
+      "name": "color/text/primary",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:19"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-text-primary)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "TEXT_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:13",
+      "key": "03e2318cfb05929bb0add483278a93279fafacc9",
+      "name": "color/text/secondary",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:18"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-text-secondary)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "TEXT_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:14",
+      "key": "2c6d2632201e56166499abe66143073dd3d52d37",
+      "name": "color/text/muted",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:17"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-text-muted)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "TEXT_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:15",
+      "key": "e50494345e3d725e21d897416f2ccdba5d24f8d3",
+      "name": "color/text/subtle",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:16"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-text-subtle)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "TEXT_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:16",
+      "key": "3260579392c31c44cdf56678690cd75485bedc62",
+      "name": "color/text/inverse",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:37"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-text-inverse)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "TEXT_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:17",
+      "key": "a7896321d60b7ed8f10cfc9de0a5b28fa5591821",
+      "name": "color/text/inverse-muted",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:16"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-text-inverse-muted)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "TEXT_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:18",
+      "key": "ce8d622cffdcf600f4421a8982b56f9e7786db4f",
+      "name": "color/text/link",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:7"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-text-link)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "TEXT_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:19",
+      "key": "dcc37de70d78b76788a7a2c79ffb5160519c6c42",
+      "name": "color/text/disabled",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:16"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-text-disabled)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "TEXT_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:20",
+      "key": "ff7f07298fd4c1bc1a405baf7113a6b9af8c2305",
+      "name": "color/border/default",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:12"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-border-default)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "STROKE_COLOR"
+      ]
+    },
+    {
+      "id": "VariableID:12:21",
+      "key": "e16d13eddfe55361422e7999ad3e278b3d3bc821",
+      "name": "color/border/subtle",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:11"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-border-subtle)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "STROKE_COLOR"
+      ]
+    },
+    {
+      "id": "VariableID:12:22",
+      "key": "761c36130ef245ce74dd1d4e817854bd597a8dd6",
+      "name": "color/border/strong",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:13"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-border-strong)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "STROKE_COLOR"
+      ]
+    },
+    {
+      "id": "VariableID:12:23",
+      "key": "13c3edcae3bfcfb3aba5dcde12c59f91c0aed3d2",
+      "name": "color/border/inverse",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:19"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-border-inverse)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "STROKE_COLOR"
+      ]
+    },
+    {
+      "id": "VariableID:12:24",
+      "key": "9828826c5b1c66d92f578268991e5fec32b430e8",
+      "name": "color/action/primary/default",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:7"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-action-primary-default)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:25",
+      "key": "1f3448e4ee46ef5dcac799ffe7c01dad38407ac1",
+      "name": "color/action/primary/hover",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:8"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-action-primary-hover)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:26",
+      "key": "ff58504b66029c7daa3c03036b4efac72ccf4d13",
+      "name": "color/action/primary/foreground",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:37"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-action-primary-foreground)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "TEXT_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:27",
+      "key": "5ff24c93e7ab1e4e9071ab5a0892f80d2aa8aa15",
+      "name": "color/action/primary/subtle",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:3"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-action-primary-subtle)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:28",
+      "key": "86274128a27b98b8e6a7fab0c2af43fb627a8cc2",
+      "name": "color/action/primary/surface",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:4"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-action-primary-surface)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:29",
+      "key": "c5d0fb53990295a89a7d8b540453fce83d5c40e7",
+      "name": "color/action/primary/border",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:5"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-action-primary-border)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "STROKE_COLOR"
+      ]
+    },
+    {
+      "id": "VariableID:12:30",
+      "key": "e3f8b1e8b1a4e72968717327eaa131bceb9b8ca1",
+      "name": "color/action/destructive/default",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:25"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-action-destructive-default)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:31",
+      "key": "8e854f69a7d736bca8cdc038d256d8c81c9ed9f7",
+      "name": "color/action/destructive/hover",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:26"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-action-destructive-hover)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:32",
+      "key": "2c1c2e5b5561330cdb341abee93e1f4a7f60d516",
+      "name": "color/action/destructive/foreground",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:37"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-action-destructive-foreground)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "TEXT_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:33",
+      "key": "b5976a5767a1d9cc53d0fdead63f3666b8f0da17",
+      "name": "color/focus/ring",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:6"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-focus-ring)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "STROKE_COLOR"
+      ]
+    },
+    {
+      "id": "VariableID:12:34",
+      "key": "75095ceb8ab5a3965c9e0454c22aeb2f3c31376a",
+      "name": "color/status/success/subtle",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:27"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-success-subtle)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:35",
+      "key": "dc4bee7d21e24aeb41298aeee027f8ef66396811",
+      "name": "color/status/success/surface",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:28"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-success-surface)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:36",
+      "key": "f010aab994a7d890780765d4879924e640ca7799",
+      "name": "color/status/success/border",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:29"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-success-border)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "STROKE_COLOR"
+      ]
+    },
+    {
+      "id": "VariableID:12:37",
+      "key": "672a1b17ee863d499b88a5479e3f907322ef80cd",
+      "name": "color/status/success/foreground",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:31"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-success-foreground)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "TEXT_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:38",
+      "key": "e32240de0fa87a84a362e90e14c6af96ccdee16d",
+      "name": "color/status/success/solid",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:30"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-success-solid)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:39",
+      "key": "7c561e0119c0a2a8bd315ab6bb9c1626865112ff",
+      "name": "color/status/warning/subtle",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:32"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-warning-subtle)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:40",
+      "key": "cdaa7fe08506b86cfadcba37c3a196aa5cb1b99e",
+      "name": "color/status/warning/surface",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:33"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-warning-surface)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:41",
+      "key": "89efc570e8d91a98f5888897bda54e15a65b1304",
+      "name": "color/status/warning/border",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:34"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-warning-border)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "STROKE_COLOR"
+      ]
+    },
+    {
+      "id": "VariableID:12:42",
+      "key": "83bf6321ae6c5ed5875d0d3212b37f6841b53efb",
+      "name": "color/status/warning/foreground",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:36"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-warning-foreground)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "TEXT_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:43",
+      "key": "fdd02ea89dac560132c209aa28188ef36309d9aa",
+      "name": "color/status/warning/solid",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:35"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-warning-solid)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:44",
+      "key": "1481b4d3f1f2a6061f71b6ed97914d6389955987",
+      "name": "color/status/danger/subtle",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:21"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-danger-subtle)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:45",
+      "key": "e1e46d7a68db1394a570130c7932ab8a8f97b105",
+      "name": "color/status/danger/surface",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:22"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-danger-surface)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:46",
+      "key": "3aa391d97bdd6786992ffe3a94963cd2a47607c8",
+      "name": "color/status/danger/border",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:23"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-danger-border)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "STROKE_COLOR"
+      ]
+    },
+    {
+      "id": "VariableID:12:47",
+      "key": "6034da39e7e7492a72584a5a40fd5d183b322d49",
+      "name": "color/status/danger/foreground",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:26"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-danger-foreground)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "TEXT_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:48",
+      "key": "fb6d4f0141e4c9316ef3a76edfd353bd73246072",
+      "name": "color/status/danger/solid",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:24"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-danger-solid)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:49",
+      "key": "7f765e982ddaa737ec0a9b4ef785e3645129a54f",
+      "name": "color/status/info/subtle",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:3"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-info-subtle)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:50",
+      "key": "bfe925f4c510ea8f8c01c50da9ed085bc71b0d34",
+      "name": "color/status/info/surface",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:4"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-info-surface)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:51",
+      "key": "b2fcafd7b00e5ead6b24d25ef14b5e77d7e3b334",
+      "name": "color/status/info/border",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:5"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-info-border)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "STROKE_COLOR"
+      ]
+    },
+    {
+      "id": "VariableID:12:52",
+      "key": "b4ea6dc25fa37f336615bdc20d567688ef169ae0",
+      "name": "color/status/info/foreground",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:9"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-info-foreground)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "TEXT_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:53",
+      "key": "dae4e48b53661bb32d7be4a76c9402471469ab41",
+      "name": "color/status/info/solid",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:7"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-info-solid)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:54",
+      "key": "9fa82893fd7db9d00d98daf3aefde8211b131448",
+      "name": "color/status/neutral/subtle",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:10"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-neutral-subtle)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:55",
+      "key": "e8b4383b59679de6ce6cb943b5c659933775a56d",
+      "name": "color/status/neutral/surface",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:11"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-neutral-surface)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:56",
+      "key": "91d318494342f930b020a2d2c8f340dff7da2776",
+      "name": "color/status/neutral/border",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:12"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-neutral-border)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "STROKE_COLOR"
+      ]
+    },
+    {
+      "id": "VariableID:12:57",
+      "key": "bb9dc91d1f714d69b10dd5dc06ace1c9c1836548",
+      "name": "color/status/neutral/foreground",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:15"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-neutral-foreground)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "TEXT_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:12:58",
+      "key": "632d7ee944175e6c7475e3f38476f57bc3e2f052",
+      "name": "color/status/neutral/solid",
+      "variableCollectionId": "VariableCollectionId:12:3",
+      "resolvedType": "COLOR",
+      "valuesByMode": {
+        "12:0": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:11:14"
+        }
+      },
+      "codeSyntax": {
+        "WEB": "var(--color-status-neutral-solid)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:14:3",
+      "key": "b3d0e9fb5e69bfac4e76678909257600d9cba463",
+      "name": "space/0",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 0
+      },
+      "codeSyntax": {
+        "WEB": "var(--space-0)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:14:4",
+      "key": "768d700d49dc41b842974271d8c5a341684180e3",
+      "name": "space/1",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 8
+      },
+      "codeSyntax": {
+        "WEB": "var(--space-1)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:14:5",
+      "key": "c6fe201af2f1656f64e7c6ed652fc3375ab8bddc",
+      "name": "space/2",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 16
+      },
+      "codeSyntax": {
+        "WEB": "var(--space-2)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:14:6",
+      "key": "f51bc98d8b8138aba9b6c771d089685f5413bfd2",
+      "name": "space/3",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 24
+      },
+      "codeSyntax": {
+        "WEB": "var(--space-3)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:14:7",
+      "key": "cfc5ee4810896af75e4c3266219a62e9cc25c28b",
+      "name": "space/4",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 32
+      },
+      "codeSyntax": {
+        "WEB": "var(--space-4)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:14:8",
+      "key": "ebe452072756d31c60c1cc5bd12046831c70c06b",
+      "name": "space/5",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 40
+      },
+      "codeSyntax": {
+        "WEB": "var(--space-5)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:14:9",
+      "key": "ea74180f8131d2e1bdc6afcd6c5e4bb498b37437",
+      "name": "space/6",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 48
+      },
+      "codeSyntax": {
+        "WEB": "var(--space-6)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:14:10",
+      "key": "ed64c25665555938dfc2ae39ecbf0671ba3cf9f7",
+      "name": "space/7",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 56
+      },
+      "codeSyntax": {
+        "WEB": "var(--space-7)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:14:11",
+      "key": "2da4b6e6b88797d1bef97277550af20f2129692a",
+      "name": "space/8",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 64
+      },
+      "codeSyntax": {
+        "WEB": "var(--space-8)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:14:12",
+      "key": "1271303ce339d83d681295a274dfaca473ea4d7c",
+      "name": "space/10",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 80
+      },
+      "codeSyntax": {
+        "WEB": "var(--space-10)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:14:13",
+      "key": "acba2f20bc8a823b62df948ff9d5204ad5f1011d",
+      "name": "space/12",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 96
+      },
+      "codeSyntax": {
+        "WEB": "var(--space-12)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:14:14",
+      "key": "f5f283eacc74739332eed6a88a40d5765045f45b",
+      "name": "radius/none",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 0
+      },
+      "codeSyntax": {
+        "WEB": "var(--radius-none)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "CORNER_RADIUS"
+      ]
+    },
+    {
+      "id": "VariableID:14:15",
+      "key": "a0d49c780731b4812cc091dcd0c7c02674cd7a4f",
+      "name": "radius/2",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 2
+      },
+      "codeSyntax": {
+        "WEB": "var(--radius-2)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "CORNER_RADIUS"
+      ]
+    },
+    {
+      "id": "VariableID:14:16",
+      "key": "dc264c59e80d822e1ebc0c6093be84bc98c1b9a6",
+      "name": "radius/4",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 4
+      },
+      "codeSyntax": {
+        "WEB": "var(--radius-4)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "CORNER_RADIUS"
+      ]
+    },
+    {
+      "id": "VariableID:14:17",
+      "key": "f3c96b7f152c7f8f25927d30cb9463b0aa5ed6fe",
+      "name": "radius/6",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 6
+      },
+      "codeSyntax": {
+        "WEB": "var(--radius-6)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "CORNER_RADIUS"
+      ]
+    },
+    {
+      "id": "VariableID:14:18",
+      "key": "45c51388418beacdf4df53da565c51c62d94eaa6",
+      "name": "radius/8",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 8
+      },
+      "codeSyntax": {
+        "WEB": "var(--radius-8)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "CORNER_RADIUS"
+      ]
+    },
+    {
+      "id": "VariableID:14:19",
+      "key": "40a07260585cc0535f105007b609f86ae2098a02",
+      "name": "radius/full",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 9999
+      },
+      "codeSyntax": {
+        "WEB": "var(--radius-full)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "CORNER_RADIUS"
+      ]
+    },
+    {
+      "id": "VariableID:14:20",
+      "key": "80ae1efa510799679a240ae8a3f5ce0fc7fd89f5",
+      "name": "border/width/0-5",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 0.5
+      },
+      "codeSyntax": {
+        "WEB": "var(--border-width-0-5)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:14:21",
+      "key": "f4bcc2ee83af1180140ddaa1a6f435e514b0c357",
+      "name": "border/width/1",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 1
+      },
+      "codeSyntax": {
+        "WEB": "var(--border-width-1)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:14:22",
+      "key": "8bb678f9ae97b1d54898e0088d526dd190311e83",
+      "name": "border/width/1-5",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 1.5
+      },
+      "codeSyntax": {
+        "WEB": "var(--border-width-1-5)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:14:23",
+      "key": "9a3faf4a8523433ee4574a5fe2e3636f30dd7c8e",
+      "name": "border/width/2",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 2
+      },
+      "codeSyntax": {
+        "WEB": "var(--border-width-2)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:14:24",
+      "key": "9847bd191c00b0ab5d820d03a1bda623619e064b",
+      "name": "border/width/2-5",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 2.5
+      },
+      "codeSyntax": {
+        "WEB": "var(--border-width-2-5)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:14:25",
+      "key": "613cc9e4b0567e5feb8635ccc60dafd28a15100c",
+      "name": "border/width/3",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 3
+      },
+      "codeSyntax": {
+        "WEB": "var(--border-width-3)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:15:2",
+      "key": "60eacf285c34fdca3186f7d8f75efe5e1c5f29eb",
+      "name": "size/control/button-compact",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 32
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-control-button-compact)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:3",
+      "key": "4d1956438557ecbe34e29adfdeb92500ebb973cc",
+      "name": "size/control/button-standard",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 40
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-control-button-standard)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:4",
+      "key": "afb40b9663633f4d49281eb55773d0114abbee52",
+      "name": "size/control/button-comfortable",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 48
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-control-button-comfortable)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:5",
+      "key": "1730c4c9fcc9b0731e48adccfdbb1ba16b1692e1",
+      "name": "size/control/input-compact",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 40
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-control-input-compact)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:6",
+      "key": "f5f4ca614395f6ea0fa5ebf934f0a9ee48982b02",
+      "name": "size/control/input-standard",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 48
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-control-input-standard)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:7",
+      "key": "a7602db59cbe288ced9b344515b77ab5aa816592",
+      "name": "size/control/input-comfortable",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 56
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-control-input-comfortable)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:8",
+      "key": "a4ee6c8fe4d524f4acbd2c2ea9e50a40a453a57e",
+      "name": "size/control/icon-button-compact",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 32
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-control-icon-button-compact)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:9",
+      "key": "973d09393ac3ccd8fa2e458b168fa67b301db2ab",
+      "name": "size/control/icon-button-standard",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 40
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-control-icon-button-standard)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:10",
+      "key": "8068e47ddd522350c7b20d417d489952b217bb12",
+      "name": "size/control/icon-button-comfortable",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 48
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-control-icon-button-comfortable)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:11",
+      "key": "84098ce77f1aae3fc1c63f98a8eb5b258886ecad",
+      "name": "size/control/target-pointer",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 44
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-control-target-pointer)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:12",
+      "key": "67a116242f95da0432196aa06cd19619d582049a",
+      "name": "size/control/target-touch",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 48
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-control-target-touch)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:13",
+      "key": "a17b8044a0ab945dbe76d4fc35eea5f7f111ea57",
+      "name": "size/icon/xs",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 16
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-icon-xs)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:14",
+      "key": "73afb299a9dad5ca2bf1869fbc806311f8b1e43b",
+      "name": "size/icon/sm",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 20
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-icon-sm)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:15",
+      "key": "93d8f75d7dd3332c900d714df97f87698b4efb28",
+      "name": "size/icon/md",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 24
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-icon-md)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:16",
+      "key": "4e765a35f49e5db7e0a4d040745b746f25e06d59",
+      "name": "size/icon/lg",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 32
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-icon-lg)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:17",
+      "key": "2b533d75ddd0e8c21cc8a4ba5ffe323cbae8cec5",
+      "name": "size/icon/xl",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 40
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-icon-xl)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:18",
+      "key": "5e5b835421353dc23b51fec44131be9e99902287",
+      "name": "size/icon/2xl",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 48
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-icon-2xl)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:19",
+      "key": "4c9479761a930c2ada9f46d7632f0ed5c4c8d351",
+      "name": "size/container/content-max",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 1600
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-container-content-max)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:20",
+      "key": "f1568dbc2aae3a22986760a2e8a3a880a24db61f",
+      "name": "size/container/sidebar-expanded",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 256
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-container-sidebar-expanded)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:21",
+      "key": "bc48de925288c1d0bcfd2e865566e7403c8cf59c",
+      "name": "size/container/modal-sm",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 448
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-container-modal-sm)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:22",
+      "key": "ea58c26fa0e4c5e0d17ab57964d047f97dc1b61e",
+      "name": "size/container/modal-md",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 512
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-container-modal-md)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:23",
+      "key": "cba225d3dfbdad0de8c9930cc648ca16096ab3bf",
+      "name": "size/container/modal-lg",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 672
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-container-modal-lg)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:24",
+      "key": "3db83292e66a60032f933c2c777ff36dc031cb58",
+      "name": "size/container/modal-xl",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 768
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-container-modal-xl)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:25",
+      "key": "8f19a13bd04cae9f4e07c6515376b9b28575f296",
+      "name": "size/container/search-min",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 360
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-container-search-min)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:26",
+      "key": "bc84e18d3917c00767fb48d80c9a5741e03e3848",
+      "name": "size/container/search-max",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 720
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-container-search-max)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:27",
+      "key": "652e8696c1be0fd5ad554f48660c9113d728d39d",
+      "name": "size/layout/app-bar-standard",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 64
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-layout-app-bar-standard)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:28",
+      "key": "7fff6550b0ee5548e94403622a7e32c35d5a1489",
+      "name": "size/layout/header-shell-current",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 80
+      },
+      "codeSyntax": {
+        "WEB": "var(--size-layout-header-shell-current)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "WIDTH_HEIGHT"
+      ]
+    },
+    {
+      "id": "VariableID:15:29",
+      "key": "8beb6948b56625707a436da2fa769a42b0d0c2f8",
+      "name": "layout/breakpoint/medium-min",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 600
+      },
+      "codeSyntax": {
+        "WEB": "600px"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:15:30",
+      "key": "590f11ef6cdcd7e7edcb5cbf59567a22741bf2df",
+      "name": "layout/breakpoint/expanded-min",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 840
+      },
+      "codeSyntax": {
+        "WEB": "840px"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:15:31",
+      "key": "5ff8731875853b00bede7748607921666c18c0cf",
+      "name": "layout/breakpoint/large-min",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 1200
+      },
+      "codeSyntax": {
+        "WEB": "1200px"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:15:32",
+      "key": "325a01273eb36c7fa3cf46ed62ce9a76f2a3f435",
+      "name": "layout/breakpoint/xlarge-min",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 1600
+      },
+      "codeSyntax": {
+        "WEB": "1600px"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:15:33",
+      "key": "5c0e944a2c297845aef8141fa7cd3128a9cf1b63",
+      "name": "layout/grid/columns/compact",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 4
+      },
+      "codeSyntax": {
+        "WEB": "var(--layout-grid-columns-compact)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:15:34",
+      "key": "93abec2c1cbd452a3aad0bcba293ac7d5e284d75",
+      "name": "layout/grid/columns/medium",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 8
+      },
+      "codeSyntax": {
+        "WEB": "var(--layout-grid-columns-medium)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:15:35",
+      "key": "9d89fe86e850944a7cb334e9ff0b94d31946d3d1",
+      "name": "layout/grid/columns/expanded",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 12
+      },
+      "codeSyntax": {
+        "WEB": "var(--layout-grid-columns-expanded)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:15:36",
+      "key": "74a22958a15f1bfc23702c16134dbb18403be2e5",
+      "name": "layout/grid/columns/large",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 12
+      },
+      "codeSyntax": {
+        "WEB": "var(--layout-grid-columns-large)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:15:37",
+      "key": "163a8c3aa49eb6c3de4d61fd7ad1a0c5f92fdf25",
+      "name": "layout/grid/columns/xlarge",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 12
+      },
+      "codeSyntax": {
+        "WEB": "var(--layout-grid-columns-xlarge)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": []
+    },
+    {
+      "id": "VariableID:15:38",
+      "key": "154aabba1a8d30a9a8e181e41ccbe7d3a18ff0d9",
+      "name": "layout/grid/margin/compact",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 16
+      },
+      "codeSyntax": {
+        "WEB": "var(--layout-grid-margin-compact)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:15:39",
+      "key": "f8392910f129354ec9e8a8fff921c2fe0da45a42",
+      "name": "layout/grid/margin/medium",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 24
+      },
+      "codeSyntax": {
+        "WEB": "var(--layout-grid-margin-medium)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:15:40",
+      "key": "f40d22f3ab5afcfd79810314332478972dd20068",
+      "name": "layout/grid/margin/expanded",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 24
+      },
+      "codeSyntax": {
+        "WEB": "var(--layout-grid-margin-expanded)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:15:41",
+      "key": "c616a92937c57da4b1378dc5b01efe5c6f2f0827",
+      "name": "layout/grid/margin/large",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 32
+      },
+      "codeSyntax": {
+        "WEB": "var(--layout-grid-margin-large)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:15:42",
+      "key": "37a66850eadd851ba705ed48d203c56e1ef238ef",
+      "name": "layout/grid/margin/xlarge",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 40
+      },
+      "codeSyntax": {
+        "WEB": "var(--layout-grid-margin-xlarge)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:15:43",
+      "key": "bf2d427680dc19f17d2c326845be6c47a006888a",
+      "name": "layout/grid/gutter/compact",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 16
+      },
+      "codeSyntax": {
+        "WEB": "var(--layout-grid-gutter-compact)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:15:44",
+      "key": "bd07e556d7c0a5ae54bdf9480d6ea3c5c8823d50",
+      "name": "layout/grid/gutter/medium",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 24
+      },
+      "codeSyntax": {
+        "WEB": "var(--layout-grid-gutter-medium)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:15:45",
+      "key": "191529f9da10f83d259c37f45375ee2d4831a04f",
+      "name": "layout/grid/gutter/expanded",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 24
+      },
+      "codeSyntax": {
+        "WEB": "var(--layout-grid-gutter-expanded)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:15:46",
+      "key": "77e202e9f2f6782479f5609a674035b59909b6ee",
+      "name": "layout/grid/gutter/large",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 24
+      },
+      "codeSyntax": {
+        "WEB": "var(--layout-grid-gutter-large)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    },
+    {
+      "id": "VariableID:15:47",
+      "key": "961c106ddf6d2346e2bc75193e61a30e40a14cf2",
+      "name": "layout/grid/gutter/xlarge",
+      "variableCollectionId": "VariableCollectionId:14:2",
+      "resolvedType": "FLOAT",
+      "valuesByMode": {
+        "14:0": 24
+      },
+      "codeSyntax": {
+        "WEB": "var(--layout-grid-gutter-xlarge)"
+      },
+      "description": "",
+      "remote": false,
+      "hiddenFromPublishing": false,
+      "scopes": [
+        "GAP"
+      ]
+    }
+  ],
+  "textStyles": [
+    {
+      "id": "S:9c1e48d71bf264d62275272888f6e01f03fcb0dd,",
+      "key": "9c1e48d71bf264d62275272888f6e01f03fcb0dd",
+      "name": "English/Caption",
+      "fontName": {
+        "family": "Roboto",
+        "style": "Regular",
+        "variationSettings": {
+          "wdth": 100,
+          "wght": 400
+        }
+      },
+      "fontSize": 13,
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 100
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "description": "English typography · Roboto Regular · Major Second 1.125 scale · line height 100%. Vertical trim: CAP_HEIGHT (top and bottom)."
+    },
+    {
+      "id": "S:6470b6c62c061d0e4006de0e0d8da62577a30290,",
+      "key": "6470b6c62c061d0e4006de0e0d8da62577a30290",
+      "name": "English/Body Small",
+      "fontName": {
+        "family": "Roboto",
+        "style": "Regular",
+        "variationSettings": {
+          "wdth": 100,
+          "wght": 400
+        }
+      },
+      "fontSize": 14,
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 100
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "description": "English typography · Roboto Regular · Major Second 1.125 scale · line height 100%. Vertical trim: CAP_HEIGHT (top and bottom)."
+    },
+    {
+      "id": "S:26789671bb18d471d8ef442e61657ee081864666,",
+      "key": "26789671bb18d471d8ef442e61657ee081864666",
+      "name": "English/Body",
+      "fontName": {
+        "family": "Roboto",
+        "style": "Regular",
+        "variationSettings": {
+          "wdth": 100,
+          "wght": 400
+        }
+      },
+      "fontSize": 16,
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 100
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "description": "English typography · Roboto Regular · Major Second 1.125 scale · line height 100%. Vertical trim: CAP_HEIGHT (top and bottom)."
+    },
+    {
+      "id": "S:ba2507f6c68713238915ad1408b4c3042d5cea37,",
+      "key": "ba2507f6c68713238915ad1408b4c3042d5cea37",
+      "name": "English/Title Small",
+      "fontName": {
+        "family": "Roboto",
+        "style": "Medium",
+        "variationSettings": {
+          "wdth": 100,
+          "wght": 500
+        }
+      },
+      "fontSize": 18,
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 100
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "description": "English typography · Roboto Medium · Major Second 1.125 scale · line height 100%. Vertical trim: CAP_HEIGHT (top and bottom)."
+    },
+    {
+      "id": "S:714bb1f0b04afad3c12814a3623e242b2cfda552,",
+      "key": "714bb1f0b04afad3c12814a3623e242b2cfda552",
+      "name": "English/Title",
+      "fontName": {
+        "family": "Roboto",
+        "style": "Medium",
+        "variationSettings": {
+          "wdth": 100,
+          "wght": 500
+        }
+      },
+      "fontSize": 20,
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 100
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "description": "English typography · Roboto Medium · Major Second 1.125 scale · line height 100%. Vertical trim: CAP_HEIGHT (top and bottom)."
+    },
+    {
+      "id": "S:5271e55a8c286196777e0d8066cf3df4445f3b57,",
+      "key": "5271e55a8c286196777e0d8066cf3df4445f3b57",
+      "name": "English/Heading Small",
+      "fontName": {
+        "family": "Roboto",
+        "style": "SemiBold",
+        "variationSettings": {
+          "wdth": 100,
+          "wght": 600
+        }
+      },
+      "fontSize": 23,
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 100
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "description": "English typography · Roboto SemiBold · Major Second 1.125 scale · line height 100%. Vertical trim: CAP_HEIGHT (top and bottom)."
+    },
+    {
+      "id": "S:66845514ac90db1b47772f8f5eb81bf2e6d0c058,",
+      "key": "66845514ac90db1b47772f8f5eb81bf2e6d0c058",
+      "name": "English/Heading",
+      "fontName": {
+        "family": "Roboto",
+        "style": "SemiBold",
+        "variationSettings": {
+          "wdth": 100,
+          "wght": 600
+        }
+      },
+      "fontSize": 26,
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 100
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "description": "English typography · Roboto SemiBold · Major Second 1.125 scale · line height 100%. Vertical trim: CAP_HEIGHT (top and bottom)."
+    },
+    {
+      "id": "S:e36dd006e13d8ba374709dea33a3e3a6a302c4d4,",
+      "key": "e36dd006e13d8ba374709dea33a3e3a6a302c4d4",
+      "name": "English/Heading Large",
+      "fontName": {
+        "family": "Roboto",
+        "style": "Bold",
+        "variationSettings": {
+          "wdth": 100,
+          "wght": 700
+        }
+      },
+      "fontSize": 29,
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 100
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "description": "English typography · Roboto Bold · Major Second 1.125 scale · line height 100%. Vertical trim: CAP_HEIGHT (top and bottom)."
+    },
+    {
+      "id": "S:605767ecbe26a7d2a534c0a827996a528bd1ec4e,",
+      "key": "605767ecbe26a7d2a534c0a827996a528bd1ec4e",
+      "name": "English/Display",
+      "fontName": {
+        "family": "Roboto",
+        "style": "Bold",
+        "variationSettings": {
+          "wdth": 100,
+          "wght": 700
+        }
+      },
+      "fontSize": 32,
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 100
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "description": "English typography · Roboto Bold · Major Second 1.125 scale · line height 100%. Vertical trim: CAP_HEIGHT (top and bottom)."
+    },
+    {
+      "id": "S:925903f4e8ee8563ab05dd809c783df997c4e148,",
+      "key": "925903f4e8ee8563ab05dd809c783df997c4e148",
+      "name": "Myanmar/Caption",
+      "fontName": {
+        "family": "Noto Sans Myanmar",
+        "style": "Regular"
+      },
+      "fontSize": 12,
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 100
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "description": "Myanmar typography · Noto Sans Myanmar Regular · 1px smaller than the corresponding English style · line height 100%. Vertical trim: CAP_HEIGHT (top and bottom)."
+    },
+    {
+      "id": "S:bb1881350d161847d3c1dc7cf5527798e3030d1b,",
+      "key": "bb1881350d161847d3c1dc7cf5527798e3030d1b",
+      "name": "Myanmar/Body Small",
+      "fontName": {
+        "family": "Noto Sans Myanmar",
+        "style": "Regular"
+      },
+      "fontSize": 13,
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 100
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "description": "Myanmar typography · Noto Sans Myanmar Regular · 1px smaller than the corresponding English style · line height 100%. Vertical trim: CAP_HEIGHT (top and bottom)."
+    },
+    {
+      "id": "S:e2533cec71a7db0853cf1e7eac2c92ce4554f500,",
+      "key": "e2533cec71a7db0853cf1e7eac2c92ce4554f500",
+      "name": "Myanmar/Body",
+      "fontName": {
+        "family": "Noto Sans Myanmar",
+        "style": "Regular"
+      },
+      "fontSize": 15,
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 100
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "description": "Myanmar typography · Noto Sans Myanmar Regular · 1px smaller than the corresponding English style · line height 100%. Vertical trim: CAP_HEIGHT (top and bottom)."
+    },
+    {
+      "id": "S:be7f475ca4976bbb48c3fe3024be96f1062e565a,",
+      "key": "be7f475ca4976bbb48c3fe3024be96f1062e565a",
+      "name": "Myanmar/Title Small",
+      "fontName": {
+        "family": "Noto Sans Myanmar",
+        "style": "Medium"
+      },
+      "fontSize": 17,
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 100
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "description": "Myanmar typography · Noto Sans Myanmar Medium · 1px smaller than the corresponding English style · line height 100%. Vertical trim: CAP_HEIGHT (top and bottom)."
+    },
+    {
+      "id": "S:8af3b2732038a9e82c1de0eb8ec4f524a0e75d53,",
+      "key": "8af3b2732038a9e82c1de0eb8ec4f524a0e75d53",
+      "name": "Myanmar/Title",
+      "fontName": {
+        "family": "Noto Sans Myanmar",
+        "style": "Medium"
+      },
+      "fontSize": 19,
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 100
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "description": "Myanmar typography · Noto Sans Myanmar Medium · 1px smaller than the corresponding English style · line height 100%. Vertical trim: CAP_HEIGHT (top and bottom)."
+    },
+    {
+      "id": "S:b312403d8a7153568f4a2210fb226efa1c74e8e6,",
+      "key": "b312403d8a7153568f4a2210fb226efa1c74e8e6",
+      "name": "Myanmar/Heading Small",
+      "fontName": {
+        "family": "Noto Sans Myanmar",
+        "style": "SemiBold"
+      },
+      "fontSize": 22,
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 100
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "description": "Myanmar typography · Noto Sans Myanmar SemiBold · 1px smaller than the corresponding English style · line height 100%. Vertical trim: CAP_HEIGHT (top and bottom)."
+    },
+    {
+      "id": "S:92ce101c6b68fb572a32143a8c4b23b6a24c3d60,",
+      "key": "92ce101c6b68fb572a32143a8c4b23b6a24c3d60",
+      "name": "Myanmar/Heading",
+      "fontName": {
+        "family": "Noto Sans Myanmar",
+        "style": "SemiBold"
+      },
+      "fontSize": 25,
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 100
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "description": "Myanmar typography · Noto Sans Myanmar SemiBold · 1px smaller than the corresponding English style · line height 100%. Vertical trim: CAP_HEIGHT (top and bottom)."
+    },
+    {
+      "id": "S:258b1b038a6850cc32489b893f83acc609d351eb,",
+      "key": "258b1b038a6850cc32489b893f83acc609d351eb",
+      "name": "Myanmar/Heading Large",
+      "fontName": {
+        "family": "Noto Sans Myanmar",
+        "style": "Bold"
+      },
+      "fontSize": 28,
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 100
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "description": "Myanmar typography · Noto Sans Myanmar Bold · 1px smaller than the corresponding English style · line height 100%. Vertical trim: CAP_HEIGHT (top and bottom)."
+    },
+    {
+      "id": "S:31cd64275c425155eb79b9b868a576ffa7df4814,",
+      "key": "31cd64275c425155eb79b9b868a576ffa7df4814",
+      "name": "Myanmar/Display",
+      "fontName": {
+        "family": "Noto Sans Myanmar",
+        "style": "Bold"
+      },
+      "fontSize": 31,
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 100
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "description": "Myanmar typography · Noto Sans Myanmar Bold · 1px smaller than the corresponding English style · line height 100%. Vertical trim: CAP_HEIGHT (top and bottom)."
+    }
+  ]
+}
