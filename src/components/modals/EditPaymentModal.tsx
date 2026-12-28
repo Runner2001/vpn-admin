@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
+import { Button } from "../ui/Button";
 import { api } from "../../services/api";
 import type { PaymentItem, PlanItem } from "../../types";
 
@@ -82,7 +83,7 @@ export function EditPaymentModal({
             <select
               value={form.plan_id}
               onChange={(e) => setForm({ ...form, plan_id: e.target.value })}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] bg-white"
             >
               <option value="">Keep current / none</option>
               {plans.map((p) => (
@@ -102,7 +103,7 @@ export function EditPaymentModal({
                 min="1"
                 value={form.amount}
                 onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               />
             </div>
             <div>
@@ -110,7 +111,7 @@ export function EditPaymentModal({
               <select
                 value={form.method}
                 onChange={(e) => setForm({ ...form, method: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] bg-white"
               >
                 {["Cash", "Bank Transfer", "KBZPay", "WavePay"].map((m) => (
                   <option key={m} value={m}>
@@ -127,7 +128,7 @@ export function EditPaymentModal({
               <select
                 value={form.type}
                 onChange={(e) => setForm({ ...form, type: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] bg-white"
               >
                 <option value="New">New</option>
                 <option value="Renewal">Renewal</option>
@@ -138,7 +139,7 @@ export function EditPaymentModal({
               <select
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] bg-white"
               >
                 <option value="pending">Pending</option>
                 <option value="verified">Confirmed</option>
@@ -149,16 +150,12 @@ export function EditPaymentModal({
           </div>
 
           <div className="flex gap-3 pt-3">
-            <button type="button" onClick={onClose} className="flex-1 border rounded-lg py-2">
+            <Button type="button" variant="secondary" onClick={onClose} className="flex-1">
               Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="flex-1 bg-blue-600 disabled:opacity-60 text-white rounded-lg py-2"
-            >
+            </Button>
+            <Button type="submit" variant="primary" loading={submitting} className="flex-1">
               {submitting ? "Saving..." : "Save Changes"}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

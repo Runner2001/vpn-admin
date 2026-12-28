@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
+import { Button } from "../ui/Button";
 import { api } from "../../services/api";
 import type { CustomerItem, PlanItem, ServerItem } from "../../types";
 
@@ -143,7 +144,7 @@ export function CustomerModal({
                   type="text"
                   value={form[field]}
                   onChange={(e) => setForm({ ...form, [field]: e.target.value })}
-                  className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                 />
               </div>
             ))}
@@ -155,7 +156,7 @@ export function CustomerModal({
                 required
                 value={form.server_id}
                 onChange={(e) => setForm({ ...form, server_id: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] bg-white"
               >
                 <option value="">Select a server</option>
                 {servers.map((sv) => (
@@ -179,7 +180,7 @@ export function CustomerModal({
               required
               value={form.plan_id}
               onChange={(e) => handlePlanChange(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] bg-white"
             >
               <option value="">Select a plan</option>
               {plans.map((p) => (
@@ -200,7 +201,7 @@ export function CustomerModal({
                 min="1"
                 value={form.amount}
                 onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               />
             </div>
             <div>
@@ -208,7 +209,7 @@ export function CustomerModal({
               <select
                 value={form.method}
                 onChange={(e) => setForm({ ...form, method: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] bg-white"
               >
                 {["Cash", "Bank Transfer", "KBZPay", "WavePay"].map((m) => (
                   <option key={m} value={m}>
@@ -225,16 +226,12 @@ export function CustomerModal({
           </p>
 
           <div className="flex gap-3 pt-3">
-            <button type="button" onClick={onClose} className="flex-1 border rounded-lg py-2">
+            <Button type="button" variant="secondary" onClick={onClose} className="flex-1">
               Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="flex-1 bg-blue-600 disabled:opacity-60 text-white rounded-lg py-2"
-            >
+            </Button>
+            <Button type="submit" variant="primary" loading={submitting} className="flex-1">
               {submitting ? "Saving..." : mode === "renew" ? "Save Renewal" : "Save Customer"}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

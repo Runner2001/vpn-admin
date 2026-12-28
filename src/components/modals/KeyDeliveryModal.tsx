@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Copy, X } from "lucide-react";
+import { Button } from "../ui/Button";
 import type { KeyDelivery } from "../../types";
 import { copyToClipboard } from "../../utils/format";
 
@@ -76,13 +77,10 @@ export function KeyDeliveryModal({
                 onFocus={(e) => e.currentTarget.select()}
                 className="flex-1 border rounded-lg px-3 py-2 text-sm font-mono bg-slate-50"
               />
-              <button
-                onClick={handleCopy}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm inline-flex items-center gap-2 shrink-0"
-              >
+              <Button variant="primary" size="md" onClick={handleCopy} className="shrink-0">
                 <Copy size={16} />
                 {copyState === "copied" ? "Copied!" : "Copy"}
-              </button>
+              </Button>
             </div>
             {copyState === "failed" && (
               <p className="text-xs text-red-600 mt-2">
@@ -113,12 +111,9 @@ export function KeyDeliveryModal({
                 onFocus={(e) => e.currentTarget.select()}
                 className="flex-1 border rounded-lg px-3 py-2 text-sm font-mono bg-slate-50"
               />
-              <button
-                onClick={handleCopyUsage}
-                className="border border-blue-600 text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm"
-              >
+              <Button variant="secondary" size="md" onClick={handleCopyUsage} className="shrink-0">
                 Copy
-              </button>
+              </Button>
             </div>
             <p className="text-xs text-slate-500 mt-2">
               This link shows usage and connected devices without an account or password.
@@ -126,9 +121,9 @@ export function KeyDeliveryModal({
           </div>
         )}
 
-        <button onClick={onClose} className="mt-5 w-full border rounded-lg py-2">
+        <Button variant="secondary" size="md" onClick={onClose} className="mt-5 w-full">
           Close
-        </button>
+        </Button>
       </div>
     </div>
   );

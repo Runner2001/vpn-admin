@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Wifi } from "lucide-react";
+import { Button } from "../ui/Button";
 import { api, type AuthUser } from "../../services/api";
 import { isFirebaseConfigured } from "../../lib/firebase";
 
@@ -30,7 +31,7 @@ export function LoginScreen({ onLoginSuccess }: { onLoginSuccess: (user: AuthUse
     <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl w-full max-w-md p-7 shadow-xl">
         <div className="flex items-center gap-3 mb-6">
-          <div className="bg-blue-600 text-white p-2.5 rounded-xl">
+          <div className="bg-[var(--color-action-primary-default)] text-white p-2.5 rounded-xl">
             <Wifi size={22} />
           </div>
           <div>
@@ -61,7 +62,7 @@ export function LoginScreen({ onLoginSuccess }: { onLoginSuccess: (user: AuthUse
               autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             />
           </div>
 
@@ -73,17 +74,19 @@ export function LoginScreen({ onLoginSuccess }: { onLoginSuccess: (user: AuthUse
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             />
           </div>
 
-          <button
+          <Button
             type="submit"
-            disabled={submitting}
-            className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium py-2.5 rounded-lg transition"
+            variant="primary"
+            size="md"
+            loading={submitting}
+            className="w-full"
           >
             {submitting ? "Signing in..." : "Sign In"}
-          </button>
+          </Button>
         </form>
       </div>
     </div>
