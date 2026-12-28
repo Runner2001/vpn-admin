@@ -76,7 +76,7 @@ export default function MonitoringPage({ search, onError, onAuthError }: Monitor
           ] as const
         ).map(([title, value, Icon]) => (
           <div key={title} className="bg-white p-6 rounded-xl border">
-            <Icon className="text-blue-600" size={25} />
+            <Icon className="text-[var(--color-text-link)]" size={25} />
             <p className="text-gray-500 mt-4 text-sm">{title}</p>
             <h3 className="text-2xl font-bold mt-2">{value}</h3>
           </div>

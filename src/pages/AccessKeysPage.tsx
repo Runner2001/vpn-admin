@@ -7,6 +7,7 @@ import { Table } from "../components/ui/Table";
 import { UsageCell } from "../components/ui/UsageCell";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { LoadingCard } from "../components/ui/LoadingCard";
+import { Button } from "../components/ui/Button";
 import { EditKeyModal } from "../components/modals/EditKeyModal";
 
 interface AccessKeysPageProps {
@@ -151,7 +152,7 @@ export default function AccessKeysPage({
             <button
               key={`copy-${k.id}`}
               onClick={() => handleCopy(k.accessUrl as string, `key-${k.id}`)}
-              className="text-blue-600 font-medium hover:underline inline-flex items-center gap-1"
+              className="text-[var(--color-text-link)] font-medium hover:underline inline-flex items-center gap-1"
             >
               <Copy size={14} />
               {copiedId === `key-${k.id}` ? "Copied!" : "Copy link"}
@@ -164,7 +165,7 @@ export default function AccessKeysPage({
               key={`usage-link-${k.id}`}
               onClick={() => void handleUsageLink(k)}
               disabled={creatingUsageId === k.id}
-              className="text-blue-600 font-medium hover:underline disabled:opacity-50"
+              className="text-[var(--color-text-link)] font-medium hover:underline disabled:opacity-50"
             >
               {creatingUsageId === k.id
                 ? "Creating..."
@@ -186,16 +187,17 @@ export default function AccessKeysPage({
                   }}
                   title="Edit key"
                   aria-label={`Edit key #${k.id}`}
-                  className="text-gray-500 hover:text-blue-600"
+                  className="text-gray-500 hover:text-[var(--color-text-link)]"
                 >
                   <Pencil size={15} />
                 </button>
-                <button
+                <Button
+                  variant="danger"
+                  size="sm"
                   onClick={() => handleRevoke(k.id)}
-                  className="text-amber-600 font-medium hover:underline"
                 >
                   Revoke
-                </button>
+                </Button>
               </>
             )}
             <button

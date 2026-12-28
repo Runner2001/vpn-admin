@@ -6,6 +6,7 @@ import { Table } from "../components/ui/Table";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { UsageCell } from "../components/ui/UsageCell";
 import { LoadingCard } from "../components/ui/LoadingCard";
+import { Button } from "../components/ui/Button";
 import { ServerConnectionAlert } from "../components/ui/ServerConnectionAlert";
 import { ServerModal } from "../components/modals/ServerModal";
 
@@ -93,15 +94,17 @@ export default function SettingsPage({
                 : "No Outline server connected: keys are simulated and will not work."}
             </p>
           </div>
-          <button
+          <Button
+            variant="primary"
+            size="md"
             onClick={() => {
               onError("");
               setServerModal({ mode: "add" });
             }}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm shrink-0"
+            className="shrink-0"
           >
             <Plus size={18} /> Add Server
-          </button>
+          </Button>
         </div>
 
         <Table
@@ -151,7 +154,7 @@ export default function SettingsPage({
                   onError("");
                   setServerModal({ mode: "edit", server: sv });
                 }}
-                className="text-blue-600 font-medium hover:underline"
+                className="text-[var(--color-text-link)] font-medium hover:underline"
               >
                 Edit
               </button>

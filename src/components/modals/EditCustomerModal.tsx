@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
+import { Button } from "../ui/Button";
 import { api } from "../../services/api";
 import type { CustomerItem } from "../../types";
 
@@ -58,7 +59,7 @@ export function EditCustomerModal({
               type="text"
               value={form.full_name}
               onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             />
           </div>
 
@@ -69,7 +70,7 @@ export function EditCustomerModal({
               type="text"
               value={form.phone_number}
               onChange={(e) => setForm({ ...form, phone_number: e.target.value })}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             />
           </div>
 
@@ -78,7 +79,7 @@ export function EditCustomerModal({
             <select
               value={form.status}
               onChange={(e) => setForm({ ...form, status: e.target.value })}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] bg-white"
             >
               <option value="Active">Active</option>
               <option value="Inactive">Inactive</option>
@@ -86,16 +87,12 @@ export function EditCustomerModal({
           </div>
 
           <div className="flex gap-3 pt-3">
-            <button type="button" onClick={onClose} className="flex-1 border rounded-lg py-2">
+            <Button type="button" variant="secondary" onClick={onClose} className="flex-1">
               Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="flex-1 bg-blue-600 disabled:opacity-60 text-white rounded-lg py-2"
-            >
+            </Button>
+            <Button type="submit" variant="primary" loading={submitting} className="flex-1">
               {submitting ? "Saving..." : "Save Changes"}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

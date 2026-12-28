@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
+import { Button } from "../ui/Button";
 import { api } from "../../services/api";
 import type { ServerItem } from "../../types";
 
@@ -78,7 +79,7 @@ export function ServerModal({ mode, server, onClose, onSuccess, onError }: Serve
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="Outline Server Singapore"
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             />
           </div>
 
@@ -93,7 +94,7 @@ export function ServerModal({ mode, server, onClose, onSuccess, onError }: Serve
               placeholder={
                 mode === "add" ? "https://IP:PORT/SECRET" : "Leave blank to keep the saved URL"
               }
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm"
+              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] font-mono text-sm"
             />
             <p className="text-xs text-gray-500 mt-1">
               Secret. It is saved in your private Firestore database, which only the admins in
@@ -139,7 +140,7 @@ export function ServerModal({ mode, server, onClose, onSuccess, onError }: Serve
                 value={form.purchasedGB}
                 onChange={(e) => setForm({ ...form, purchasedGB: e.target.value })}
                 placeholder="e.g. 1000"
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               />
             </div>
             <div>
@@ -152,7 +153,7 @@ export function ServerModal({ mode, server, onClose, onSuccess, onError }: Serve
                 value={form.resetDay}
                 onChange={(e) => setForm({ ...form, resetDay: e.target.value })}
                 placeholder="1 to 31"
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               />
             </div>
           </div>
@@ -164,14 +165,10 @@ export function ServerModal({ mode, server, onClose, onSuccess, onError }: Serve
           </p>
 
           <div className="flex gap-3 pt-3">
-            <button type="button" onClick={onClose} className="flex-1 border rounded-lg py-2">
+            <Button type="button" variant="secondary" onClick={onClose} className="flex-1">
               Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="flex-1 bg-blue-600 disabled:opacity-60 text-white rounded-lg py-2"
-            >
+            </Button>
+            <Button type="submit" variant="primary" loading={submitting} className="flex-1">
               {submitting
                 ? mode === "add"
                   ? "Connecting..."
@@ -179,7 +176,7 @@ export function ServerModal({ mode, server, onClose, onSuccess, onError }: Serve
                 : mode === "add"
                 ? "Add Server"
                 : "Save"}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

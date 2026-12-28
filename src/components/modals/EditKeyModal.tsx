@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
+import { Button } from "../ui/Button";
 import { api } from "../../services/api";
 import type { AccessKeyItem } from "../../types";
 
@@ -57,7 +58,7 @@ export function EditKeyModal({ accessKey, onClose, onSuccess, onError }: EditKey
               type="text"
               value={form.keyName}
               onChange={(e) => setForm({ ...form, keyName: e.target.value })}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             />
           </div>
 
@@ -69,7 +70,7 @@ export function EditKeyModal({ accessKey, onClose, onSuccess, onError }: EditKey
               step="any"
               value={form.dataLimitGB}
               onChange={(e) => setForm({ ...form, dataLimitGB: e.target.value })}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             />
             <p className="text-xs text-gray-500 mt-1">
               Set to 0 for unlimited data. Updates the live limit on the Outline server.
@@ -77,16 +78,12 @@ export function EditKeyModal({ accessKey, onClose, onSuccess, onError }: EditKey
           </div>
 
           <div className="flex gap-3 pt-3">
-            <button type="button" onClick={onClose} className="flex-1 border rounded-lg py-2">
+            <Button type="button" variant="secondary" onClick={onClose} className="flex-1">
               Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="flex-1 bg-blue-600 disabled:opacity-60 text-white rounded-lg py-2"
-            >
+            </Button>
+            <Button type="submit" variant="primary" loading={submitting} className="flex-1">
               {submitting ? "Updating..." : "Save Changes"}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

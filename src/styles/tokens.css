@@ -3,11 +3,11 @@
  * Source: Figma file "VPN Dashboard — Design System" (bmaIkylfvVZOvSIjeLE3Cj)
  * Regenerate: npm run tokens:sync
  * Check drift: npm run tokens:check
- * Input: scripts/figma-tokens.export.json (machine-generated via Figma Plugin API)
+ * Input: scripts/figma-export.json (machine-generated via Figma Plugin API)
  * Only the approved local collections are exported. Breakpoint literals live in tokens.meta.js.
  * ========================================================================== */
 :root {
-  /* Primitives — Color · mode: Value · 37 variables (37 CSS custom properties) */
+  /* Primitives — Color · mode: Value · 44 variables (44 CSS custom properties) */
   --color-primitive-amber-100: #FEF3C7;
   --color-primitive-amber-200: #FDE68A;
   --color-primitive-amber-50: #FFFBEB;
@@ -44,17 +44,24 @@
   --color-primitive-slate-600: #475569;
   --color-primitive-slate-800: #1E293B;
   --color-primitive-slate-950: #020617;
+  --color-primitive-teal-100: #C7EBEF;
+  --color-primitive-teal-200: #99DAE2;
+  --color-primitive-teal-50: #E6F6F8;
+  --color-primitive-teal-500: #12AABD;
+  --color-primitive-teal-600: #0097A9;
+  --color-primitive-teal-700: #007A89;
+  --color-primitive-teal-800: #00616D;
   --color-primitive-white: #FFFFFF;
   /* Semantic — Color · mode: Light · 55 variables (55 CSS custom properties) */
   --color-action-destructive-default: var(--color-primitive-red-600);
   --color-action-destructive-foreground: var(--color-primitive-white);
   --color-action-destructive-hover: var(--color-primitive-red-700);
-  --color-action-primary-border: var(--color-primitive-blue-200);
-  --color-action-primary-default: var(--color-primitive-blue-600);
+  --color-action-primary-border: var(--color-primitive-teal-200);
+  --color-action-primary-default: var(--color-primitive-teal-600);
   --color-action-primary-foreground: var(--color-primitive-white);
-  --color-action-primary-hover: var(--color-primitive-blue-700);
-  --color-action-primary-subtle: var(--color-primitive-blue-50);
-  --color-action-primary-surface: var(--color-primitive-blue-100);
+  --color-action-primary-hover: var(--color-primitive-teal-700);
+  --color-action-primary-subtle: var(--color-primitive-teal-50);
+  --color-action-primary-surface: var(--color-primitive-teal-100);
   --color-background-canvas: var(--color-primitive-gray-50);
   --color-background-disabled: var(--color-primitive-gray-100);
   --color-background-inverse: var(--color-primitive-slate-950);
@@ -67,7 +74,7 @@
   --color-border-inverse: var(--color-primitive-slate-800);
   --color-border-strong: var(--color-primitive-gray-300);
   --color-border-subtle: var(--color-primitive-gray-100);
-  --color-focus-ring: var(--color-primitive-blue-500);
+  --color-focus-ring: var(--color-primitive-teal-500);
   --color-status-danger-border: var(--color-primitive-red-200);
   --color-status-danger-foreground: var(--color-primitive-red-700);
   --color-status-danger-solid: var(--color-primitive-red-500);
@@ -96,7 +103,7 @@
   --color-text-disabled: var(--color-primitive-slate-400);
   --color-text-inverse: var(--color-primitive-white);
   --color-text-inverse-muted: var(--color-primitive-slate-400);
-  --color-text-link: var(--color-primitive-blue-600);
+  --color-text-link: var(--color-primitive-teal-600);
   --color-text-muted: var(--color-primitive-slate-500);
   --color-text-primary: var(--color-primitive-slate-800);
   --color-text-secondary: var(--color-primitive-slate-600);
@@ -167,4 +174,9 @@
   --space-6: 48px;
   --space-7: 56px;
   --space-8: 64px;
+  /* Effect Styles · 4 styles */
+  --shadow-button-raised-solid: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.25), inset 0px -2px 0px 0px rgba(0, 0, 0, 0.4);
+  --shadow-button-raised-light: inset 0px -1px 0px 0px rgba(0, 0, 0, 0.18), inset 0px -2px 2px 0px rgba(0, 0, 0, 0.04);
+  --shadow-button-pressed-solid: inset 0px 3px 4px 0px rgba(0, 0, 0, 0.5);
+  --shadow-button-pressed-light: inset 0px 2px 3px 0px rgba(0, 0, 0, 0.15);
 }

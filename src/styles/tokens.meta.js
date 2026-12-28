@@ -12,14 +12,14 @@ export const source = {
 
 export const counts = {
   "collections": 3,
-  "variables": 161,
-  "cssCustomProperties": 157,
+  "variables": 168,
+  "cssCustomProperties": 164,
   "breakpointValues": 4,
-  "colorVariables": 92,
+  "colorVariables": 99,
   "dimensionVariables": 69,
-  "textStyles": 18,
+  "textStyles": 20,
   "perCollection": {
-    "Primitives — Color": 37,
+    "Primitives — Color": 44,
     "Semantic — Color": 55,
     "Dimensions": 69
   }
@@ -258,6 +258,20 @@ export const tailwindTheme = {
       {
         "lineHeight": "var(--typography-english-body-small-line-height)",
         "letterSpacing": "var(--typography-english-body-small-letter-spacing)"
+      }
+    ],
+    "ds-english-button": [
+      "var(--typography-english-button-font-size)",
+      {
+        "lineHeight": "var(--typography-english-button-line-height)",
+        "letterSpacing": "var(--typography-english-button-letter-spacing)"
+      }
+    ],
+    "ds-english-button-large": [
+      "var(--typography-english-button-large-font-size)",
+      {
+        "lineHeight": "var(--typography-english-button-large-line-height)",
+        "letterSpacing": "var(--typography-english-button-large-letter-spacing)"
       }
     ],
     "ds-english-caption": [

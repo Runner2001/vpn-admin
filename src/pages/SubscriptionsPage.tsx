@@ -91,7 +91,7 @@ export default function SubscriptionsPage({
               }}
               title="Edit subscription"
               aria-label={`Edit subscription #${s.id}`}
-              className="text-gray-500 hover:text-blue-600"
+              className="text-gray-500 hover:text-[var(--color-text-link)]"
             >
               <Pencil size={15} />
             </button>

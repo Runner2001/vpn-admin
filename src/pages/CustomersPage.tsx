@@ -6,6 +6,7 @@ import { Table } from "../components/ui/Table";
 import { UsageCell } from "../components/ui/UsageCell";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { LoadingCard } from "../components/ui/LoadingCard";
+import { Button } from "../components/ui/Button";
 import { CustomerModal } from "../components/modals/CustomerModal";
 import { EditCustomerModal } from "../components/modals/EditCustomerModal";
 
@@ -85,15 +86,16 @@ export default function CustomersPage({
     <div className="space-y-5">
       <div className="flex justify-between items-center">
         <h3 className="font-semibold text-slate-800">Customer Management</h3>
-        <button
+        <Button
+          variant="primary"
+          size="md"
           onClick={() => {
             onError("");
             setModal({ mode: "new", target: null });
           }}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm"
         >
           <Plus size={18} /> Add Customer
-        </button>
+        </Button>
       </div>
 
       <Table
@@ -113,15 +115,17 @@ export default function CustomersPage({
           />,
           <StatusBadge key={c.customer_id} status={c.status} />,
           <div key={`act-${c.customer_id}`} className="flex items-center gap-3">
-            <button
+            <Button
+              variant="tertiary"
+              size="sm"
               onClick={() => {
                 onError("");
                 setModal({ mode: "renew", target: c });
               }}
-              className="text-blue-600 font-medium hover:underline"
+              className="text-[var(--color-text-link)]"
             >
               Renew
-            </button>
+            </Button>
             <button
               onClick={() => {
                 onError("");
@@ -129,7 +133,7 @@ export default function CustomersPage({
               }}
               title="Edit customer"
               aria-label={`Edit ${c.full_name}`}
-              className="text-gray-500 hover:text-blue-600"
+              className="text-gray-500 hover:text-[var(--color-text-link)]"
             >
               <Pencil size={15} />
             </button>

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
+import { Button } from "../ui/Button";
 import { api } from "../../services/api";
 import type { PlanItem } from "../../types";
 
@@ -67,7 +68,7 @@ export function PlanModal({ mode, plan, onClose, onSuccess, onError }: PlanModal
               type="text"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             />
           </div>
 
@@ -80,7 +81,7 @@ export function PlanModal({ mode, plan, onClose, onSuccess, onError }: PlanModal
                 min="0"
                 value={form.price}
                 onChange={(e) => setForm({ ...form, price: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               />
             </div>
             <div>
@@ -92,7 +93,7 @@ export function PlanModal({ mode, plan, onClose, onSuccess, onError }: PlanModal
                 step="1"
                 value={form.duration}
                 onChange={(e) => setForm({ ...form, duration: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               />
             </div>
           </div>
@@ -106,22 +107,18 @@ export function PlanModal({ mode, plan, onClose, onSuccess, onError }: PlanModal
               placeholder="0 = unlimited"
               value={form.dataLimit}
               onChange={(e) => setForm({ ...form, dataLimit: e.target.value })}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             />
             <p className="text-xs text-gray-500 mt-1">Leave empty or 0 for unlimited data.</p>
           </div>
 
           <div className="flex gap-3 pt-3">
-            <button type="button" onClick={onClose} className="flex-1 border rounded-lg py-2">
+            <Button type="button" variant="secondary" onClick={onClose} className="flex-1">
               Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="flex-1 bg-blue-600 disabled:opacity-60 text-white rounded-lg py-2"
-            >
+            </Button>
+            <Button type="submit" variant="primary" loading={submitting} className="flex-1">
               {submitting ? "Saving..." : mode === "edit" ? "Update Plan" : "Save Plan"}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
