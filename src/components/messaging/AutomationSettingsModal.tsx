@@ -222,7 +222,7 @@ export function AutomationSettingsModal({
           <button
             onClick={() => setTab("faqs")}
             className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-              tab === "faqs" ? "bg-blue-600 text-white" : "bg-gray-100 text-slate-600 hover:bg-gray-200"
+              tab === "faqs" ? "bg-[var(--color-action-primary-default)] text-white" : "bg-gray-100 text-slate-600 hover:bg-gray-200"
             }`}
           >
             Business FAQs
@@ -230,7 +230,7 @@ export function AutomationSettingsModal({
           <button
             onClick={() => setTab("import")}
             className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-              tab === "import" ? "bg-blue-600 text-white" : "bg-gray-100 text-slate-600 hover:bg-gray-200"
+              tab === "import" ? "bg-[var(--color-action-primary-default)] text-white" : "bg-gray-100 text-slate-600 hover:bg-gray-200"
             }`}
           >
             Bulk Import
@@ -238,7 +238,7 @@ export function AutomationSettingsModal({
           <button
             onClick={() => setTab("automation")}
             className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-              tab === "automation" ? "bg-blue-600 text-white" : "bg-gray-100 text-slate-600 hover:bg-gray-200"
+              tab === "automation" ? "bg-[var(--color-action-primary-default)] text-white" : "bg-gray-100 text-slate-600 hover:bg-gray-200"
             }`}
           >
             AI &amp; Automation
@@ -323,7 +323,7 @@ export function AutomationSettingsModal({
                             }}
                             title="Edit FAQ"
                             aria-label={`Edit ${faq.question}`}
-                            className="p-1 text-slate-400 hover:text-blue-600"
+                            className="p-1 text-slate-400 hover:text-[var(--color-text-link)]"
                           >
                             <Pencil size={14} />
                           </button>
@@ -386,7 +386,7 @@ export function AutomationSettingsModal({
                   value={faqForm.question}
                   onChange={(event) => setFaqForm({ ...faqForm, question: event.target.value })}
                   required
-                  className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                 />
               </div>
               <div>
@@ -397,7 +397,7 @@ export function AutomationSettingsModal({
                   id="faq-question-my"
                   value={faqForm.questionMy}
                   onChange={(event) => setFaqForm({ ...faqForm, questionMy: event.target.value })}
-                  className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                 />
               </div>
               <div>
@@ -410,7 +410,7 @@ export function AutomationSettingsModal({
                   onChange={(event) => setFaqForm({ ...faqForm, answer: event.target.value })}
                   required
                   rows={4}
-                  className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                 />
               </div>
               <div>
@@ -422,7 +422,7 @@ export function AutomationSettingsModal({
                   value={faqForm.answerMy}
                   onChange={(event) => setFaqForm({ ...faqForm, answerMy: event.target.value })}
                   rows={4}
-                  className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                 />
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -435,7 +435,7 @@ export function AutomationSettingsModal({
                     list="faq-category-options"
                     value={faqForm.category}
                     onChange={(event) => setFaqForm({ ...faqForm, category: event.target.value })}
-                    className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                   />
                   <datalist id="faq-category-options">
                     {FAQ_CATEGORY_HINTS.map((category) => (
@@ -452,7 +452,7 @@ export function AutomationSettingsModal({
                     value={faqForm.keywords}
                     onChange={(event) => setFaqForm({ ...faqForm, keywords: event.target.value })}
                     placeholder="price, cost, plan"
-                    className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                   />
                 </div>
               </div>
@@ -481,7 +481,7 @@ export function AutomationSettingsModal({
               <button
                 type="submit"
                 disabled={savingFaq}
-                className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                className="flex items-center gap-2 rounded-lg bg-[var(--color-action-primary-default)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-action-primary-hover)] disabled:opacity-50"
               >
                 <Plus size={16} />
                 {savingFaq ? "Saving..." : editingFaqId ? "Update FAQ" : "Save FAQ"}
@@ -520,7 +520,7 @@ export function AutomationSettingsModal({
                 onChange={(event) => setForm({ ...form, policies: event.target.value })}
                 rows={4}
                 placeholder="Add your verified payment instructions, refund policy, support hours, etc. AI only uses what is written here, your plans, and enabled FAQs."
-                className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               />
               <p className="mt-1 text-xs text-slate-500">
                 Never put VPN access keys, ss:// links, passwords, or API tokens here.
@@ -573,7 +573,7 @@ export function AutomationSettingsModal({
                   }
                   rows={2}
                   placeholder="Write your approved welcome message..."
-                  className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                 />
               </div>
 
@@ -626,7 +626,7 @@ export function AutomationSettingsModal({
                           businessHours: { ...form.businessHours, start: event.target.value },
                         })
                       }
-                      className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                     />
                   </div>
                   <div>
@@ -643,7 +643,7 @@ export function AutomationSettingsModal({
                           businessHours: { ...form.businessHours, end: event.target.value },
                         })
                       }
-                      className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                     />
                   </div>
                   <div>
@@ -660,7 +660,7 @@ export function AutomationSettingsModal({
                         })
                       }
                       placeholder="Asia/Yangon"
-                      className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                     />
                   </div>
                 </div>
@@ -674,7 +674,7 @@ export function AutomationSettingsModal({
                   }
                   rows={2}
                   placeholder="Write your approved after-hours message..."
-                  className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                 />
               </div>
 
@@ -693,7 +693,7 @@ export function AutomationSettingsModal({
                   }
                   rows={2}
                   placeholder="Message sent when a customer asks for a human or reports a complicated issue..."
-                  className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                 />
               </div>
             </div>
@@ -702,7 +702,7 @@ export function AutomationSettingsModal({
               <button
                 onClick={() => void handleSaveSettings()}
                 disabled={savingSettings}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                className="rounded-lg bg-[var(--color-action-primary-default)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-action-primary-hover)] disabled:opacity-50"
               >
                 {savingSettings ? "Saving..." : "Save Settings"}
               </button>

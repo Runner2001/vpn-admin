@@ -302,7 +302,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
           title="New Customers"
           value={stats.newCustomers}
           icon={Users}
-          color="bg-blue-100 text-[var(--color-text-link)]"
+          color="bg-[var(--color-action-primary-subtle)] text-[var(--color-text-link)]"
           description={`${stats.totalCustomers} total active customers`}
         />
         <StatCard

@@ -191,7 +191,7 @@ export function CustomerInfoPanel({
             value={conversation.category || "New Inquiry"}
             onChange={(event) => void handleCategoryChange(event.target.value)}
             disabled={savingCategory}
-            className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
+            className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] disabled:opacity-60"
           >
             {Array.from(new Set([...CONVERSATION_CATEGORIES, conversation.category].filter(Boolean))).map(
               (category) => (
@@ -213,12 +213,12 @@ export function CustomerInfoPanel({
             onChange={(event) => setNotes(event.target.value)}
             rows={4}
             placeholder="Private notes for the operator (not sent to the customer)..."
-            className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
           />
           <button
             onClick={() => void handleSaveNotes()}
             disabled={!notesChanged || savingNotes}
-            className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg bg-[var(--color-action-primary-default)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--color-action-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {savingNotes ? "Saving..." : "Save notes"}
           </button>
@@ -283,7 +283,7 @@ export function CustomerInfoPanel({
               </p>
               <button
                 onClick={() => setPickerOpen((open) => !open)}
-                className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-50"
+                className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-[var(--color-text-link)] hover:bg-[var(--color-action-primary-subtle)]"
               >
                 <Link2 size={13} />
                 {pickerOpen ? "Cancel linking" : "Link existing customer"}
@@ -296,7 +296,7 @@ export function CustomerInfoPanel({
                       value={searchText}
                       onChange={(event) => setSearchText(event.target.value)}
                       placeholder="Search name, phone, ID..."
-                      className="w-full rounded-lg border py-1.5 pl-8 pr-2 text-xs outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full rounded-lg border py-1.5 pl-8 pr-2 text-xs outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                     />
                   </div>
                   {searching ? (
@@ -310,7 +310,7 @@ export function CustomerInfoPanel({
                           key={customer.customer_id}
                           onClick={() => void handleLink(Number(customer.customer_id))}
                           disabled={linking}
-                          className="block w-full rounded-lg border px-2.5 py-2 text-left text-xs hover:bg-blue-50 disabled:opacity-50"
+                          className="block w-full rounded-lg border px-2.5 py-2 text-left text-xs hover:bg-[var(--color-action-primary-subtle)] disabled:opacity-50"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-medium text-slate-700">{customer.full_name}</span>

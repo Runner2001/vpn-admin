@@ -171,7 +171,7 @@ export function QuickRepliesModal({
                           }}
                           title="Edit quick reply"
                           aria-label={`Edit ${reply.title}`}
-                          className="p-1 text-slate-400 hover:text-blue-600"
+                          className="p-1 text-slate-400 hover:text-[var(--color-text-link)]"
                         >
                           <Pencil size={14} />
                         </button>
@@ -214,7 +214,7 @@ export function QuickRepliesModal({
                 value={form.title}
                 onChange={(event) => setForm({ ...form, title: event.target.value })}
                 required
-                className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               />
             </div>
             <div>
@@ -227,7 +227,7 @@ export function QuickRepliesModal({
                 value={form.category}
                 onChange={(event) => setForm({ ...form, category: event.target.value })}
                 required
-                className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               />
               <datalist id="quick-reply-category-options">
                 {QUICK_REPLY_CATEGORIES.map((category) => (
@@ -245,7 +245,7 @@ export function QuickRepliesModal({
                 onChange={(event) => setForm({ ...form, content: event.target.value })}
                 required
                 rows={5}
-                className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               />
             </div>
             <label className="flex items-center gap-2 text-sm text-slate-600">
@@ -259,7 +259,7 @@ export function QuickRepliesModal({
             <button
               type="submit"
               disabled={saving}
-              className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              className="flex items-center gap-2 rounded-lg bg-[var(--color-action-primary-default)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-action-primary-hover)] disabled:opacity-50"
             >
               <Plus size={16} />
               {saving ? "Saving..." : editingId ? "Update Quick Reply" : "Save Quick Reply"}

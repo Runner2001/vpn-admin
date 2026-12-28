@@ -94,7 +94,7 @@ export default function PlansPage({ search, onNotice, onError, onAuthError }: Pl
                   }}
                   title="Edit plan"
                   aria-label={`Edit ${plan.name}`}
-                  className="p-1.5 rounded-lg text-gray-500 hover:text-[var(--color-text-link)] hover:bg-blue-50 transition"
+                  className="p-1.5 rounded-lg text-gray-500 hover:text-[var(--color-text-link)] hover:bg-[var(--color-action-primary-subtle)] transition"
                 >
                   <Pencil size={16} />
                 </button>

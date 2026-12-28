@@ -407,7 +407,7 @@ export function ChannelSettingsModal({
                 autoComplete="off"
                 spellCheck={false}
                 placeholder="123456789:AA..."
-                className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               />
               <p className="text-xs text-slate-500">
                 The Vercel API validates the token with Telegram getMe and configures the webhook automatically.
@@ -417,7 +417,7 @@ export function ChannelSettingsModal({
               <button
                 type="submit"
                 disabled={connecting || !isMessagingApiConfigured}
-                className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex items-center gap-2 rounded-lg bg-[var(--color-action-primary-default)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-action-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {connecting ? <Loader2 size={16} className="animate-spin" /> : <Plug size={16} />}
                 {connecting ? "Validating..." : telegramChannel ? "Reconnect Telegram" : "Connect Telegram"}

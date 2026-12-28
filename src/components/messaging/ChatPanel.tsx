@@ -365,7 +365,7 @@ export function ChatPanel({
             aria-label={infoOpen ? "Hide customer details" : "Show customer details"}
             className={`rounded-lg border p-1.5 hover:bg-gray-50 ${
               infoOpen
-                ? "border-blue-200 bg-blue-50 text-blue-600"
+                ? "border-[var(--color-action-primary-border)] bg-[var(--color-action-primary-subtle)] text-[var(--color-text-link)]"
                 : "text-slate-600"
             }`}
             title={infoOpen ? "Hide customer details" : "Customer details"}
@@ -443,7 +443,7 @@ export function ChatPanel({
                         : outgoing
                         ? failed
                           ? "bg-red-100 text-red-800"
-                          : "bg-blue-600 text-white"
+                          : "bg-[var(--color-action-primary-default)] text-white"
                         : "border bg-white text-slate-800"
                     }`}
                   >
@@ -460,7 +460,7 @@ export function ChatPanel({
                               <div
                                 key={`${message.id}-att-${index}`}
                                 className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs ${
-                                  outgoing && !failed ? "bg-blue-500/40" : "bg-gray-100"
+                                  outgoing && !failed ? "bg-[var(--color-action-primary-subtle)]" : "bg-gray-100"
                                 }`}
                               >
                                 {item.type === "image" ? <ImageIcon size={14} /> : <FileText size={14} />}
@@ -630,7 +630,7 @@ export function ChatPanel({
           </div>
         )}
 
-        <div className="flex items-center gap-2 rounded-full border border-gray-300 bg-white py-2 pl-4 pr-2 transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20">
+        <div className="flex items-center gap-2 rounded-full border border-gray-300 bg-white py-2 pl-4 pr-2 transition-colors focus-within:border-[var(--color-action-primary-border)] focus-within:ring-2 focus-within:ring-[var(--color-focus-ring)]">
           <textarea
             ref={textareaRef}
             value={draft}
@@ -670,7 +670,7 @@ export function ChatPanel({
               disabled={sending || !apiConfigured || !canSend || (!draft.trim() && !attachment)}
               title="Send message"
               aria-label="Send message"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-500 text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-[0.56]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-action-primary-default)] text-white transition-colors hover:bg-[var(--color-action-primary-hover)] disabled:cursor-not-allowed disabled:opacity-[0.56]"
             >
               {sending ? (
                 <RefreshCw size={18} className="animate-spin" />

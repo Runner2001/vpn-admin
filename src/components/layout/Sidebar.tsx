@@ -32,7 +32,7 @@ export function Sidebar({ open, setOpen, user, onLogout }: SidebarProps) {
       >
         <div className="h-20 px-6 flex items-center justify-between border-b border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="bg-blue-600 p-2 rounded-lg">
+            <div className="bg-[var(--color-action-primary-default)] p-2 rounded-lg">
               <Wifi size={22} />
             </div>
             <div>
@@ -60,7 +60,7 @@ export function Sidebar({ open, setOpen, user, onLogout }: SidebarProps) {
                 className={({ isActive }) =>
                   `w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm transition ${
                     isActive
-                      ? "bg-blue-600 text-white"
+                      ? "bg-[var(--color-action-primary-default)] text-white"
                       : "text-slate-400 hover:bg-slate-800 hover:text-white"
                   }`
                 }
@@ -74,7 +74,7 @@ export function Sidebar({ open, setOpen, user, onLogout }: SidebarProps) {
 
         <div className="p-4 border-t border-slate-800">
           <div className="flex items-center gap-3 px-2">
-            <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 bg-[var(--color-action-primary-default)] rounded-full flex items-center justify-center shrink-0">
               <span className="font-bold">{(user?.name || "A")[0]}</span>
             </div>
 

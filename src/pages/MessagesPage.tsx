@@ -452,7 +452,7 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
             />
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-3 bg-gray-50 p-8 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-[var(--color-text-link)]">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-action-primary-subtle)] text-[var(--color-text-link)]">
                 <MessagesSquare size={26} />
               </div>
               <h3 className="font-semibold text-slate-800">Select a conversation</h3>
