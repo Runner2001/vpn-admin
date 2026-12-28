@@ -41,7 +41,7 @@ export default function CustomerUsagePage({ token }: { token: string }) {
     <main className="min-h-screen bg-slate-950 text-slate-900 flex items-center justify-center p-4">
       <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
         <div className="flex items-center gap-3 mb-6">
-          <div className="rounded-xl bg-blue-600 p-2.5 text-white">
+          <div className="rounded-xl bg-[var(--color-action-primary-default)] p-2.5 text-white">
             <Wifi size={24} />
           </div>
           <div>

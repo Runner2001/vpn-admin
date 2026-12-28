@@ -6,6 +6,7 @@ import { filterBySearch } from "../utils/format";
 import { Table } from "../components/ui/Table";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { LoadingCard } from "../components/ui/LoadingCard";
+import { Button } from "../components/ui/Button";
 import { KeyDeliveryModal } from "../components/modals/KeyDeliveryModal";
 import { EditPaymentModal } from "../components/modals/EditPaymentModal";
 
@@ -134,13 +135,14 @@ export default function PaymentsPage({
           <StatusBadge key={p.id} status={p.status} />,
           <div key={`act-${p.id}`} className="flex items-center gap-3">
             {p.status === "Pending" && (
-              <button
-                disabled={confirmingId === p.id}
+              <Button
+                variant="primary"
+                size="sm"
+                loading={confirmingId === p.id}
                 onClick={() => handleConfirm(p.id)}
-                className="text-blue-600 font-medium hover:underline disabled:opacity-50"
               >
                 {confirmingId === p.id ? "Confirming..." : "Confirm"}
-              </button>
+              </Button>
             )}
             <button
               onClick={() => {
@@ -149,7 +151,7 @@ export default function PaymentsPage({
               }}
               title="Edit payment"
               aria-label={`Edit payment #${p.id}`}
-              className="text-gray-500 hover:text-blue-600"
+              className="text-gray-500 hover:text-[var(--color-text-link)]"
             >
               <Pencil size={15} />
             </button>

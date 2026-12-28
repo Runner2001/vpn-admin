@@ -352,11 +352,11 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
           <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 shadow-sm">
-            <Inbox size={15} className="text-blue-600" />
+            <Inbox size={15} className="text-[var(--color-text-link)]" />
             {conversations.length} conversation{conversations.length === 1 ? "" : "s"}
           </span>
           {totalUnread > 0 && (
-            <span className="flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1.5 text-xs font-medium text-white">
+            <span className="flex items-center gap-1.5 rounded-full bg-[var(--color-action-primary-default)] px-3 py-1.5 text-xs font-medium text-white">
               {totalUnread} unread
             </span>
           )}
@@ -452,7 +452,7 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
             />
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-3 bg-gray-50 p-8 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-[var(--color-text-link)]">
                 <MessagesSquare size={26} />
               </div>
               <h3 className="font-semibold text-slate-800">Select a conversation</h3>

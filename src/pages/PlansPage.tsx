@@ -4,6 +4,7 @@ import { api } from "../services/api";
 import type { PlanItem } from "../types";
 import { filterBySearch } from "../utils/format";
 import { LoadingCard } from "../components/ui/LoadingCard";
+import { Button } from "../components/ui/Button";
 import { PlanModal } from "../components/modals/PlanModal";
 
 interface PlansPageProps {
@@ -68,22 +69,23 @@ export default function PlansPage({ search, onNotice, onError, onAuthError }: Pl
     <div className="space-y-5">
       <div className="flex justify-between items-center">
         <h3 className="font-semibold text-slate-800">Subscription Plans</h3>
-        <button
+        <Button
+          variant="primary"
+          size="md"
           onClick={() => {
             onError("");
             setModal({ mode: "create" });
           }}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm"
         >
           <Plus size={18} /> Create Plan
-        </button>
+        </Button>
       </div>
 
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
         {filterBySearch(plans, search).map((plan) => (
           <div key={plan.id} className="bg-white border rounded-xl p-6 shadow-sm flex flex-col">
             <div className="flex items-start justify-between gap-2">
-              <Package className="text-blue-600" size={28} />
+              <Package className="text-[var(--color-text-link)]" size={28} />
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => {
@@ -92,7 +94,7 @@ export default function PlansPage({ search, onNotice, onError, onAuthError }: Pl
                   }}
                   title="Edit plan"
                   aria-label={`Edit ${plan.name}`}
-                  className="p-1.5 rounded-lg text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition"
+                  className="p-1.5 rounded-lg text-gray-500 hover:text-[var(--color-text-link)] hover:bg-blue-50 transition"
                 >
                   <Pencil size={16} />
                 </button>

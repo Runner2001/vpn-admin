@@ -217,7 +217,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
               aria-label="Date filter preset"
               value={preset}
               onChange={(e) => setPreset(e.target.value as DatePreset)}
-              className="border rounded-lg px-3 py-2 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500"
+              className="border rounded-lg px-3 py-2 text-sm bg-white outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             >
               <option value="all">All Time</option>
               <option value="date">By Date</option>
@@ -237,7 +237,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
                 aria-label="Quarter year"
                 value={quarterYear}
                 onChange={(e) => setQuarterYear(Number(e.target.value))}
-                className="border rounded-lg px-3 py-2 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500"
+                className="border rounded-lg px-3 py-2 text-sm bg-white outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               >
                 {[currentYear - 2, currentYear - 1, currentYear, currentYear + 1].map((yr) => (
                   <option key={yr} value={yr}>
@@ -253,7 +253,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
                 aria-label="Select date"
                 value={singleDate}
                 onChange={(e) => setSingleDate(e.target.value)}
-                className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               />
             )}
 
@@ -264,7 +264,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
                   aria-label="Start date"
                   value={customStart}
                   onChange={(e) => setCustomStart(e.target.value)}
-                  className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                  className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                 />
                 <span className="text-xs text-gray-400">to</span>
                 <input
@@ -272,7 +272,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
                   aria-label="End date"
                   value={customEnd}
                   onChange={(e) => setCustomEnd(e.target.value)}
-                  className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                  className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                 />
               </div>
             )}
@@ -302,7 +302,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
           title="New Customers"
           value={stats.newCustomers}
           icon={Users}
-          color="bg-blue-100 text-blue-600"
+          color="bg-blue-100 text-[var(--color-text-link)]"
           description={`${stats.totalCustomers} total active customers`}
         />
         <StatCard
@@ -340,7 +340,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
                     </div>
                     <div className="h-2 bg-gray-100 rounded-full">
                       <div
-                        className="h-2 bg-blue-600 rounded-full"
+                        className="h-2 bg-[var(--color-action-primary-default)] rounded-full"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -392,7 +392,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
         <div className="xl:col-span-2 bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-slate-800">Expiring Soon (Next 7 Days)</h3>
-            <Link to="/customers" className="text-xs text-blue-600 hover:underline font-medium">
+            <Link to="/customers" className="text-xs text-[var(--color-text-link)] hover:underline font-medium">
               Manage Customers
             </Link>
           </div>
@@ -467,7 +467,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
         <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-slate-800">Recent Payments in Period</h3>
-            <Link to="/payments" className="text-xs text-blue-600 hover:underline font-medium">
+            <Link to="/payments" className="text-xs text-[var(--color-text-link)] hover:underline font-medium">
               View All
             </Link>
           </div>
@@ -508,7 +508,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
         <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-slate-800">Recent Subscriptions in Period</h3>
-            <Link to="/subscriptions" className="text-xs text-blue-600 hover:underline font-medium">
+            <Link to="/subscriptions" className="text-xs text-[var(--color-text-link)] hover:underline font-medium">
               View All
             </Link>
           </div>
