@@ -22,7 +22,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const DEFAULT_INPUT = path.join(ROOT, "scripts", "figma-tokens.export.json");
+const DEFAULT_INPUT = path.join(ROOT, "scripts", "figma-export.json");
 const OUTPUTS = {
   tokensCss: path.join(ROOT, "src", "styles", "tokens.css"),
   tokensMeta: path.join(ROOT, "src", "styles", "tokens.meta.js"),
@@ -35,13 +35,13 @@ const DEFAULT_FILE_KEY = "bmaIkylfvVZOvSIjeLE3Cj";
 // Values always come from the live export. Count/mode mismatches are reported
 // as warnings; malformed or missing required data fails the sync.
 const EXPECTED_COLLECTIONS = [
-  { name: "Primitives — Color", mode: "Value", expectedCount: 37 },
+  { name: "Primitives — Color", mode: "Value", expectedCount: 44 },
   { name: "Semantic — Color", mode: "Light", expectedCount: 55 },
   { name: "Dimensions", mode: "Value", expectedCount: 69 },
 ];
 
-const EXPECTED_TEXT_STYLE_COUNT = 18;
-const EXPECTED_TOTAL_VARIABLES = 161;
+const EXPECTED_TEXT_STYLE_COUNT = 20;
+const EXPECTED_TOTAL_VARIABLES = 168;
 
 const FONT_WEIGHT_BY_STYLE = {
   thin: 100,
@@ -191,6 +191,79 @@ function stableLineDiff(expected, actual) {
   return "content differs";
 }
 
+function normalizeRawSnapshot(raw) {
+  if (raw && Array.isArray(raw.variables)) return raw;
+  if (!raw || !Array.isArray(raw.collections)) return raw;
+
+  const idByName = new Map();
+  for (const col of raw.collections) {
+    for (const v of col.variables || []) {
+      idByName.set(v.name, `${col.name}::${v.name}`);
+    }
+  }
+
+  const collections = raw.collections.map((col) => ({
+    id: col.name,
+    name: col.name,
+    defaultModeId: col.modes?.[0] ?? "Value",
+    modes: (col.modes || []).map((m) => ({ modeId: m, name: m })),
+    variableIds: (col.variables || []).map((v) => `${col.name}::${v.name}`),
+  }));
+
+  const variables = [];
+  for (const col of raw.collections) {
+    for (const v of col.variables || []) {
+      const valuesByMode = {};
+      for (const [modeName, val] of Object.entries(v.values || {})) {
+        if (val && typeof val === "object" && typeof val.alias === "string") {
+          const targetId = idByName.get(val.alias);
+          valuesByMode[modeName] = targetId ? { type: "VARIABLE_ALIAS", id: targetId } : val;
+        } else {
+          valuesByMode[modeName] = val;
+        }
+      }
+      variables.push({
+        id: `${col.name}::${v.name}`,
+        name: v.name,
+        variableCollectionId: col.name,
+        resolvedType: v.type,
+        codeSyntax: { WEB: v.web },
+        valuesByMode,
+      });
+    }
+  }
+
+  return {
+    schemaVersion: 1,
+    source: {
+      figmaFileKey: DEFAULT_FILE_KEY,
+      figmaFileName: "VPN Dashboard — Design System",
+    },
+    collections,
+    variables,
+    textStyles: (raw.textStyles || []).map((ts) =>
+      ts.fontName
+        ? ts
+        : {
+            ...ts,
+            fontName: {
+              family: ts.fontFamily || "Roboto",
+              style: ts.fontStyle || "Regular",
+            },
+            lineHeight:
+              typeof ts.lineHeight === "object"
+                ? ts.lineHeight
+                : { unit: "PERCENT", value: parseFloat(String(ts.lineHeight || "100")) || 100 },
+            letterSpacing:
+              typeof ts.letterSpacing === "object"
+                ? ts.letterSpacing
+                : { unit: "PIXELS", value: Number(ts.letterSpacing || 0) },
+          }
+    ),
+    effectStyles: raw.effectStyles || [],
+  };
+}
+
 function main() {
   const { check, input } = parseArgs(process.argv.slice(2));
   const errors = [];
@@ -210,7 +283,7 @@ function main() {
 
   let snapshot;
   try {
-    snapshot = JSON.parse(rawSnapshot);
+    snapshot = normalizeRawSnapshot(JSON.parse(rawSnapshot));
   } catch (error) {
     console.error(`Invalid JSON in Figma export: ${input}`);
     console.error(String(error.message ?? error));
@@ -678,7 +751,7 @@ function main() {
     reportFailure(errors);
   }
 
-  const tokensCss = renderTokensCss(sortedRecords, source);
+  const tokensCss = renderTokensCss(sortedRecords, source, snapshot.effectStyles);
   const typographyCss = renderTypographyCss(textStyles, source);
   const tokensMeta = renderTokensMeta(
     sortedRecords,
@@ -836,10 +909,18 @@ function generatedBanner(source, extraLines = []) {
   return lines.join("\n");
 }
 
-function renderTokensCss(records, source) {
+function formatEffectColor(c) {
+  const r = Math.round(Number(c.r || 0) * 255);
+  const g = Math.round(Number(c.g || 0) * 255);
+  const b = Math.round(Number(c.b || 0) * 255);
+  const a = Math.round(Number(c.a ?? 1) * 1000) / 1000;
+  return `rgba(${r}, ${g}, ${b}, ${a})`;
+}
+
+function renderTokensCss(records, source, effectStyles = []) {
   const lines = [
     generatedBanner(source, [
-      "Input: scripts/figma-tokens.export.json (machine-generated via Figma Plugin API)",
+      "Input: scripts/figma-export.json (machine-generated via Figma Plugin API)",
       "Only the approved local collections are exported. Breakpoint literals live in tokens.meta.js.",
     ]),
     ":root {",
@@ -854,6 +935,29 @@ function renderTokensCss(records, source) {
     );
     for (const record of cssRecords) {
       lines.push(`  --${record.cssProperty}: ${record.outputValue};`);
+    }
+  }
+
+  if (Array.isArray(effectStyles) && effectStyles.length > 0) {
+    lines.push(`  /* Effect Styles · ${effectStyles.length} styles */`);
+    for (const style of effectStyles) {
+      const prop = style.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+      const shadows = (style.effects || [])
+        .filter((e) => e.visible !== false && (e.type === "INNER_SHADOW" || e.type === "DROP_SHADOW"))
+        .map((e) => {
+          const inset = e.type === "INNER_SHADOW" ? "inset " : "";
+          const x = e.offset?.x ?? 0;
+          const y = e.offset?.y ?? 0;
+          const blur = e.radius ?? 0;
+          const spread = e.spread ?? 0;
+          return `${inset}${x}px ${y}px ${blur}px ${spread}px ${formatEffectColor(e.color || {})}`;
+        });
+      if (shadows.length > 0) {
+        lines.push(`  --shadow-${prop}: ${shadows.join(", ")};`);
+      }
     }
   }
 

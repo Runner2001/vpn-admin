@@ -26,6 +26,20 @@
   --typography-english-body-small-line-height: 100%;
   --typography-english-body-small-letter-spacing: 0px;
 
+  /* English/Button */
+  --typography-english-button-font-family: var(--font-family-english);
+  --typography-english-button-font-size: 14px;
+  --typography-english-button-font-weight: 500;
+  --typography-english-button-line-height: 100%;
+  --typography-english-button-letter-spacing: 0%;
+
+  /* English/Button Large */
+  --typography-english-button-large-font-family: var(--font-family-english);
+  --typography-english-button-large-font-size: 16px;
+  --typography-english-button-large-font-weight: 500;
+  --typography-english-button-large-line-height: 100%;
+  --typography-english-button-large-letter-spacing: 0%;
+
   /* English/Caption */
   --typography-english-caption-font-family: var(--font-family-english);
   --typography-english-caption-font-size: 13px;
