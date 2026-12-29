@@ -9,7 +9,7 @@ This folder contains durable project documentation for people and AI agents.
 - `design-system/`: entry point to the canonical Figma system, token synchronization notes, component inventory, and changelog.
 - `decisions/`: important decisions, context, alternatives, and consequences.
 - `work-summary-2026-12-19-to-2026-12-28.md`: historical wrap-up of all work completed between 2026-12-19 and 2026-12-28; kept unchanged.
-- `handoff.md`: current handoff note for the latest IconButton component and icon-only button migration work.
+- `handoff.md`: current handoff note for the latest field-control and IconButton component work.
 - `handoff-2026-12-28-docs-reconciliation.md`: handoff note for the documentation reconciliation after PR #4.
 - `handoff-2026-12-29-blue-token-migration.md`: handoff note for the completed blue-to-semantic-token migration and Button/token verification.
 

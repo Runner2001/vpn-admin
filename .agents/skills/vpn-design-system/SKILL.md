@@ -218,6 +218,10 @@ Templates define page-level layout rules. A template should explain its content 
 
 ## 9. Developer implementation rules
 
+- Always use `src/components/ui/Input.tsx`, `Select.tsx`, or `Textarea.tsx` for text, select, and multiline controls across the app; use `src/components/ui/Field.tsx` for their shared label/help/error anatomy. Forward native props and refs, link labels with `htmlFor`, and use `error`/`helpText` plus `aria-invalid`/`aria-describedby` instead of recreating field markup. Keep file/hidden inputs and checkboxes/radios native when no shared component exists.
+- Field controls use 4px radius, 1px strong borders, 8px label gap, 12px horizontal padding (`lg` 16px), responsive 40px/16px below 1200px and 32px/14px at 1200px+, plus fixed `lg` 48px/16px only when requested. Textarea minimum heights are 80/96/112px for `sm`/`md`/`lg`.
+- Components must use generated Figma text-style utilities, never Tailwind default text size or weight classes. Use `text-ds-english-*`/`text-ds-myanmar-*` and `font-ds-english`/`font-ds-myanmar`; never use `text-sm`, `text-base`, `text-lg`, `font-medium`, or equivalent default Tailwind typography classes in shared components.
+- Buttons must hug their content by default using `w-fit`. Use the `Button` component's `fullWidth` prop only when the design explicitly requires a full-width button; do not achieve full width with a `w-full` class override.
 - Reuse the project's existing styling architecture. Do not introduce a second styling system without approval.
 - Map Figma semantic token names to code token names consistently.
 - If token files are generated or exported, edit the canonical source (Figma) and regenerate them; do not hand-edit generated output (`src/styles/tokens.css`, `src/styles/tokens.meta.js`, `src/styles/typography.css`).

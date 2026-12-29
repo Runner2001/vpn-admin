@@ -4,6 +4,23 @@ Record only approved changes. Use ISO dates (`YYYY-MM-DD`).
 
 **Current status:** Approved changes are recorded below. Foundations and component work still in review are tracked in `05-step-by-step-next-actions.md` and `component-inventory.md`.
 
+## 2026-12-29 — Content-hugging buttons
+
+- **Status:** Implemented
+- **Reason:** Match the Figma button sizing behavior: buttons hug their content unless the design explicitly requires full width.
+- **Code changes:** `Button.tsx` applies `w-fit` by default and exposes `fullWidth` for explicit full-width use. LoginScreen uses `fullWidth`. Modal footer buttons use content sizing in `flex justify-end gap-2` wrappers, without `flex-1` or `w-full` overrides.
+- **Affected components/screens:** Button, LoginScreen, and all eight modal components.
+- **Verification:** Captured and inspected each modal at 390px and 1920px; no clipping or overflow observed. Build and lint passed, with existing lint warnings only.
+
+## 2026-12-29 — Native Input, Select, and Textarea fields
+
+- **Status:** In implementation
+- **Reason:** Establish reusable native form controls with shared label/help/error behavior and responsive Figma-aligned sizing.
+- **Figma changes:** Inspected nodes `128:357` (Input), `128:484` (Select), and `128:575` (Textarea). The component frames are marked Draft in Figma; no Figma file changes were made.
+- **Code/token changes:** Added `src/components/ui/Field.tsx` and `src/components/ui/fieldStyles.ts`, plus native `Input`, `Select`, and `Textarea` components that forward refs and native props. Added label linkage, help/error text, `aria-invalid`, and `aria-describedby`; shared 4px radius, 1px strong border, hover/focus/error/disabled states, 12px horizontal padding (`lg` 16px), responsive 40px/16px below 1200px and 32px/14px at 1200px+, fixed `lg` 48px/16px, and textarea minimum heights 80/96/112px.
+- **Affected components/screens:** Quick Replies, Customer, Plan, payment, subscription, key, server, and customer-edit modals; LoginScreen; Header search; Dashboard date filters; and messaging settings, FAQ import, conversation list, customer details, and chat composer. Existing values, handlers, validation, submit behavior, and accessible names are preserved.
+- **Migration notes:** Always use the shared field components for text, select, and multiline controls. Pass validation text through `error` and supporting copy through `helpText`; do not hand-build labels or field state classes outside the shared wrapper. Native file inputs and checkboxes remain unchanged because shared file/checkbox components are not available.
+
 ## 2026-12-29 — IconButton component and icon-only button migration
 
 - **Status:** Approved
