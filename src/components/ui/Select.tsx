@@ -62,7 +62,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         aria-invalid={ariaInvalid ?? ariaProps["aria-invalid"]}
         className={[
           FIELD_BASE_CLASSES,
-          "pr-3",
+          "[&::picker-icon]:mr-ds-2",
           error ? FIELD_ERROR_CLASSES : "",
           FIELD_INPUT_SIZE_CLASSES[size],
           valueTypography,

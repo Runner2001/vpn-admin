@@ -4,6 +4,14 @@ Record only approved changes. Use ISO dates (`YYYY-MM-DD`).
 
 **Current status:** Approved changes are recorded below. Foundations and component work still in review are tracked in `05-step-by-step-next-actions.md` and `component-inventory.md`.
 
+## 2026-12-29 — Select picker spacing
+
+- **Status:** Implemented
+- **Reason:** Move the native select picker icon 8px away from the field's right edge.
+- **Code changes:** `Select.tsx` applies the generated `space/2` token (`mr-ds-2`) to `::picker-icon`.
+- **Affected components:** Shared `Select`.
+- **Verification:** `npm run tokens:check`, build, and lint.
+
 ## 2026-12-29 — Content-hugging buttons
 
 - **Status:** Implemented

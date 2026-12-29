@@ -71,6 +71,12 @@ All three nodes opened successfully. Their Figma status is `Draft`, so this impl
 
 All text, select, and textarea usages have been migrated to the shared controls. The remaining native inputs are file inputs and checkboxes; keep them native until matching shared components exist. The Figma field components remain Draft until their status is changed to Approved.
 
+## Follow-up - Select picker spacing
+
+- Updated `src/components/ui/Select.tsx` to apply the generated `space/2` spacing token (`mr-ds-2`) directly to `::picker-icon`.
+- Updated the shared field specification and changelog.
+- `npm run tokens:check`, build, and lint passed; lint reports existing warnings and build reports the existing large-chunk warning.
+
 ## Follow-up - Shared field migration
 
 - Migrated the remaining controls in `components/modals`, `components/auth`, `components/layout`, `pages`, and `components/messaging`, committing each requested batch separately:
