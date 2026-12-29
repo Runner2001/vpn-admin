@@ -26,10 +26,10 @@ const SIZE_CLASSES: Record<
   { height: string; pl: string; pr: string; prWithTrailingIcon: string }
 > = {
   responsive: {
-    height: "h-[48px] min-[600px]:h-[40px] min-[1200px]:h-[32px]",
-    pl: "pl-5 min-[600px]:pl-4 min-[1200px]:pl-3",
-    pr: "pr-5 min-[600px]:pr-4 min-[1200px]:pr-3",
-    prWithTrailingIcon: "pr-4 min-[600px]:pr-3 min-[1200px]:pr-2",
+    height: "h-[40px] min-[1200px]:h-[32px]",
+    pl: "pl-4 min-[1200px]:pl-3",
+    pr: "pr-4 min-[1200px]:pr-3",
+    prWithTrailingIcon: "pr-3 min-[1200px]:pr-2",
   },
   sm: { height: "h-[32px]", pl: "pl-3", pr: "pr-3", prWithTrailingIcon: "pr-2" },
   md: { height: "h-[40px]", pl: "pl-4", pr: "pr-4", prWithTrailingIcon: "pr-3" },
@@ -38,8 +38,8 @@ const SIZE_CLASSES: Record<
 
 const TYPOGRAPHY_CLASSES: Record<ButtonSize, { english: string; myanmar: string }> = {
   responsive: {
-    english: "font-ds-english text-ds-english-button-large min-[600px]:text-ds-english-button",
-    myanmar: "font-ds-myanmar text-ds-myanmar-button-large min-[600px]:text-ds-myanmar-button",
+    english: "font-ds-english text-ds-english-button",
+    myanmar: "font-ds-myanmar text-ds-myanmar-button",
   },
   sm: {
     english: "font-ds-english text-ds-english-button",
@@ -94,8 +94,8 @@ function ButtonIcon({ children }: { children: React.ReactNode }) {
  * Labels use the generated English/Button and English/Button Large text styles,
  * or their Myanmar counterparts when `lang` (or the document language) is `my`.
  * Optional leading/trailing icons render at 16px in the button text color.
- * The default `responsive` size uses lg below 600px, md at 600–1199px, and sm
- * at 1200px and above; `sm`, `md`, and `lg` remain available as fixed sizes.
+ * The default `responsive` size uses md below 1200px and sm at 1200px and
+ * above; `sm`, `md`, and `lg` remain available as fixed sizes.
  */
 export function Button({
   variant = "primary",
