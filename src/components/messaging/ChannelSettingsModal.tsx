@@ -13,6 +13,7 @@ import { isMessagingApiConfigured, messagingApi, PROVIDER_LABELS } from "../../s
 import { AlertBanner } from "../ui/AlertBanner";
 import { StatusBadge } from "../ui/StatusBadge";
 import { IconButton } from "../ui/IconButton";
+import { Input } from "../ui/Input";
 import { ProviderIcon } from "./ProviderIcon";
 
 interface ChannelSettingsModalProps {
@@ -400,18 +401,15 @@ export function ChannelSettingsModal({
             )}
 
             <form onSubmit={handleConnect} className="space-y-2">
-              <label htmlFor="telegram-bot-token" className="block text-sm font-medium text-slate-700">
-                {telegramChannel ? "Reconnect / replace bot token" : "Bot token from BotFather"}
-              </label>
-              <input
+              <Input
                 id="telegram-bot-token"
+                label={telegramChannel ? "Reconnect / replace bot token" : "Bot token from BotFather"}
                 type="password"
                 value={botToken}
                 onChange={(event) => setBotToken(event.target.value)}
                 autoComplete="off"
                 spellCheck={false}
                 placeholder="123456789:AA..."
-                className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               />
               <p className="text-xs text-slate-500">
                 The Vercel API validates the token with Telegram getMe and configures the webhook automatically.

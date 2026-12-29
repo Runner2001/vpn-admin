@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Copy, X } from "lucide-react";
 import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
+import { Input } from "../ui/Input";
 import type { KeyDelivery } from "../../types";
 import { copyToClipboard } from "../../utils/format";
 
@@ -71,15 +72,14 @@ export function KeyDeliveryModal({
 
         {delivery.accessUrl ? (
           <>
-            <label className="block text-sm font-medium mb-2">
-              Access link to send to the customer
-            </label>
             <div className="flex gap-2">
-              <input
+              <Input
+                id="key-delivery-access-link"
+                label="Access link to send to the customer"
                 readOnly
                 value={delivery.accessUrl}
                 onFocus={(e) => e.currentTarget.select()}
-                className="flex-1 border rounded-lg px-3 py-2 text-sm font-mono bg-slate-50"
+                containerClassName="min-w-0 flex-1"
               />
               <Button
                 variant="primary"
@@ -111,13 +111,14 @@ export function KeyDeliveryModal({
 
         {delivery.usageUrl && (
           <div className="mt-5 border-t pt-4">
-            <label className="block text-sm font-medium mb-2">Public usage link</label>
             <div className="flex gap-2">
-              <input
+              <Input
+                id="key-delivery-usage-link"
+                label="Public usage link"
                 readOnly
                 value={delivery.usageUrl}
                 onFocus={(e) => e.currentTarget.select()}
-                className="flex-1 border rounded-lg px-3 py-2 text-sm font-mono bg-slate-50"
+                containerClassName="min-w-0 flex-1"
               />
               <Button variant="secondary" onClick={handleCopyUsage} className="shrink-0">
                 Copy
@@ -129,9 +130,11 @@ export function KeyDeliveryModal({
           </div>
         )}
 
-        <Button variant="secondary" onClick={onClose} className="mt-5 w-full">
-          Close
-        </Button>
+        <div className="flex justify-end gap-2 pt-5">
+          <Button variant="secondary" onClick={onClose}>
+            Close
+          </Button>
+        </div>
       </div>
     </div>
   );

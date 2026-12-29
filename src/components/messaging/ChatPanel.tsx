@@ -27,6 +27,7 @@ import type {
 import { messagingApi, PROVIDER_LABELS } from "../../services/messaging";
 import { StatusBadge } from "../ui/StatusBadge";
 import { IconButton } from "../ui/IconButton";
+import { Textarea } from "../ui/Textarea";
 import { ProviderIcon } from "./ProviderIcon";
 
 interface ChatPanelProps {
@@ -640,7 +641,7 @@ export function ChatPanel({
         )}
 
         <div className="flex items-center gap-2 rounded-full border border-gray-300 bg-white py-2 pl-4 pr-2 transition-colors focus-within:border-[var(--color-action-primary-border)] focus-within:ring-2 focus-within:ring-[var(--color-focus-ring)]">
-          <textarea
+          <Textarea
             ref={textareaRef}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
@@ -649,7 +650,9 @@ export function ChatPanel({
             aria-label="Message"
             placeholder="Message..."
             disabled={!apiConfigured}
-            className="max-h-32 min-h-[24px] min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-0 text-base font-medium leading-6 text-slate-800 outline-none placeholder:font-medium placeholder:text-gray-400 disabled:cursor-not-allowed"
+            size="sm"
+            containerClassName="min-w-0 flex-1"
+            className="max-h-32 min-w-0 flex-1 resize-none overflow-y-auto"
           />
 
           <div className="flex shrink-0 items-center gap-2">

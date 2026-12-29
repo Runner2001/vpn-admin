@@ -14,6 +14,8 @@ import {
 import { AlertBanner } from "../ui/AlertBanner";
 import { StatusBadge } from "../ui/StatusBadge";
 import { IconButton } from "../ui/IconButton";
+import { Input } from "../ui/Input";
+import { Textarea } from "../ui/Textarea";
 import { FaqBulkImport } from "./FaqBulkImport";
 
 interface AutomationSettingsModalProps {
@@ -381,65 +383,44 @@ export function AutomationSettingsModal({
                   </button>
                 )}
               </div>
-              <div>
-                <label htmlFor="faq-question" className="mb-1 block text-xs font-medium text-slate-600">
-                  Question (English)
-                </label>
-                <input
-                  id="faq-question"
-                  value={faqForm.question}
-                  onChange={(event) => setFaqForm({ ...faqForm, question: event.target.value })}
-                  required
-                  className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-                />
-              </div>
-              <div>
-                <label htmlFor="faq-question-my" className="mb-1 block text-xs font-medium text-slate-600">
-                  Question (Myanmar)
-                </label>
-                <input
-                  id="faq-question-my"
-                  value={faqForm.questionMy}
-                  onChange={(event) => setFaqForm({ ...faqForm, questionMy: event.target.value })}
-                  className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-                />
-              </div>
-              <div>
-                <label htmlFor="faq-answer" className="mb-1 block text-xs font-medium text-slate-600">
-                  Approved answer (English)
-                </label>
-                <textarea
-                  id="faq-answer"
-                  value={faqForm.answer}
-                  onChange={(event) => setFaqForm({ ...faqForm, answer: event.target.value })}
-                  required
-                  rows={4}
-                  className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-                />
-              </div>
-              <div>
-                <label htmlFor="faq-answer-my" className="mb-1 block text-xs font-medium text-slate-600">
-                  Approved answer (Myanmar)
-                </label>
-                <textarea
-                  id="faq-answer-my"
-                  value={faqForm.answerMy}
-                  onChange={(event) => setFaqForm({ ...faqForm, answerMy: event.target.value })}
-                  rows={4}
-                  className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-                />
-              </div>
+              <Input
+                id="faq-question"
+                label="Question (English)"
+                value={faqForm.question}
+                onChange={(event) => setFaqForm({ ...faqForm, question: event.target.value })}
+                required
+              />
+              <Input
+                id="faq-question-my"
+                label="Question (Myanmar)"
+                value={faqForm.questionMy}
+                onChange={(event) => setFaqForm({ ...faqForm, questionMy: event.target.value })}
+              />
+              <Textarea
+                id="faq-answer"
+                label="Approved answer (English)"
+                value={faqForm.answer}
+                onChange={(event) => setFaqForm({ ...faqForm, answer: event.target.value })}
+                required
+                rows={4}
+                className="resize-y"
+              />
+              <Textarea
+                id="faq-answer-my"
+                label="Approved answer (Myanmar)"
+                value={faqForm.answerMy}
+                onChange={(event) => setFaqForm({ ...faqForm, answerMy: event.target.value })}
+                rows={4}
+                className="resize-y"
+              />
               <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="faq-category" className="mb-1 block text-xs font-medium text-slate-600">
-                    Category
-                  </label>
-                  <input
+                <div className="min-w-0">
+                  <Input
                     id="faq-category"
+                    label="Category"
                     list="faq-category-options"
                     value={faqForm.category}
                     onChange={(event) => setFaqForm({ ...faqForm, category: event.target.value })}
-                    className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                   />
                   <datalist id="faq-category-options">
                     {FAQ_CATEGORY_HINTS.map((category) => (
@@ -447,18 +428,13 @@ export function AutomationSettingsModal({
                     ))}
                   </datalist>
                 </div>
-                <div>
-                  <label htmlFor="faq-keywords" className="mb-1 block text-xs font-medium text-slate-600">
-                    Keyword triggers (optional)
-                  </label>
-                  <input
-                    id="faq-keywords"
-                    value={faqForm.keywords}
-                    onChange={(event) => setFaqForm({ ...faqForm, keywords: event.target.value })}
-                    placeholder="price, cost, plan"
-                    className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-                  />
-                </div>
+                <Input
+                  id="faq-keywords"
+                  label="Keyword triggers (optional)"
+                  value={faqForm.keywords}
+                  onChange={(event) => setFaqForm({ ...faqForm, keywords: event.target.value })}
+                  placeholder="price, cost, plan"
+                />
               </div>
               <label className="flex items-center gap-2 text-sm text-slate-600">
                 <input
@@ -515,16 +491,14 @@ export function AutomationSettingsModal({
             </div>
 
             <div>
-              <label htmlFor="policies" className="mb-1 block text-sm font-medium text-slate-700">
-                Approved business policies
-              </label>
-              <textarea
+              <Textarea
                 id="policies"
+                label="Approved business policies"
                 value={form.policies}
                 onChange={(event) => setForm({ ...form, policies: event.target.value })}
                 rows={4}
                 placeholder="Add your verified payment instructions, refund policy, support hours, etc. AI only uses what is written here, your plans, and enabled FAQs."
-                className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
+                className="resize-y"
               />
               <p className="mt-1 text-xs text-slate-500">
                 Never put VPN access keys, ss:// links, passwords, or API tokens here.
@@ -567,7 +541,7 @@ export function AutomationSettingsModal({
                   />
                   Welcome message for new conversations
                 </label>
-                <textarea
+                <Textarea
                   value={form.automation.welcomeMessage}
                   onChange={(event) =>
                     setForm({
@@ -576,8 +550,9 @@ export function AutomationSettingsModal({
                     })
                   }
                   rows={2}
+                  aria-label="Welcome message for new conversations"
                   placeholder="Write your approved welcome message..."
-                  className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
+                  className="resize-y"
                 />
               </div>
 
@@ -620,8 +595,9 @@ export function AutomationSettingsModal({
                     <label htmlFor="business-start" className="mb-1 block text-xs text-slate-600">
                       Start time
                     </label>
-                    <input
+                    <Input
                       id="business-start"
+                      label="Start time"
                       type="time"
                       value={form.businessHours.start}
                       onChange={(event) =>
@@ -630,15 +606,15 @@ export function AutomationSettingsModal({
                           businessHours: { ...form.businessHours, start: event.target.value },
                         })
                       }
-                      className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                     />
                   </div>
                   <div>
                     <label htmlFor="business-end" className="mb-1 block text-xs text-slate-600">
                       End time
                     </label>
-                    <input
+                    <Input
                       id="business-end"
+                      label="End time"
                       type="time"
                       value={form.businessHours.end}
                       onChange={(event) =>
@@ -647,15 +623,15 @@ export function AutomationSettingsModal({
                           businessHours: { ...form.businessHours, end: event.target.value },
                         })
                       }
-                      className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                     />
                   </div>
                   <div>
                     <label htmlFor="business-timezone" className="mb-1 block text-xs text-slate-600">
                       Timezone (IANA)
                     </label>
-                    <input
+                    <Input
                       id="business-timezone"
+                      label="Timezone (IANA)"
                       value={form.businessHours.timezone}
                       onChange={(event) =>
                         setForm({
@@ -664,11 +640,10 @@ export function AutomationSettingsModal({
                         })
                       }
                       placeholder="Asia/Yangon"
-                      className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
                     />
                   </div>
                 </div>
-                <textarea
+                <Textarea
                   value={form.automation.businessHoursMessage}
                   onChange={(event) =>
                     setForm({
@@ -677,8 +652,9 @@ export function AutomationSettingsModal({
                     })
                   }
                   rows={2}
+                  aria-label="Business-hours message for new conversations"
                   placeholder="Write your approved after-hours message..."
-                  className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
+                  className="resize-y"
                 />
               </div>
 
@@ -686,8 +662,9 @@ export function AutomationSettingsModal({
                 <label htmlFor="handover-message" className="block text-sm font-medium text-slate-700">
                   Human handover message
                 </label>
-                <textarea
+                <Textarea
                   id="handover-message"
+                  label="Human handover message"
                   value={form.automation.handoverMessage}
                   onChange={(event) =>
                     setForm({
@@ -697,7 +674,7 @@ export function AutomationSettingsModal({
                   }
                   rows={2}
                   placeholder="Message sent when a customer asks for a human or reports a complicated issue..."
-                  className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
+                  className="resize-y"
                 />
               </div>
             </div>

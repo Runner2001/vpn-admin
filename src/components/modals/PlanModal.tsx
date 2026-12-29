@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
+import { Input } from "../ui/Input";
 import { api } from "../../services/api";
 import type { PlanItem } from "../../types";
 
@@ -65,62 +66,54 @@ export function PlanModal({ mode, plan, onClose, onSuccess, onError }: PlanModal
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-2">Plan name</label>
-            <input
-              required
-              type="text"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-            />
-          </div>
+          <Input
+            id="plan-name"
+            label="Plan name"
+            required
+            type="text"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+          />
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium mb-2">Price (MMK)</label>
-              <input
-                required
-                type="number"
-                min="0"
-                value={form.price}
-                onChange={(e) => setForm({ ...form, price: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-2">Duration (days)</label>
-              <input
-                required
-                type="number"
-                min="1"
-                step="1"
-                value={form.duration}
-                onChange={(e) => setForm({ ...form, duration: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-2">Data limit (GB)</label>
-            <input
+            <Input
+              id="plan-price"
+              label="Price (MMK)"
+              required
               type="number"
               min="0"
-              step="1"
-              placeholder="0 = unlimited"
-              value={form.dataLimit}
-              onChange={(e) => setForm({ ...form, dataLimit: e.target.value })}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
+              value={form.price}
+              onChange={(e) => setForm({ ...form, price: e.target.value })}
             />
-            <p className="text-xs text-gray-500 mt-1">Leave empty or 0 for unlimited data.</p>
+            <Input
+              id="plan-duration"
+              label="Duration (days)"
+              required
+              type="number"
+              min="1"
+              step="1"
+              value={form.duration}
+              onChange={(e) => setForm({ ...form, duration: e.target.value })}
+            />
           </div>
 
-          <div className="flex gap-3 pt-3">
-            <Button type="button" variant="secondary" onClick={onClose} className="flex-1">
+          <Input
+            id="plan-data-limit"
+            label="Data limit (GB)"
+            type="number"
+            min="0"
+            step="1"
+            placeholder="0 = unlimited"
+            value={form.dataLimit}
+            onChange={(e) => setForm({ ...form, dataLimit: e.target.value })}
+            helpText="Leave empty or 0 for unlimited data."
+          />
+
+          <div className="flex justify-end gap-2 pt-3">
+            <Button type="button" variant="secondary" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" loading={submitting} className="flex-1">
+            <Button type="submit" variant="primary" loading={submitting}>
               {submitting ? "Saving..." : mode === "edit" ? "Update Plan" : "Save Plan"}
             </Button>
           </div>

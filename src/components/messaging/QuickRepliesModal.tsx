@@ -9,6 +9,8 @@ import {
 } from "../../services/messaging";
 import { AlertBanner } from "../ui/AlertBanner";
 import { IconButton } from "../ui/IconButton";
+import { Input } from "../ui/Input";
+import { Textarea } from "../ui/Textarea";
 
 interface QuickRepliesModalProps {
   quickReplies: QuickReply[];
@@ -209,29 +211,21 @@ export function QuickRepliesModal({
                 </button>
               )}
             </div>
+            <Input
+              id="qr-title"
+              label="Title"
+              value={form.title}
+              onChange={(event) => setForm({ ...form, title: event.target.value })}
+              required
+            />
             <div>
-              <label htmlFor="qr-title" className="mb-1 block text-xs font-medium text-slate-600">
-                Title
-              </label>
-              <input
-                id="qr-title"
-                value={form.title}
-                onChange={(event) => setForm({ ...form, title: event.target.value })}
-                required
-                className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-              />
-            </div>
-            <div>
-              <label htmlFor="qr-category" className="mb-1 block text-xs font-medium text-slate-600">
-                Category
-              </label>
-              <input
+              <Input
                 id="qr-category"
+                label="Category"
                 list="quick-reply-category-options"
                 value={form.category}
                 onChange={(event) => setForm({ ...form, category: event.target.value })}
                 required
-                className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               />
               <datalist id="quick-reply-category-options">
                 {QUICK_REPLY_CATEGORIES.map((category) => (
@@ -239,19 +233,14 @@ export function QuickRepliesModal({
                 ))}
               </datalist>
             </div>
-            <div>
-              <label htmlFor="qr-content" className="mb-1 block text-xs font-medium text-slate-600">
-                Content
-              </label>
-              <textarea
-                id="qr-content"
-                value={form.content}
-                onChange={(event) => setForm({ ...form, content: event.target.value })}
-                required
-                rows={5}
-                className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-              />
-            </div>
+            <Textarea
+              id="qr-content"
+              label="Content"
+              value={form.content}
+              onChange={(event) => setForm({ ...form, content: event.target.value })}
+              required
+              rows={5}
+            />
             <label className="flex items-center gap-2 text-sm text-slate-600">
               <input
                 type="checkbox"

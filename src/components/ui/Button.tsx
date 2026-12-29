@@ -16,6 +16,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
+  fullWidth?: boolean;
   leadingIcon?: React.ReactNode;
   trailingIcon?: React.ReactNode;
 }
@@ -100,6 +101,7 @@ export function Button({
   variant = "primary",
   size = "responsive",
   loading = false,
+  fullWidth = false,
   leadingIcon,
   trailingIcon,
   disabled,
@@ -133,6 +135,7 @@ export function Button({
       className={[
         BUTTON_BASE_CLASSES,
         getButtonStateClasses(Boolean(isDisabled)),
+        fullWidth ? "w-full" : "w-fit",
         "font-ds-semibold",
         sizeClasses.height,
         sizeClasses.pl,
