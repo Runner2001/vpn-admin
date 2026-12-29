@@ -81,7 +81,6 @@ export function LoginScreen({ onLoginSuccess }: { onLoginSuccess: (user: AuthUse
           <Button
             type="submit"
             variant="primary"
-            size="md"
             loading={submitting}
             className="w-full"
           >

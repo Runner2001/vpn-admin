@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "../ui/Button";
+import { IconButton } from "../ui/IconButton";
 import { api } from "../../services/api";
 import type { CustomerItem } from "../../types";
 
@@ -46,9 +47,12 @@ export function EditCustomerModal({
       <div className="bg-white rounded-xl w-full max-w-md p-6">
         <div className="flex justify-between items-center mb-6">
           <h3 className="font-bold text-lg">Edit Customer #{customer.customer_id}</h3>
-          <button onClick={onClose} aria-label="Close">
-            <X size={21} />
-          </button>
+          <IconButton
+            variant="tertiary"
+            icon={<X />}
+            aria-label="Close"
+            onClick={onClose}
+          />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">

@@ -1,4 +1,5 @@
 import { Bell, Menu, Search } from "lucide-react";
+import { IconButton } from "../ui/IconButton";
 
 interface HeaderProps {
   title: string;
@@ -14,9 +15,13 @@ export function Header({ title, search, setSearch, setOpen }: HeaderProps) {
   return (
     <header className="bg-white border-b border-gray-200 h-20 px-5 lg:px-8 flex items-center justify-between">
       <div className="flex items-center gap-4">
-        <button className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
-          <Menu size={23} />
-        </button>
+        <IconButton
+          variant="tertiary"
+          className="lg:hidden"
+          icon={<Menu />}
+          aria-label="Open menu"
+          onClick={() => setOpen(true)}
+        />
 
         <div>
           <h2 className="font-bold text-xl text-slate-800">{title}</h2>
@@ -36,10 +41,17 @@ export function Header({ title, search, setSearch, setOpen }: HeaderProps) {
           />
         </div>
 
-        <button className="relative text-gray-500" aria-label="Notifications">
-          <Bell size={21} />
-          <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full" />
-        </button>
+        <IconButton
+          variant="tertiary"
+          className="relative"
+          aria-label="Notifications"
+          icon={
+            <span className="relative inline-flex">
+              <Bell size={16} />
+              <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full" />
+            </span>
+          }
+        />
       </div>
     </header>
   );

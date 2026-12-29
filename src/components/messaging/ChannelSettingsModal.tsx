@@ -12,6 +12,7 @@ import type { ChannelsResponse, MessagingProvider } from "../../types/messaging"
 import { isMessagingApiConfigured, messagingApi, PROVIDER_LABELS } from "../../services/messaging";
 import { AlertBanner } from "../ui/AlertBanner";
 import { StatusBadge } from "../ui/StatusBadge";
+import { IconButton } from "../ui/IconButton";
 import { ProviderIcon } from "./ProviderIcon";
 
 interface ChannelSettingsModalProps {
@@ -227,9 +228,12 @@ export function ChannelSettingsModal({
               Platform credentials are verified and stored encrypted by the Vercel API.
             </p>
           </div>
-          <button onClick={onClose} aria-label="Close channels">
-            <X size={21} />
-          </button>
+          <IconButton
+            variant="tertiary"
+            icon={<X />}
+            aria-label="Close channels"
+            onClick={onClose}
+          />
         </div>
 
         <div className="space-y-4">

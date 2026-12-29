@@ -13,6 +13,7 @@ import {
 } from "../../services/messaging";
 import { AlertBanner } from "../ui/AlertBanner";
 import { StatusBadge } from "../ui/StatusBadge";
+import { IconButton } from "../ui/IconButton";
 import { FaqBulkImport } from "./FaqBulkImport";
 
 interface AutomationSettingsModalProps {
@@ -213,9 +214,12 @@ export function AutomationSettingsModal({
               Manage approved FAQs, business policies, and optional automation.
             </p>
           </div>
-          <button onClick={onClose} aria-label="Close AI and automation settings">
-            <X size={21} />
-          </button>
+          <IconButton
+            variant="tertiary"
+            icon={<X />}
+            aria-label="Close AI and automation settings"
+            onClick={onClose}
+          />
         </div>
 
         <div className="mb-4 flex gap-2 border-b pb-2">
@@ -306,7 +310,10 @@ export function AutomationSettingsModal({
                           >
                             {faq.enabled ? "Enabled" : "Disabled"}
                           </button>
-                          <button
+                          <IconButton
+                            variant="tertiary"
+                            size="sm"
+                            icon={<Pencil />}
                             onClick={() => {
                               clearFeedback();
                               setEditingFaqId(faq.id);
@@ -323,18 +330,15 @@ export function AutomationSettingsModal({
                             }}
                             title="Edit FAQ"
                             aria-label={`Edit ${faq.question}`}
-                            className="p-1 text-slate-400 hover:text-[var(--color-text-link)]"
-                          >
-                            <Pencil size={14} />
-                          </button>
-                          <button
+                          />
+                          <IconButton
+                            variant="tertiary"
+                            size="sm"
+                            icon={<Trash2 />}
                             onClick={() => void handleFaqDelete(faq)}
                             title="Delete FAQ"
                             aria-label={`Delete ${faq.question}`}
-                            className="p-1 text-slate-400 hover:text-red-600"
-                          >
-                            <Trash2 size={14} />
-                          </button>
+                          />
                         </div>
                       </div>
                       <div className="mt-2 space-y-1.5">

@@ -1,7 +1,7 @@
 # Design-Token Pipeline and Frontend Foundation
 
 This reference describes the verified Figma-to-code token pipeline as of
-2026-12-28. The operating procedure is in `docs/design-system/token-sync.md`;
+2026-12-29. The operating procedure is in `docs/design-system/token-sync.md`;
 the historical hardcoded-color audit is in `docs/design-system/token-audit.md`.
 
 ## Source of truth
@@ -13,15 +13,17 @@ the historical hardcoded-color audit is in `docs/design-system/token-audit.md`.
   - `Primitives — Color` (`Value`): 44 variables, including the teal family.
   - `Semantic — Color` (`Light`): 55 variables, all aliasing primitive variables
     by Figma variable ID after normalization.
-  - `Dimensions` (`Value`): 69 variables (spacing, radius, border widths,
-    controls, icons, containers, layout, breakpoints, grid columns/gutters/
-    margins).
-  - **Total:** **168 variables**.
+  - `Dimensions` (`Value`): 72 variables (4px-scale spacing, radius, border
+    widths, controls, icons, containers, layout, breakpoints, grid columns/
+    gutters/margins).
+  - **Total:** **171 variables**.
+- **Spacing scale:** 4px base (`space/1` = 4px; `space/2` = 8px; `space/4` =
+  16px; `space/6` = 24px; through `space/24` = 96px).
 - **Primary color:** teal **`#0097A9`** (primitive `teal/600`), exposed through
   `action/primary/default`, `focus/ring` (`teal/500`, `#12AABD`), and
   `text/link` (`teal/600`). Primary hover is `teal/700` (`#007A89`). Blue remains
   in the primitive palette and for informational status roles.
-- **Text styles (separate from the 168-variable count):** 22 styles — 11 English
+- **Text styles (separate from the 171-variable count):** 22 styles — 11 English
   `Roboto` styles (nine scale styles plus `English/Button` and
   `English/Button Large`, both 600 SemiBold) and 11 Myanmar
   `Noto Sans Myanmar` styles (nine scale styles plus `Myanmar/Button` 13px and
@@ -89,17 +91,17 @@ silently accepted.
 **Do not edit these by hand.**
 
 - `src/styles/tokens.css` — `DO NOT EDIT MANUALLY` banner with source file,
-  file key, and regenerate/check commands. Contains 164 CSS custom properties
-  for the 168 variables (four breakpoint variables are literal values) plus
+  file key, and regenerate/check commands. Contains 167 CSS custom properties
+  for the 171 variables (four breakpoint variables are literal values) plus
   `--shadow-button-focus` for the effect style. All 55 semantic aliases are
   emitted as `var(--primitive-token)` rather than flattened values.
 - `src/styles/typography.css` — separate generated metadata for the 22 text
   styles: font family stacks and per-style font size/weight/line-height/
   letter-spacing custom properties, including the English and Myanmar Button
-  styles. It does not include text styles in the 168-variable count and does not
-  apply vertical trim. Its banner reports the current 168-variable count.
-- `src/styles/tokens.meta.js` — generated counts (3 collections, 168 variables,
-  164 CSS custom properties, 4 breakpoint values, 22 text styles), ignored
+  styles. It does not include text styles in the 171-variable count and does not
+  apply vertical trim. Its banner reports the current 171-variable count.
+- `src/styles/tokens.meta.js` — generated counts (3 collections, 171 variables,
+  167 CSS custom properties, 4 breakpoint values, 22 text styles), ignored
   collections, Tailwind v3 theme maps, and the four literal breakpoint values
   (`600px`, `840px`, `1200px`, `1600px`). It contains no raw token values beyond
   literal breakpoint media-query values, and omits `exportedAt` so output is
@@ -156,20 +158,43 @@ The unused v4 `@tailwindcss/vite` package was removed from
   no direct hex/rgb/hsl literals remain in `src/**/*.{ts,tsx}`.
 - Primary action, link, and focus blue classes were replaced with semantic teal
   variables (`--color-action-primary-default`, `--color-action-primary-hover`,
-  `--color-focus-ring`, `--color-text-link`); informational blue in
-  `StatusBadge`, `UsageCell`, and `ServerModal` was preserved.
+  `--color-focus-ring`, `--color-text-link`); informational/status blue and
+  third-party Telegram/Messenger brand blues were preserved.
 - `src/components/ui/Button.tsx` is the first shared React UI component. It
-  provides `primary`, `secondary`, `tertiary`, and `danger` variants; `sm`
-  (32px), `md` (40px), and `lg` (48px) sizes; a loading spinner with
-  `aria-busy`; and default `type="button"`. It is used in `LoginScreen`, five
-  pages (`PaymentsPage`, `CustomersPage`, `PlansPage`, `AccessKeysPage`,
+  provides `primary`, `secondary`, `tertiary`, and `danger` variants; default
+  `size="responsive"` (`lg` styles below 600px, `md` at 600–1199px, `sm` at
+  1200px and above via `min-[600px]:` / `min-[1200px]:` height, padding, and
+  label typography rules) plus fixed `sm` (32px), `md` (40px), and `lg` (48px)
+  overrides; optional `leadingIcon` and `trailingIcon` React nodes rendered at
+  16px in the text color and hidden from assistive technology; a loading
+  spinner that replaces `leadingIcon` while keeping `trailingIcon`; and default
+  `type="button"`. Buttons use a 4px (`gap-1`) gap and size-specific horizontal
+  padding (`sm` 12px/12px or 8px right with a trailing icon, `md` 16px/16px or
+  12px, `lg` 20px/20px or 16px). It is used in `LoginScreen`, five pages
+  (`PaymentsPage`, `CustomersPage`, `PlansPage`, `AccessKeysPage`,
   `SettingsPage`), and eight modal dialogs. Its styling is flat with a 4px
   radius (GitLab-inspired), semantic tokens for surfaces, action foregrounds,
   disabled state, borders, and focus ring (no hex fallbacks), and a 1px
-  `--color-background-surface` + 3px `--color-focus-ring` focus-visible shadow.
-  Labels use the generated `English/Button` / `English/Button Large` text
-  styles (600 weight) or the Myanmar equivalents when `lang` or the document
-  language starts with `my`.
+  `--color-background-surface` + 3px `--color-focus-ring` ring on focus-visible
+  and on enabled, non-loading `:active`. Labels use the generated
+  `English/Button` / `English/Button Large` text styles (600 weight) or the
+  Myanmar equivalents when `lang` or the document language starts with `my`.
+  Variant, base, icon-wrapper, and state classes are shared with `IconButton`
+  through `src/components/ui/buttonStyles.ts`.
+- `src/components/ui/IconButton.tsx` is the shared icon-only action component.
+  It requires `icon` and `aria-label` props and accepts `dropdown`, `variant`
+  (default `primary`), `size` (default `responsive`), `loading`, and native
+  button props with default `type="button"`. The main icon and optional
+  `chevron-down` render at 16px with a 4px (`gap-1`) gap and are hidden from
+  assistive technology. Without `dropdown` the button is an exact square:
+  `sm` 32px, `md` 40px, `lg` 48px; with `dropdown`, padding is `sm`
+  `pl-2 pr-1`, `md` `pl-3 pr-2`, `lg` `pl-4 pr-3`. Responsive sizing maps `lg`
+  below 600px, `md` at 600–1199px, and `sm` at 1200px and above. Loading
+  replaces the main icon with a 16px spinner while preserving any dropdown
+  chevron, sets `aria-busy`, and disables clicks. Focus-visible, pressed-ring,
+  and disabled styling come from the shared `Button` helper/variant classes.
+  It migrated 40 icon-only buttons across UI, layout, modals, messaging, and
+  pages; text-bearing controls remain `Button` or native buttons.
 - Component migration is otherwise intentionally incremental. Historical audit
   totals (full tables in `docs/design-system/token-audit.md`) describe the
   earlier pre-Button snapshot and are left unchanged:
@@ -186,9 +211,9 @@ The unused v4 `@tailwindcss/vite` package was removed from
 ## Verification
 
 - `npm run tokens:check` passes with the checked-in snapshot: 3 collections
-  (Primitives — Color: 44, Semantic — Color: 55, Dimensions: 69), 168 variables
-  (164 CSS custom properties + 4 literal breakpoints), 22 text styles, snapshot
-  hash `a92bd16e3a90`.
+  (Primitives — Color: 44, Semantic — Color: 55, Dimensions: 72), 171 variables
+  (167 CSS custom properties + 4 literal breakpoints), 22 text styles, snapshot
+  hash `e9b018f56fe5`.
 - Generator behavior verified in earlier implementation: idempotent repeated
   sync, drift detection with non-zero exit and line diff, and negative
   validation for duplicate CSS names, unresolved aliases, and unsupported

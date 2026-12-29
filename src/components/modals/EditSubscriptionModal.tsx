@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "../ui/Button";
+import { IconButton } from "../ui/IconButton";
 import { api } from "../../services/api";
 import type { PlanItem, SubscriptionItem } from "../../types";
 
@@ -70,9 +71,12 @@ export function EditSubscriptionModal({
           <h3 className="font-bold text-lg">
             Edit Subscription #{subscription.id} ({subscription.customer})
           </h3>
-          <button onClick={onClose} aria-label="Close">
-            <X size={21} />
-          </button>
+          <IconButton
+            variant="tertiary"
+            icon={<X />}
+            aria-label="Close"
+            onClick={onClose}
+          />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">

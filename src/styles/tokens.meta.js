@@ -12,16 +12,16 @@ export const source = {
 
 export const counts = {
   "collections": 3,
-  "variables": 168,
-  "cssCustomProperties": 164,
+  "variables": 171,
+  "cssCustomProperties": 167,
   "breakpointValues": 4,
   "colorVariables": 99,
-  "dimensionVariables": 69,
+  "dimensionVariables": 72,
   "textStyles": 22,
   "perCollection": {
     "Primitives — Color": 44,
     "Semantic — Color": 55,
-    "Dimensions": 69
+    "Dimensions": 72
   }
 };
 
@@ -135,12 +135,15 @@ export const tailwindTheme = {
     "ds-1": "var(--space-1)",
     "ds-10": "var(--space-10)",
     "ds-12": "var(--space-12)",
+    "ds-14": "var(--space-14)",
+    "ds-16": "var(--space-16)",
     "ds-2": "var(--space-2)",
+    "ds-20": "var(--space-20)",
+    "ds-24": "var(--space-24)",
     "ds-3": "var(--space-3)",
     "ds-4": "var(--space-4)",
     "ds-5": "var(--space-5)",
     "ds-6": "var(--space-6)",
-    "ds-7": "var(--space-7)",
     "ds-8": "var(--space-8)"
   },
   "borderRadius": {

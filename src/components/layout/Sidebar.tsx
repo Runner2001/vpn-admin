@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom";
 import { LogOut, Wifi, X } from "lucide-react";
 import type { AuthUser } from "../../services/api";
 import { NAVIGATION } from "../../utils/navigation";
+import { IconButton } from "../ui/IconButton";
 
 interface SidebarProps {
   open: boolean;
@@ -41,9 +42,13 @@ export function Sidebar({ open, setOpen, user, onLogout }: SidebarProps) {
             </div>
           </div>
 
-          <button onClick={() => setOpen(false)} className="lg:hidden" aria-label="Close menu">
-            <X size={20} />
-          </button>
+          <IconButton
+            variant="tertiary"
+            className="lg:hidden !text-white hover:!bg-slate-800"
+            icon={<X />}
+            aria-label="Close menu"
+            onClick={() => setOpen(false)}
+          />
         </div>
 
         <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
@@ -83,14 +88,15 @@ export function Sidebar({ open, setOpen, user, onLogout }: SidebarProps) {
               <p className="text-xs text-slate-400 truncate">{user?.role || "Super Admin"}</p>
             </div>
 
-            <button
-              onClick={onLogout}
+            <IconButton
+              variant="tertiary"
+              size="sm"
+              className="!text-slate-400 hover:!bg-transparent hover:!text-white"
+              icon={<LogOut />}
               title="Log out"
               aria-label="Log out"
-              className="text-slate-400 hover:text-white"
-            >
-              <LogOut size={18} />
-            </button>
+              onClick={onLogout}
+            />
           </div>
         </div>
       </aside>

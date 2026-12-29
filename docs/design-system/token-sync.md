@@ -4,7 +4,7 @@
 
 The frontend token pipeline is implemented and connected.
 
-- The current Figma export has three approved local collections, **168 variables** total, **22 text styles**, and **1 effect style**.
+- The current Figma export has three approved local collections, **171 variables** total, **22 text styles**, and **1 effect style**.
 - `scripts/sync-figma-tokens.mjs` validates the machine-generated Figma export at `scripts/figma-export.json` and generates the canonical CSS token files, the separate typography artifact, and the Tailwind v3 theme metadata.
 - The sync is idempotent and has a drift-check mode.
 - **The workflow is not a one-command live fetch.** The Figma Variables REST API is documented as limited to Enterprise plans, and the current workspace does not have that access. A read-only local Figma plugin performs the live export through the Figma Plugin API, and a person must run that export action and save its JSON before running the generator. See [Export method and access](#export-method-and-access).
@@ -14,20 +14,20 @@ The frontend token pipeline is implemented and connected.
 - **File:** `VPN Dashboard — Design System`
 - **File key:** `bmaIkylfvVZOvSIjeLE3Cj`
 - **Current input:** `scripts/figma-export.json`
-- **Last verified:** 2026-12-28; `npm run tokens:check` passes with snapshot hash `a92bd16e3a90`
+- **Last verified:** 2026-12-29; `npm run tokens:check` passes with snapshot hash `e9b018f56fe5`
 
 | Collection | Mode | Exported variables | Emitted CSS custom properties | Notes |
 |---|---|---:|---:|---|
 | `Primitives — Color` | `Value` | 44 | 44 | Raw colors, including the teal family and `black-alpha-50` as `rgba(0, 0, 0, 0.5)` |
 | `Semantic — Color` | `Light` | 55 | 55 | All variables alias primitive variables and are emitted as `var(--target)` references |
-| `Dimensions` | `Value` | 69 | 65 | Spacing, radius, border width, controls, icons, containers, layout, and grid values; 4 breakpoints are literal media-query values |
-| **Total variables** |  | **168** | **164** | Four literal breakpoints are exposed in `tokens.meta.js` and are not emitted as CSS custom properties |
+| `Dimensions` | `Value` | 72 | 68 | Spacing, radius, border width, controls, icons, containers, layout, and grid values; 4 breakpoints are literal media-query values. Spacing uses the 4px scale (`space/1` = 4px) |
+| **Total variables** |  | **171** | **167** | Four literal breakpoints are exposed in `tokens.meta.js` and are not emitted as CSS custom properties |
 
-The export matches the current baseline: 3 collections, 168 variables. No unexpected local or remote collections were present during the export.
+The export matches the current baseline: 3 collections, 171 variables. No unexpected local or remote collections were present during the export.
 
 The primary color is teal **`#0097A9`** (primitive `teal/600`), used through the semantic `action/primary`, `focus/ring`, and `text/link` aliases. The earlier provisional blue primary is gone; blue remains for informational roles such as `status/info/*`.
 
-**Text styles** are separate from the 168 variables. The export has 22 text styles, emitted into the separate typography artifact and not counted as variables:
+**Text styles** are separate from the 171 variables. The export has 22 text styles, emitted into the separate typography artifact and not counted as variables:
 
 - 11 English styles using `Roboto`: the nine scale styles (Caption through Display) plus `English/Button` (14px SemiBold) and `English/Button Large` (16px SemiBold).
 - 11 Myanmar styles using `Noto Sans Myanmar`: the nine scale styles, each 1px smaller than the corresponding English scale style, plus `Myanmar/Button` (13px SemiBold) and `Myanmar/Button Large` (15px SemiBold).
@@ -84,8 +84,8 @@ Access requirements and limitations:
 These files are generated from the Figma export. **Do not edit them manually.**
 
 - `src/styles/tokens.css` — canonical CSS custom properties. Includes a `DO NOT EDIT MANUALLY` banner with the Figma source, file key, regenerate command, and check command. Preserves the exact `codeSyntax.WEB` custom-property names from Figma. Semantic aliases are emitted as `var(--primitive-token)`, not flattened hex values. It also emits the `--shadow-button-focus` effect property.
-- `src/styles/typography.css` — separate generated typography metadata for the 22 text styles. Exposes font families and per-style custom properties, including `--typography-english-button-*`, `--typography-english-button-large-*`, `--typography-myanmar-button-*`, and `--typography-myanmar-button-large-*`. It does not mix text styles into the 168-variable count.
-- `src/styles/tokens.meta.js` — generated metadata consumed by `tailwind.config.js`: source, counts (`168` variables, `164` CSS custom properties, `4` breakpoint values, `22` text styles), ignored collections, literal breakpoint values, and namespaced Tailwind v3 theme maps. It contains no raw Figma color or dimension values except the literal breakpoint media-query values.
+- `src/styles/typography.css` — separate generated typography metadata for the 22 text styles. Exposes font families and per-style custom properties, including `--typography-english-button-*`, `--typography-english-button-large-*`, `--typography-myanmar-button-*`, and `--typography-myanmar-button-large-*`. It does not mix text styles into the 171-variable count.
+- `src/styles/tokens.meta.js` — generated metadata consumed by `tailwind.config.js`: source, counts (`171` variables, `167` CSS custom properties, `4` breakpoint values, `22` text styles), ignored collections, literal breakpoint values, and namespaced Tailwind v3 theme maps. It contains no raw Figma color or dimension values except the literal breakpoint media-query values.
 
 Inputs and hand-maintained files:
 
@@ -102,7 +102,7 @@ Inputs and hand-maintained files:
 - Semantic variables resolve aliases by Figma variable ID (the compact shape maps aliases by variable name during normalization). An alias must point to an exported token of the same type with a valid CSS custom property; unresolved aliases, cycles, duplicate CSS names, malformed code syntax, unsupported variable types, missing modes/values, and invalid dimension paths fail the sync with a non-zero exit.
 - Colors are converted from Figma's 0–1 channels to uppercase hex when opaque, or `rgba(r, g, b, a)` when translucent, preserving alpha. The current export includes `--color-primitive-teal-600: #0097A9`, `--color-primitive-black-alpha-50: rgba(0, 0, 0, 0.5)`, and semantic `--color-background-overlay: var(--color-primitive-black-alpha-50)`.
 - Dimension tokens are classified by path, not by blindly appending `px`:
-  - `space/*`, `radius/*`, `border/width/*`, `layout/grid/gutter/*`, `layout/grid/margin/*`, `size/*`, and `size/layout/*` are emitted in `px`.
+  - `space/*`, `radius/*`, `border/width/*`, `layout/grid/gutter/*`, `layout/grid/margin/*`, `size/*`, and `size/layout/*` are emitted in `px`. Spacing follows the approved 4px scale: `space/0` = 0, `space/1` = 4, `space/2` = 8, `space/3` = 12, `space/4` = 16, `space/5` = 20, `space/6` = 24, `space/8` = 32, `space/10` = 40, `space/12` = 48, `space/14` = 56, `space/16` = 64, `space/20` = 80, and `space/24` = 96.
   - `layout/grid/columns/*` are unitless positive integers and are also mapped to Tailwind `grid-template-columns` values via `repeat(var(--...), minmax(0, 1fr))`.
 - Breakpoints (`layout/breakpoint/medium-min`, `expanded-min`, `large-min`, `xlarge-min`) must have literal `px` values in `codeSyntax.WEB`. They are kept as literal values in `tokens.meta.js` (`600px`, `840px`, `1200px`, `1600px`) and are never emitted as invalid `var(...)` media-query conditions.
 - Unsupported/missing/malformed required tokens fail loudly. Counts or modes that differ from the recorded baseline produce visible warnings so a live Figma change is reviewed rather than silently ignored; if the live inventory changes, update the baseline expectations and documentation deliberately.
@@ -138,7 +138,7 @@ If Figma Desktop requires a workspace-assigned plugin ID during import, create a
 ## Validation and drift detection
 
 - **Idempotency:** running `npm run tokens:sync` twice with the same export leaves generated file hashes unchanged.
-- **Drift check:** `npm run tokens:check` exits non-zero with a line diff if any generated file is missing or differs from the generator output. It does not contact Figma; refresh the snapshot first when Figma changes. The current check reports 3 collections, 168 variables (164 CSS custom properties + 4 literal breakpoints), 22 text styles, and hash `a92bd16e3a90`.
+- **Drift check:** `npm run tokens:check` exits non-zero with a line diff if any generated file is missing or differs from the generator output. It does not contact Figma; refresh the snapshot first when Figma changes. The current check reports 3 collections, 171 variables (167 CSS custom properties + 4 literal breakpoints), 22 text styles, and hash `e9b018f56fe5`.
 - **Inventory validation:** expected collection names/modes/counts, local-only collections, variable membership, resolved types, single mode values, required `codeSyntax.WEB`, alias targets/types/cycles, duplicate CSS names, literal breakpoint values, and dimension classifications are checked by the generator.
 - **Runtime validation:** `npm run build` verifies the Vite/PostCSS/Tailwind v3 pipeline and includes the generated token CSS in the bundle. Value comparisons against the live snapshot are recorded in the historical `token-audit.md` and task summary.
 - **Audit:** remaining application palette utilities and legacy issues are recorded in `token-audit.md`. That dated audit file is historical and describes an earlier snapshot; it is intentionally left unchanged. Tokens are connected; broad component-class migration is intentionally not performed in this task.

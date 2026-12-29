@@ -7,6 +7,7 @@ import { UsageCell } from "../components/ui/UsageCell";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { LoadingCard } from "../components/ui/LoadingCard";
 import { Button } from "../components/ui/Button";
+import { IconButton } from "../components/ui/IconButton";
 import { CustomerModal } from "../components/modals/CustomerModal";
 import { EditCustomerModal } from "../components/modals/EditCustomerModal";
 
@@ -88,13 +89,13 @@ export default function CustomersPage({
         <h3 className="font-semibold text-slate-800">Customer Management</h3>
         <Button
           variant="primary"
-          size="md"
           onClick={() => {
             onError("");
             setModal({ mode: "new", target: null });
           }}
+          leadingIcon={<Plus size={16} />}
         >
-          <Plus size={18} /> Add Customer
+          Add Customer
         </Button>
       </div>
 
@@ -126,26 +127,26 @@ export default function CustomersPage({
             >
               Renew
             </Button>
-            <button
+            <IconButton
+              variant="tertiary"
+              size="sm"
+              icon={<Pencil />}
               onClick={() => {
                 onError("");
                 setEditTarget(c);
               }}
               title="Edit customer"
               aria-label={`Edit ${c.full_name}`}
-              className="text-gray-500 hover:text-[var(--color-text-link)]"
-            >
-              <Pencil size={15} />
-            </button>
-            <button
+            />
+            <IconButton
+              variant="tertiary"
+              size="sm"
+              icon={<Trash2 />}
               onClick={() => handleDelete(c)}
               disabled={deletingId === c.customer_id}
               title="Delete customer"
               aria-label={`Delete ${c.full_name}`}
-              className="text-gray-500 hover:text-red-600 disabled:opacity-50"
-            >
-              <Trash2 size={15} />
-            </button>
+            />
           </div>,
         ])}
       />

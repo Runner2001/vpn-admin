@@ -4,6 +4,33 @@ Record only approved changes. Use ISO dates (`YYYY-MM-DD`).
 
 **Current status:** Approved changes are recorded below. Foundations and component work still in review are tracked in `05-step-by-step-next-actions.md` and `component-inventory.md`.
 
+## 2026-12-29 — IconButton component and icon-only button migration
+
+- **Status:** Approved
+- **Reason:** Add a shared icon-only action component that uses the same variants, states, and tokens as `Button`, and replace existing inline icon-only buttons so sizing, icon treatment, loading, and accessibility are consistent.
+- **Figma changes:** No change to `scripts/figma-export.json` or generated token files. Icon-button behavior uses the existing control-size direction (32/40/48px) and was requested for this implementation; Figma component status was not independently verified in this task.
+- **Code/token changes:** Added `src/components/ui/buttonStyles.ts` containing shared `Button`/`IconButton` variant classes, base classes, 16px `aria-hidden` icon wrapper classes, and focus-visible/pressed/disabled state helper; `Button.tsx` consumes it and re-exports `ButtonSize`/`ButtonVariant`. Added `src/components/ui/IconButton.tsx` with required `icon` and `aria-label`, optional `dropdown`, `variant` (default `primary`), `size` (default `responsive`), `loading`, and native button props (default `type="button"`). Main icon and optional trailing `chevron-down` render at 16px with a 4px (`gap-1`) gap and are hidden from assistive technology; non-dropdown buttons are exact squares (`sm` 32px, `md` 40px, `lg` 48px); dropdown buttons use `pl-2 pr-1` / `pl-3 pr-2` / `pl-4 pr-3`; responsive maps below 600px to `lg`, 600–1199px to `md`, and 1200px and above to `sm` for height and dropdown padding; loading replaces the main icon with a 16px spinner while preserving the dropdown chevron, sets `aria-busy`, and disables clicks. Replaced 40 icon-only buttons across 22 files in `ui`, `layout`, `modals`, `messaging`, and `pages`; migrated inline delete actions use `tertiary` rather than solid `danger`, and text-bearing buttons and inline links were left as native buttons.
+- **Affected components/screens:** `AlertBanner`; `Header`; `Sidebar`; eight modal close buttons; `AutomationSettingsModal`, `ChannelSettingsModal`, `ChatPanel`, `CustomerInfoPanel`, `QuickRepliesModal`; AccessKeys, Customers, Messages, Payments, Plans, and Subscriptions pages.
+- **Migration notes:** Use `IconButton` for icon-only actions and always provide `aria-label`; use `dropdown` for a trailing chevron affordance and `loading` to replace the main icon with a spinner. Use `Button` for actions with visible labels, even when they also contain an icon. Keep `size="sm"` for compact inline/table actions; otherwise omit `size` for responsive behavior.
+
+## 2026-12-29 — Button pressed ring, responsive default size, and size-prop cleanup
+
+- **Status:** Approved
+- **Reason:** Make the Button pressed state consistent with the focus-visible ring and make the default size adapt across mobile, tablet, and desktop without per-call-site overrides.
+- **Figma changes:** No change to `scripts/figma-export.json` or generated token files. The pressed-ring and responsive-default behavior was requested for this implementation; Figma frame status was not independently verified in this task.
+- **Code changes:** Updated `src/components/ui/Button.tsx` so enabled, non-loading buttons apply the same 1px `--color-background-surface` + 3px `--color-focus-ring` ring on `:active` while keeping the variant's pressed background color. Added `size="responsive"` and made it the default: below 600px uses `lg` styles, 600–1199px uses `md` styles, and 1200px and above uses `sm` styles via `min-[600px]:` and `min-[1200px]:` classes for height, horizontal padding (including the `trailingIcon` right-padding rule), and label text style (`Button Large` below 600px, `Button` from 600px upward). `sm`, `md`, and `lg` remain explicit fixed-size overrides. Removed redundant `size="md"` props from `LoginScreen`, `KeyDeliveryModal` (3 buttons), `SettingsPage`, `CustomersPage`, and `PlansPage`.
+- **Affected components/screens:** Button; Login screen; Key Delivery modal; Settings, Customers, and Plans page primary actions. Fixed `size="sm"` was kept for compact inline table actions: `AccessKeysPage` Revoke, `PaymentsPage` Confirm, and `CustomersPage` Renew.
+- **Migration notes:** Omit `size` for the responsive default. Pass explicit `sm`, `md`, or `lg` only when an action needs a fixed size. Icons continue to use `leadingIcon` / `trailingIcon`.
+
+## 2026-12-29 — 4px spacing scale, 171-variable export, and Button icon slots
+
+- **Status:** Approved
+- **Reason:** Adopt the updated Figma 4px spacing scale and explicit Button icon slots so icon placement, spacing, and loading behavior are consistent.
+- **Figma changes:** Spacing variables moved to a 4px base scale (`space/1` = 4px; 14 spacing tokens from `space/0` through `space/24`), increasing the Dimensions collection from 69 to 72 variables and the total export from 168 to 171 variables. Button adds optional leading/trailing 16px icons with a 4px gap and size-specific padding (`sm` 12px left / 12px right or 8px right with a trailing icon; `md` 16px / 16px or 12px; `lg` 20px / 20px or 16px).
+- **Code/token changes:** Updated `scripts/sync-figma-tokens.mjs` baseline expectations to 72 Dimensions / 171 total variables and regenerated `src/styles/tokens.css`, `src/styles/tokens.meta.js`, and `src/styles/typography.css`. Updated `src/components/ui/Button.tsx` with optional `leadingIcon` and `trailingIcon` React nodes rendered at 16px in the current text color with `aria-hidden`, `gap-1`, reduced right padding when `trailingIcon` is present, and a loading spinner that replaces `leadingIcon` while keeping `trailingIcon`. Moved existing Button icon children to `leadingIcon` in `KeyDeliveryModal`, `SettingsPage`, `CustomersPage`, and `PlansPage`.
+- **Affected components/screens:** Token foundation; Button; Key Delivery modal; Settings, Customers, and Plans page primary actions.
+- **Migration notes:** Pass icons through `leadingIcon` or `trailingIcon` instead of as Button children. Spacing token names follow the 4px scale and old pixel assumptions no longer apply (`space/7` was removed; `space/1`, `space/3`, `space/5`, `space/14`, `space/16`, `space/20`, and `space/24` were added/renumbered).
+
 ## 2026-12-28 — Teal primary color and Figma export sync
 
 - **Status:** Approved

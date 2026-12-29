@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "../ui/Button";
+import { IconButton } from "../ui/IconButton";
 import { api } from "../../services/api";
 import type { AccessKeyItem } from "../../types";
 
@@ -45,9 +46,12 @@ export function EditKeyModal({ accessKey, onClose, onSuccess, onError }: EditKey
           <h3 className="font-bold text-lg">
             Edit Key #{accessKey.id} (Outline #{accessKey.outlineKeyId})
           </h3>
-          <button onClick={onClose} aria-label="Close">
-            <X size={21} />
-          </button>
+          <IconButton
+            variant="tertiary"
+            icon={<X />}
+            aria-label="Close"
+            onClick={onClose}
+          />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">

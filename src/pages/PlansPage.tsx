@@ -5,6 +5,7 @@ import type { PlanItem } from "../types";
 import { filterBySearch } from "../utils/format";
 import { LoadingCard } from "../components/ui/LoadingCard";
 import { Button } from "../components/ui/Button";
+import { IconButton } from "../components/ui/IconButton";
 import { PlanModal } from "../components/modals/PlanModal";
 
 interface PlansPageProps {
@@ -71,13 +72,13 @@ export default function PlansPage({ search, onNotice, onError, onAuthError }: Pl
         <h3 className="font-semibold text-slate-800">Subscription Plans</h3>
         <Button
           variant="primary"
-          size="md"
           onClick={() => {
             onError("");
             setModal({ mode: "create" });
           }}
+          leadingIcon={<Plus size={16} />}
         >
-          <Plus size={18} /> Create Plan
+          Create Plan
         </Button>
       </div>
 
@@ -87,26 +88,26 @@ export default function PlansPage({ search, onNotice, onError, onAuthError }: Pl
             <div className="flex items-start justify-between gap-2">
               <Package className="text-[var(--color-text-link)]" size={28} />
               <div className="flex items-center gap-2">
-                <button
+                <IconButton
+                  variant="tertiary"
+                  size="sm"
+                  icon={<Pencil />}
                   onClick={() => {
                     onError("");
                     setModal({ mode: "edit", plan });
                   }}
                   title="Edit plan"
                   aria-label={`Edit ${plan.name}`}
-                  className="p-1.5 rounded-lg text-gray-500 hover:text-[var(--color-text-link)] hover:bg-[var(--color-action-primary-subtle)] transition"
-                >
-                  <Pencil size={16} />
-                </button>
-                <button
+                />
+                <IconButton
+                  variant="tertiary"
+                  size="sm"
+                  icon={<Trash2 />}
                   onClick={() => handleDelete(plan)}
                   disabled={deletingId === plan.id}
                   title="Delete plan"
                   aria-label={`Delete ${plan.name}`}
-                  className="p-1.5 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 disabled:opacity-50 transition"
-                >
-                  <Trash2 size={16} />
-                </button>
+                />
               </div>
             </div>
 

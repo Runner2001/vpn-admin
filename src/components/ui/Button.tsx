@@ -1,23 +1,45 @@
 import { useSyncExternalStore } from "react";
 import type React from "react";
 import { Loader2 } from "lucide-react";
+import {
+  BUTTON_BASE_CLASSES,
+  BUTTON_ICON_CLASSES,
+  BUTTON_VARIANT_CLASSES,
+  getButtonStateClasses,
+  type ButtonSize,
+  type ButtonVariant,
+} from "./buttonStyles";
 
-export type ButtonVariant = "primary" | "secondary" | "tertiary" | "danger";
-export type ButtonSize = "sm" | "md" | "lg";
+export type { ButtonSize, ButtonVariant } from "./buttonStyles";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
+  leadingIcon?: React.ReactNode;
+  trailingIcon?: React.ReactNode;
 }
 
-const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "h-[32px] px-[16px]",
-  md: "h-[40px] px-[16px]",
-  lg: "h-[48px] px-[24px]",
+const SIZE_CLASSES: Record<
+  ButtonSize,
+  { height: string; pl: string; pr: string; prWithTrailingIcon: string }
+> = {
+  responsive: {
+    height: "h-[48px] min-[600px]:h-[40px] min-[1200px]:h-[32px]",
+    pl: "pl-5 min-[600px]:pl-4 min-[1200px]:pl-3",
+    pr: "pr-5 min-[600px]:pr-4 min-[1200px]:pr-3",
+    prWithTrailingIcon: "pr-4 min-[600px]:pr-3 min-[1200px]:pr-2",
+  },
+  sm: { height: "h-[32px]", pl: "pl-3", pr: "pr-3", prWithTrailingIcon: "pr-2" },
+  md: { height: "h-[40px]", pl: "pl-4", pr: "pr-4", prWithTrailingIcon: "pr-3" },
+  lg: { height: "h-[48px]", pl: "pl-5", pr: "pr-5", prWithTrailingIcon: "pr-4" },
 };
 
 const TYPOGRAPHY_CLASSES: Record<ButtonSize, { english: string; myanmar: string }> = {
+  responsive: {
+    english: "font-ds-english text-ds-english-button-large min-[600px]:text-ds-english-button",
+    myanmar: "font-ds-myanmar text-ds-myanmar-button-large min-[600px]:text-ds-myanmar-button",
+  },
   sm: {
     english: "font-ds-english text-ds-english-button",
     myanmar: "font-ds-myanmar text-ds-myanmar-button",
@@ -30,36 +52,6 @@ const TYPOGRAPHY_CLASSES: Record<ButtonSize, { english: string; myanmar: string 
     english: "font-ds-english text-ds-english-button-large",
     myanmar: "font-ds-myanmar text-ds-myanmar-button-large",
   },
-};
-
-const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: [
-    "bg-[var(--color-action-primary-default)] text-[var(--color-action-primary-foreground)]",
-    "border border-[var(--color-action-primary-hover)]",
-    "hover:bg-[var(--color-action-primary-hover)]",
-    "active:bg-[var(--color-action-primary-hover)]",
-    "disabled:bg-[var(--color-background-disabled)] disabled:text-[var(--color-text-disabled)] disabled:border-[var(--color-border-default)]",
-  ].join(" "),
-  secondary: [
-    "bg-[var(--color-background-surface)] text-[var(--color-text-primary)]",
-    "border border-[var(--color-border-strong)]",
-    "hover:bg-[var(--color-background-surface-muted)]",
-    "active:bg-[var(--color-background-surface-strong)]",
-    "disabled:bg-[var(--color-background-disabled)] disabled:text-[var(--color-text-disabled)] disabled:border-[var(--color-border-default)]",
-  ].join(" "),
-  tertiary: [
-    "bg-transparent text-[var(--color-text-primary)] border border-transparent",
-    "hover:bg-[var(--color-background-surface-strong)]",
-    "active:bg-[var(--color-background-surface-strong)]",
-    "disabled:bg-transparent disabled:text-[var(--color-text-disabled)] disabled:border-transparent",
-  ].join(" "),
-  danger: [
-    "bg-[var(--color-action-destructive-default)] text-[var(--color-action-destructive-foreground)]",
-    "border border-[var(--color-action-destructive-hover)]",
-    "hover:bg-[var(--color-action-destructive-hover)]",
-    "active:bg-[var(--color-action-destructive-hover)]",
-    "disabled:bg-[var(--color-background-disabled)] disabled:text-[var(--color-text-disabled)] disabled:border-[var(--color-border-default)]",
-  ].join(" "),
 };
 
 function subscribeToDocumentLanguage(onChange: () => void) {
@@ -86,17 +78,30 @@ function isMyanmarLanguage(lang: string | undefined) {
   return Boolean(lang && lang.trim().toLowerCase().startsWith("my"));
 }
 
+function ButtonIcon({ children }: { children: React.ReactNode }) {
+  return (
+    <span aria-hidden="true" className={BUTTON_ICON_CLASSES}>
+      {children}
+    </span>
+  );
+}
+
 /**
  * Flat design-system Button matching Figma `04 — Components`
  * (`Button/Primary`, `Secondary`, `Tertiary`, `Danger`).
  *
  * Labels use the generated English/Button and English/Button Large text styles,
  * or their Myanmar counterparts when `lang` (or the document language) is `my`.
+ * Optional leading/trailing icons render at 16px in the button text color.
+ * The default `responsive` size uses lg below 600px, md at 600–1199px, and sm
+ * at 1200px and above; `sm`, `md`, and `lg` remain available as fixed sizes.
  */
 export function Button({
   variant = "primary",
-  size = "md",
+  size = "responsive",
   loading = false,
+  leadingIcon,
+  trailingIcon,
   disabled,
   type = "button",
   lang,
@@ -111,7 +116,13 @@ export function Button({
   );
   const isMyanmar = isMyanmarLanguage(lang ?? documentLanguage);
   const typography = TYPOGRAPHY_CLASSES[size];
+  const sizeClasses = SIZE_CLASSES[size];
   const isDisabled = Boolean(disabled || loading);
+  const resolvedLeadingIcon = loading ? (
+    <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+  ) : (
+    leadingIcon
+  );
 
   return (
     <button
@@ -120,21 +131,23 @@ export function Button({
       disabled={isDisabled}
       aria-busy={loading || undefined}
       className={[
-        "inline-flex items-center justify-center gap-[8px] rounded-[4px] transition-colors select-none",
-        "focus:outline-none focus-visible:[box-shadow:0_0_0_1px_var(--color-background-surface),0_0_0_3px_var(--color-focus-ring)]",
-        "disabled:cursor-not-allowed",
+        BUTTON_BASE_CLASSES,
+        getButtonStateClasses(Boolean(isDisabled)),
         "font-ds-semibold",
-        SIZE_CLASSES[size],
+        sizeClasses.height,
+        sizeClasses.pl,
+        trailingIcon ? sizeClasses.prWithTrailingIcon : sizeClasses.pr,
         isMyanmar ? typography.myanmar : typography.english,
-        VARIANT_CLASSES[variant],
+        BUTTON_VARIANT_CLASSES[variant],
         className,
       ]
         .filter(Boolean)
         .join(" ")}
       {...props}
     >
-      {loading && <Loader2 size={16} className="animate-spin shrink-0" aria-hidden="true" />}
+      {resolvedLeadingIcon ? <ButtonIcon>{resolvedLeadingIcon}</ButtonIcon> : null}
       {children}
+      {trailingIcon ? <ButtonIcon>{trailingIcon}</ButtonIcon> : null}
     </button>
   );
 }

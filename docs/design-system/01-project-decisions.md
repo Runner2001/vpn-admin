@@ -9,7 +9,7 @@ Create a consistent, maintainable design system for the VPN Dashboard. The syste
 Use this flow:
 
 1. **Figma** is the canonical source for approved design intent and visual token values.
-2. **The machine-generated Figma export** at `scripts/figma-export.json` is the checked-in snapshot input (currently 168 variables, 22 text styles, and 1 effect style).
+2. **The machine-generated Figma export** at `scripts/figma-export.json` is the checked-in snapshot input (currently 171 variables, 22 text styles, and 1 effect style).
 3. **Generated or synchronized CSS custom properties** are the code representation of approved token values, generated into `src/styles/tokens.css` and `src/styles/typography.css`.
 4. **Tailwind CSS v3 theme mapping** exposes those tokens to utility classes and components.
 5. **React components** consume the token-backed styles.

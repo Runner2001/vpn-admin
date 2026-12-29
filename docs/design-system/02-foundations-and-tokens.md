@@ -77,7 +77,7 @@ The `Button/Focus` focus-ring effect style is exported outside the variable coll
 |---|---|
 | `Button/Focus` | `--shadow-button-focus` |
 
-The flat 4px-radius Button component implements its focus-visible ring with the semantic `--color-background-surface` and `--color-focus-ring` tokens; see `component-inventory.md` for the verified implementation status.
+The flat 4px-radius Button and IconButton components implement their focus-visible ring with the semantic `--color-background-surface` and `--color-focus-ring` tokens; see `component-inventory.md` for the verified implementation status.
 
 ## Dimensions collection
 
@@ -85,21 +85,24 @@ Figma collection: **Dimensions**, one mode: `Value`.
 
 ### Spacing
 
-User-selected base scale: **8px**.
+User-selected base scale: **4px**.
 
 | Token | Value |
 |---|---:|
 | `space/0` | 0 |
-| `space/1` | 8 |
-| `space/2` | 16 |
-| `space/3` | 24 |
-| `space/4` | 32 |
-| `space/5` | 40 |
-| `space/6` | 48 |
-| `space/7` | 56 |
-| `space/8` | 64 |
-| `space/10` | 80 |
-| `space/12` | 96 |
+| `space/1` | 4 |
+| `space/2` | 8 |
+| `space/3` | 12 |
+| `space/4` | 16 |
+| `space/5` | 20 |
+| `space/6` | 24 |
+| `space/8` | 32 |
+| `space/10` | 40 |
+| `space/12` | 48 |
+| `space/14` | 56 |
+| `space/16` | 64 |
+| `space/20` | 80 |
+| `space/24` | 96 |
 
 ### Radius
 
@@ -138,8 +141,8 @@ User-selected range: **0.5px–3px**, in 0.5px increments.
 
 ## Figma validation status
 
-The primitive and semantic color collections were created and checked. Semantic aliases point to primitive variables. The Dimensions collection currently contains 69 variables, including spacing, radius, borders, controls, icons, containers, layout, breakpoints, and grid values.
+The primitive and semantic color collections were created and checked. Semantic aliases point to primitive variables. The Dimensions collection currently contains 72 variables, including 4px-scale spacing, radius, borders, controls, icons, containers, layout, breakpoints, and grid values.
 
-The current export on 2026-12-28 confirmed 3 local collections and **168 variables** (44 + 55 + 69). `src/styles/tokens.css` contains 164 CSS custom properties for those variables plus one `--shadow-button-focus` property for the effect style; the four breakpoint variables are literal values in `src/styles/tokens.meta.js` and are not emitted as CSS custom properties. The **22 text styles** are exported separately into `src/styles/typography.css` and are not counted as variables.
+The current export on 2026-12-29 confirmed 3 local collections and **171 variables** (44 + 55 + 72). `src/styles/tokens.css` contains 167 CSS custom properties for those variables plus one `--shadow-button-focus` property for the effect style; the four breakpoint variables are literal values in `src/styles/tokens.meta.js` and are not emitted as CSS custom properties. The **22 text styles** are exported separately into `src/styles/typography.css` and are not counted as variables.
 
 Do not recreate these collections. Inspect and update existing variables if changes are needed, then refresh the snapshot and run `npm run tokens:sync` as documented in `token-sync.md`.

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "../ui/Button";
+import { IconButton } from "../ui/IconButton";
 import { api } from "../../services/api";
 import type { CustomerItem, PlanItem, ServerItem } from "../../types";
 
@@ -124,9 +125,12 @@ export function CustomerModal({
           <h3 className="font-bold text-lg">
             {mode === "renew" && renewTarget ? `Renew: ${renewTarget.full_name}` : "Add Customer"}
           </h3>
-          <button onClick={onClose} aria-label="Close">
-            <X size={21} />
-          </button>
+          <IconButton
+            variant="tertiary"
+            icon={<X />}
+            aria-label="Close"
+            onClick={onClose}
+          />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">

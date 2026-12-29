@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Copy, X } from "lucide-react";
 import { Button } from "../ui/Button";
+import { IconButton } from "../ui/IconButton";
 import type { KeyDelivery } from "../../types";
 import { copyToClipboard } from "../../utils/format";
 
@@ -40,9 +41,12 @@ export function KeyDeliveryModal({
               ? "Renewal confirmed"
               : "Payment confirmed: access key created"}
           </h3>
-          <button onClick={onClose} aria-label="Close">
-            <X size={21} />
-          </button>
+          <IconButton
+            variant="tertiary"
+            icon={<X />}
+            aria-label="Close"
+            onClick={onClose}
+          />
         </div>
 
         <p className="text-sm text-slate-600 mb-1">
@@ -77,8 +81,12 @@ export function KeyDeliveryModal({
                 onFocus={(e) => e.currentTarget.select()}
                 className="flex-1 border rounded-lg px-3 py-2 text-sm font-mono bg-slate-50"
               />
-              <Button variant="primary" size="md" onClick={handleCopy} className="shrink-0">
-                <Copy size={16} />
+              <Button
+                variant="primary"
+                onClick={handleCopy}
+                className="shrink-0"
+                leadingIcon={<Copy size={16} />}
+              >
                 {copyState === "copied" ? "Copied!" : "Copy"}
               </Button>
             </div>
@@ -111,7 +119,7 @@ export function KeyDeliveryModal({
                 onFocus={(e) => e.currentTarget.select()}
                 className="flex-1 border rounded-lg px-3 py-2 text-sm font-mono bg-slate-50"
               />
-              <Button variant="secondary" size="md" onClick={handleCopyUsage} className="shrink-0">
+              <Button variant="secondary" onClick={handleCopyUsage} className="shrink-0">
                 Copy
               </Button>
             </div>
@@ -121,7 +129,7 @@ export function KeyDeliveryModal({
           </div>
         )}
 
-        <Button variant="secondary" size="md" onClick={onClose} className="mt-5 w-full">
+        <Button variant="secondary" onClick={onClose} className="mt-5 w-full">
           Close
         </Button>
       </div>

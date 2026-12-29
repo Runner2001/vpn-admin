@@ -8,6 +8,7 @@ import { UsageCell } from "../components/ui/UsageCell";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { LoadingCard } from "../components/ui/LoadingCard";
 import { Button } from "../components/ui/Button";
+import { IconButton } from "../components/ui/IconButton";
 import { EditKeyModal } from "../components/modals/EditKeyModal";
 
 interface AccessKeysPageProps {
@@ -180,17 +181,17 @@ export default function AccessKeysPage({
           <div key={`act-${k.id}`} className="flex items-center gap-3">
             {k.status === "Active" && (
               <>
-                <button
+                <IconButton
+                  variant="tertiary"
+                  size="sm"
+                  icon={<Pencil />}
                   onClick={() => {
                     onError("");
                     setEditTarget(k);
                   }}
                   title="Edit key"
                   aria-label={`Edit key #${k.id}`}
-                  className="text-gray-500 hover:text-[var(--color-text-link)]"
-                >
-                  <Pencil size={15} />
-                </button>
+                />
                 <Button
                   variant="danger"
                   size="sm"
@@ -200,15 +201,15 @@ export default function AccessKeysPage({
                 </Button>
               </>
             )}
-            <button
+            <IconButton
+              variant="tertiary"
+              size="sm"
+              icon={<Trash2 />}
               onClick={() => handleDelete(k)}
               disabled={deletingId === k.id}
               title="Delete key"
               aria-label={`Delete key #${k.id}`}
-              className="text-gray-500 hover:text-red-600 disabled:opacity-50"
-            >
-              <Trash2 size={15} />
-            </button>
+            />
           </div>,
         ])}
       />

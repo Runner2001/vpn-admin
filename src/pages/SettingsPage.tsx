@@ -96,14 +96,14 @@ export default function SettingsPage({
           </div>
           <Button
             variant="primary"
-            size="md"
             onClick={() => {
               onError("");
               setServerModal({ mode: "add" });
             }}
             className="shrink-0"
+            leadingIcon={<Plus size={16} />}
           >
-            <Plus size={18} /> Add Server
+            Add Server
           </Button>
         </div>
 

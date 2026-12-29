@@ -55,7 +55,7 @@ The `03 — Typography` page contains **22 styles**: 11 English and 11 Myanmar. 
 - All styles have 100% line height and zero letter spacing. The English and Myanmar Button styles encode zero letter spacing as `0%` in the export.
 - The earlier mismatch where Myanmar styles used `Myanmar Sans Pro` is resolved in the export. Do not reintroduce that font.
 
-The 22 text styles are exported into a separate generated artifact, `src/styles/typography.css`, and are not part of the 168-variable count. The snapshot is refreshed and regenerated using the workflow in `token-sync.md`.
+The 22 text styles are exported into a separate generated artifact, `src/styles/typography.css`, and are not part of the 171-variable count. The snapshot is refreshed and regenerated using the workflow in `token-sync.md`.
 
 ## Vertical trim status
 

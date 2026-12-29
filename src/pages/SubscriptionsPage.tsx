@@ -6,6 +6,7 @@ import { filterBySearch } from "../utils/format";
 import { Table } from "../components/ui/Table";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { LoadingCard } from "../components/ui/LoadingCard";
+import { IconButton } from "../components/ui/IconButton";
 import { EditSubscriptionModal } from "../components/modals/EditSubscriptionModal";
 
 interface SubscriptionsPageProps {
@@ -84,26 +85,26 @@ export default function SubscriptionsPage({
           s.expiryDate,
           <StatusBadge key={s.id} status={s.status} />,
           <div key={`act-${s.id}`} className="flex items-center gap-3">
-            <button
+            <IconButton
+              variant="tertiary"
+              size="sm"
+              icon={<Pencil />}
               onClick={() => {
                 onError("");
                 setEditTarget(s);
               }}
               title="Edit subscription"
               aria-label={`Edit subscription #${s.id}`}
-              className="text-gray-500 hover:text-[var(--color-text-link)]"
-            >
-              <Pencil size={15} />
-            </button>
-            <button
+            />
+            <IconButton
+              variant="tertiary"
+              size="sm"
+              icon={<Trash2 />}
               onClick={() => handleDelete(s)}
               disabled={deletingId === s.id}
               title="Delete subscription"
               aria-label={`Delete subscription #${s.id}`}
-              className="text-gray-500 hover:text-red-600 disabled:opacity-50"
-            >
-              <Trash2 size={15} />
-            </button>
+            />
           </div>,
         ])}
       />

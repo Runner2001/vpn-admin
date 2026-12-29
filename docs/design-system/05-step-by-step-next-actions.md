@@ -90,7 +90,7 @@ On `04 — Components`, `Button` is the first implemented component (see `compon
 - Text fields
 - Selects
 - Checkboxes and radio controls
-- Icon buttons
+- Icon buttons (implemented in code as `IconButton`; see `component-inventory.md`)
 - Cards
 - Dialogs
 - Tabs
@@ -118,17 +118,19 @@ Use real VPN Dashboard workflows as examples, but do not expose secrets, credent
 On `06 — Documentation`, describe the handoff from Figma to code.
 
 Current code files:
-- `scripts/figma-export.json` — current machine-generated Figma export input (168 variables, 22 text styles, 1 effect style).
+- `scripts/figma-export.json` — current machine-generated Figma export input (171 variables, 22 text styles, 1 effect style).
 - `src/styles/tokens.css` — generated CSS custom properties and effect shadow from the Figma export (do not hand-edit).
 - `src/styles/typography.css` — generated separate text-style metadata for the 22 text styles (do not hand-edit).
 - `src/styles/tokens.meta.js` — generated Tailwind v3 theme maps and literal breakpoints (do not hand-edit).
 - `tailwind.config.js` — imports the generated theme maps while remaining on Tailwind v3.
 - `src/index.css` — imports generated styles and uses semantic global tokens.
 - `scripts/sync-figma-tokens.mjs` / `scripts/figma-export-plugin/` — sync/check generator and read-only Figma export workflow; see `token-sync.md`.
-- `src/components/ui/Button.tsx` — first shared React component using generated semantic tokens and English/Myanmar Button text styles; see `component-inventory.md` for status.
+- `src/components/ui/Button.tsx` — shared text/action button using generated semantic tokens and English/Myanmar Button text styles; see `component-inventory.md` for status.
+- `src/components/ui/IconButton.tsx` — shared icon-only button with required `icon`/`aria-label`, optional `dropdown`, responsive/fixed sizes, and loading spinner; shares variant and state classes with `Button` via `src/components/ui/buttonStyles.ts`; see `component-inventory.md` for status.
+- `src/components/ui/buttonStyles.ts` — shared Button/IconButton variant, base, icon-wrapper, and focus-visible/pressed/disabled state classes.
 - `token-audit.md` — historical component palette audit and unresolved legacy `src/App.css` references.
 
-`Button` exists as a shared component; other shared React components remain to be built. Consume semantic tokens rather than arbitrary colors and dimensions. Before changing UI files, inspect the current repository state and run `npm run tokens:check`; do not overwrite existing styles or configuration blindly.
+`Button` and `IconButton` exist as shared components; other shared React components remain to be built. Consume semantic tokens rather than arbitrary colors and dimensions. Before changing UI files, inspect the current repository state and run `npm run tokens:check`; do not overwrite existing styles or configuration blindly.
 
 ## Step 11 — Implement a small pilot
 

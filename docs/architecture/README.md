@@ -5,4 +5,4 @@ Record the verified architecture only after inspecting the repository and deploy
 ## Verified references
 
 - `messaging-inbox-and-automation.md` — social messaging inbox, Telegram Business integration, bilingual FAQ automation, AI prompts/drafts, security, and tests.
-- `design-token-pipeline.md` — Figma design-token export/sync workflow from `scripts/figma-export.json` (168 variables, 22 text styles, 1 effect style), generated CSS/typography/Tailwind v3 artifacts, teal primary, Button status, and frontend foundation migration.
+- `design-token-pipeline.md` — Figma design-token export/sync workflow from `scripts/figma-export.json` (171 variables, 22 text styles, 1 effect style), generated CSS/typography/Tailwind v3 artifacts, teal primary, 4px spacing scale, Button/IconButton status, and frontend foundation migration.

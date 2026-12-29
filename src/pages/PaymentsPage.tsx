@@ -7,6 +7,7 @@ import { Table } from "../components/ui/Table";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { LoadingCard } from "../components/ui/LoadingCard";
 import { Button } from "../components/ui/Button";
+import { IconButton } from "../components/ui/IconButton";
 import { KeyDeliveryModal } from "../components/modals/KeyDeliveryModal";
 import { EditPaymentModal } from "../components/modals/EditPaymentModal";
 
@@ -144,26 +145,26 @@ export default function PaymentsPage({
                 {confirmingId === p.id ? "Confirming..." : "Confirm"}
               </Button>
             )}
-            <button
+            <IconButton
+              variant="tertiary"
+              size="sm"
+              icon={<Pencil />}
               onClick={() => {
                 onError("");
                 setEditTarget(p);
               }}
               title="Edit payment"
               aria-label={`Edit payment #${p.id}`}
-              className="text-gray-500 hover:text-[var(--color-text-link)]"
-            >
-              <Pencil size={15} />
-            </button>
-            <button
+            />
+            <IconButton
+              variant="tertiary"
+              size="sm"
+              icon={<Trash2 />}
               onClick={() => handleDelete(p)}
               disabled={deletingId === p.id}
               title="Delete payment"
               aria-label={`Delete payment #${p.id}`}
-              className="text-gray-500 hover:text-red-600 disabled:opacity-50"
-            >
-              <Trash2 size={15} />
-            </button>
+            />
           </div>,
         ])}
       />

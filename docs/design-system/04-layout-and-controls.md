@@ -66,7 +66,7 @@ The visible control may be smaller than its hit region. Ensure the interactive t
 | `size/icon/xl` | 40px |
 | `size/icon/2xl` | 48px |
 
-Use 20px and 24px as common dashboard icon sizes; choose based on density and visual hierarchy. Use consistent icon stroke weight and avoid mixing unrelated icon styles.
+Use 20px and 24px as common dashboard icon sizes; choose based on density and visual hierarchy. Design-system `Button` and `IconButton` icons use the 16px `size/icon/xs` value. Use consistent icon stroke weight and avoid mixing unrelated icon styles.
 
 ## Container sizes already captured
 
@@ -91,7 +91,9 @@ Do not silently replace the current 80px header with 64px. The 64px value is a r
 
 ## Existing app audit notes
 
-`Button` is now implemented as `src/components/ui/Button.tsx` (32/40/48px heights, 16/16/24px horizontal padding, 8px gap, 4px radius) and is used across auth, page actions, and modals; see `component-inventory.md` for verified status and known gaps.
+`Button` is now implemented as `src/components/ui/Button.tsx` (4px gap, 4px radius, optional 16px leading/trailing icons) with a responsive default size: below 600px uses `lg` (48px height, 20px horizontal padding, 16px right with trailing icon, Button Large text), 600–1199px uses `md` (40px, 16px/16px or 12px right, Button text), and 1200px and above uses `sm` (32px, 12px/12px or 8px right, Button text). Explicit `sm`, `md`, and `lg` remain fixed-size overrides. Enabled, non-loading pressed buttons show the same `--color-background-surface` + `--color-focus-ring` ring as focus-visible while keeping the variant pressed background. It is used across auth, page actions, and modals; see `component-inventory.md` for verified status and known gaps.
+
+`IconButton` is implemented as `src/components/ui/IconButton.tsx` and shares `Button` variants and state styles via `src/components/ui/buttonStyles.ts`. It requires an `icon` and an `aria-label`, renders the icon (and a trailing `chevron-down` when `dropdown` is set) at 16px with a 4px (`gap-1`) gap in an `aria-hidden` wrapper, and forwards native button attributes with default `type="button"`. Non-dropdown buttons are exact squares: `sm` 32px (`px-2`), `md` 40px (`px-3`), `lg` 48px (`px-4`). With `dropdown`, height matches the size and padding is `sm` `pl-2 pr-1`, `md` `pl-3 pr-2`, `lg` `pl-4 pr-3`. The default responsive size maps `lg` below 600px, `md` at 600–1199px, and `sm` at 1200px and above; `loading` replaces the main icon with a 16px spinner, keeps any dropdown chevron, sets `aria-busy`, and disables clicks. Enabled non-loading pressed and focus-visible states share the `--color-background-surface` + `--color-focus-ring` ring with `Button`. It is used for icon-only actions in UI, layout, modals, messaging, and pages; text-bearing actions remain `Button` or native buttons.
 
 The current app still has repeated inline Tailwind styles and inconsistent control patterns. Remaining shared components and accessibility improvements include:
 - Form field, input, select, textarea

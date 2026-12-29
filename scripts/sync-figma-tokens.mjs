@@ -37,11 +37,11 @@ const DEFAULT_FILE_KEY = "bmaIkylfvVZOvSIjeLE3Cj";
 const EXPECTED_COLLECTIONS = [
   { name: "Primitives — Color", mode: "Value", expectedCount: 44 },
   { name: "Semantic — Color", mode: "Light", expectedCount: 55 },
-  { name: "Dimensions", mode: "Value", expectedCount: 69 },
+  { name: "Dimensions", mode: "Value", expectedCount: 72 },
 ];
 
 const EXPECTED_TEXT_STYLE_COUNT = 22;
-const EXPECTED_TOTAL_VARIABLES = 168;
+const EXPECTED_TOTAL_VARIABLES = 171;
 
 const FONT_WEIGHT_BY_STYLE = {
   thin: 100,

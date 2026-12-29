@@ -8,6 +8,7 @@ import {
   updateQuickReply,
 } from "../../services/messaging";
 import { AlertBanner } from "../ui/AlertBanner";
+import { IconButton } from "../ui/IconButton";
 
 interface QuickRepliesModalProps {
   quickReplies: QuickReply[];
@@ -116,9 +117,12 @@ export function QuickRepliesModal({
               Create your own reusable answers for common VPN questions.
             </p>
           </div>
-          <button onClick={onClose} aria-label="Close quick replies">
-            <X size={21} />
-          </button>
+          <IconButton
+            variant="tertiary"
+            icon={<X />}
+            aria-label="Close quick replies"
+            onClick={onClose}
+          />
         </div>
 
         <div className="mb-4 space-y-2">
@@ -158,7 +162,10 @@ export function QuickRepliesModal({
                         >
                           {reply.enabled ? "Enabled" : "Disabled"}
                         </button>
-                        <button
+                        <IconButton
+                          variant="tertiary"
+                          size="sm"
+                          icon={<Pencil />}
                           onClick={() => {
                             clearFeedback();
                             setEditingId(reply.id);
@@ -171,18 +178,15 @@ export function QuickRepliesModal({
                           }}
                           title="Edit quick reply"
                           aria-label={`Edit ${reply.title}`}
-                          className="p-1 text-slate-400 hover:text-[var(--color-text-link)]"
-                        >
-                          <Pencil size={14} />
-                        </button>
-                        <button
+                        />
+                        <IconButton
+                          variant="tertiary"
+                          size="sm"
+                          icon={<Trash2 />}
                           onClick={() => void handleDelete(reply)}
                           title="Delete quick reply"
                           aria-label={`Delete ${reply.title}`}
-                          className="p-1 text-slate-400 hover:text-red-600"
-                        >
-                          <Trash2 size={14} />
-                        </button>
+                        />
                       </div>
                     </div>
                     <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-xs text-slate-500">

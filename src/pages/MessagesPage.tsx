@@ -38,6 +38,7 @@ import {
 } from "../services/messaging";
 import { LoadingCard } from "../components/ui/LoadingCard";
 import { AlertBanner } from "../components/ui/AlertBanner";
+import { IconButton } from "../components/ui/IconButton";
 import { ConversationList } from "../components/messaging/ConversationList";
 import { ChatPanel } from "../components/messaging/ChatPanel";
 import { CustomerInfoPanel } from "../components/messaging/CustomerInfoPanel";
@@ -398,14 +399,14 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
             <Settings2 size={14} />
             AI &amp; Automation
           </button>
-          <button
+          <IconButton
+            variant="secondary"
+            size="sm"
+            icon={<RefreshCw className={channelsLoading ? "animate-spin" : ""} />}
             onClick={() => void refreshChannelsInfo()}
             title="Refresh channel status"
             aria-label="Refresh channel status"
-            className="rounded-lg border bg-white p-2 text-slate-600 hover:bg-gray-50"
-          >
-            <RefreshCw size={14} className={channelsLoading ? "animate-spin" : ""} />
-          </button>
+          />
         </div>
       </div>
 

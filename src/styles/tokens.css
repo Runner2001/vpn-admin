@@ -108,7 +108,7 @@
   --color-text-primary: var(--color-primitive-slate-800);
   --color-text-secondary: var(--color-primitive-slate-600);
   --color-text-subtle: var(--color-primitive-slate-400);
-  /* Dimensions · mode: Value · 69 variables (65 CSS custom properties) */
+  /* Dimensions · mode: Value · 72 variables (68 CSS custom properties) */
   --border-width-0-5: 0.5px;
   --border-width-1: 1px;
   --border-width-1-5: 1.5px;
@@ -164,16 +164,19 @@
   --size-layout-app-bar-standard: 64px;
   --size-layout-header-shell-current: 80px;
   --space-0: 0px;
-  --space-1: 8px;
-  --space-10: 80px;
-  --space-12: 96px;
-  --space-2: 16px;
-  --space-3: 24px;
-  --space-4: 32px;
-  --space-5: 40px;
-  --space-6: 48px;
-  --space-7: 56px;
-  --space-8: 64px;
+  --space-1: 4px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+  --space-2: 8px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
   /* Effect Styles · 1 styles */
   --shadow-button-focus: 0px 0px 0px 3px rgba(18, 170, 189, 1), 0px 0px 0px 1px rgba(255, 255, 255, 1);
 }

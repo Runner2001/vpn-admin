@@ -13,6 +13,7 @@ import {
 } from "../../services/messaging";
 import { formatDate } from "../../utils/format";
 import { StatusBadge } from "../ui/StatusBadge";
+import { IconButton } from "../ui/IconButton";
 import { ProviderIcon } from "./ProviderIcon";
 
 interface CustomerInfoPanelProps {
@@ -134,9 +135,13 @@ export function CustomerInfoPanel({
       <div className="flex items-center justify-between border-b px-4 py-3">
         <h3 className="font-semibold text-slate-800">Customer details</h3>
         {onClose && (
-          <button onClick={onClose} aria-label="Close customer details" className="text-slate-400 hover:text-slate-700">
-            <X size={18} />
-          </button>
+          <IconButton
+            variant="tertiary"
+            size="sm"
+            icon={<X />}
+            aria-label="Close customer details"
+            onClick={onClose}
+          />
         )}
       </div>
 

@@ -26,6 +26,7 @@ import type {
 } from "../../types/messaging";
 import { messagingApi, PROVIDER_LABELS } from "../../services/messaging";
 import { StatusBadge } from "../ui/StatusBadge";
+import { IconButton } from "../ui/IconButton";
 import { ProviderIcon } from "./ProviderIcon";
 
 interface ChatPanelProps {
@@ -309,13 +310,14 @@ export function ChatPanel({
     <div className="flex h-full min-h-0 flex-col bg-white">
       <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
-          <button
-            onClick={onBack}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-gray-100 lg:hidden"
+          <IconButton
+            variant="tertiary"
+            size="sm"
+            className="lg:hidden"
+            icon={<ArrowLeft />}
             aria-label="Back to conversations"
-          >
-            <ArrowLeft size={20} />
-          </button>
+            onClick={onBack}
+          />
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-800 font-semibold text-white">
             {initial}
           </div>
@@ -359,19 +361,15 @@ export function ChatPanel({
             {isResolved ? <RefreshCw size={14} /> : <Check size={14} />}
             <span className="hidden sm:inline">{isResolved ? "Reopen" : "Resolve"}</span>
           </button>
-          <button
+          <IconButton
+            variant={infoOpen ? "secondary" : "tertiary"}
+            size="sm"
+            icon={<Info />}
             onClick={onInfo}
             aria-expanded={infoOpen}
             aria-label={infoOpen ? "Hide customer details" : "Show customer details"}
-            className={`rounded-lg border p-1.5 hover:bg-gray-50 ${
-              infoOpen
-                ? "border-[var(--color-action-primary-border)] bg-[var(--color-action-primary-subtle)] text-[var(--color-text-link)]"
-                : "text-slate-600"
-            }`}
             title={infoOpen ? "Hide customer details" : "Customer details"}
-          >
-            <Info size={16} />
-          </button>
+          />
         </div>
       </div>
 
@@ -413,13 +411,14 @@ export function ChatPanel({
             <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">AI conversation summary</p>
             <p className="mt-1 whitespace-pre-wrap">{summary}</p>
           </div>
-          <button
-            onClick={() => setSummary("")}
-            className="shrink-0 text-blue-500 hover:text-blue-800"
+          <IconButton
+            variant="tertiary"
+            size="sm"
+            className="shrink-0"
+            icon={<X />}
             aria-label="Dismiss summary"
-          >
-            <X size={16} />
-          </button>
+            onClick={() => setSummary("")}
+          />
         </div>
       )}
 
@@ -518,9 +517,14 @@ export function ChatPanel({
             <Sparkles size={14} />
             AI suggestion loaded into the draft. Review or edit it before sending — nothing is sent automatically.
           </span>
-          <button onClick={() => setSuggestionLoaded(false)} aria-label="Dismiss AI suggestion notice">
-            <X size={14} />
-          </button>
+          <IconButton
+            variant="tertiary"
+            size="sm"
+            className="shrink-0"
+            icon={<X />}
+            aria-label="Dismiss AI suggestion notice"
+            onClick={() => setSuggestionLoaded(false)}
+          />
         </div>
       )}
 
@@ -537,9 +541,13 @@ export function ChatPanel({
           <div className="absolute bottom-full left-3 z-20 mb-2 max-h-64 w-80 max-w-[calc(100%-1.5rem)] overflow-y-auto rounded-xl border bg-white shadow-lg">
             <div className="flex items-center justify-between border-b px-3 py-2">
               <p className="text-xs font-semibold text-slate-700">Quick replies</p>
-              <button onClick={() => setQuickOpen(false)} aria-label="Close quick replies">
-                <X size={14} />
-              </button>
+              <IconButton
+                variant="tertiary"
+                size="sm"
+                icon={<X />}
+                aria-label="Close quick replies"
+                onClick={() => setQuickOpen(false)}
+              />
             </div>
             {enabledQuickReplies.length === 0 ? (
               <p className="p-3 text-xs text-slate-500">
@@ -620,13 +628,14 @@ export function ChatPanel({
               <span className="truncate">{attachment.fileName}</span>
               <span className="shrink-0 text-slate-400">{formatBytes(attachment.size)}</span>
             </span>
-            <button
-              onClick={() => setAttachment(null)}
-              className="shrink-0 text-slate-400 hover:text-red-600"
+            <IconButton
+              variant="tertiary"
+              size="sm"
+              className="shrink-0"
+              icon={<X />}
               aria-label="Remove attachment"
-            >
-              <X size={14} />
-            </button>
+              onClick={() => setAttachment(null)}
+            />
           </div>
         )}
 
@@ -644,7 +653,11 @@ export function ChatPanel({
           />
 
           <div className="flex shrink-0 items-center gap-2">
-            <button
+            <IconButton
+              variant={menuOpen ? "secondary" : "tertiary"}
+              size="sm"
+              className="shrink-0"
+              icon={<Menu />}
               onClick={() => {
                 setQuickOpen(false);
                 setMenuOpen((open) => !open);
@@ -653,31 +666,24 @@ export function ChatPanel({
               aria-label="Message actions"
               aria-expanded={menuOpen}
               aria-haspopup="menu"
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-black transition-colors hover:bg-gray-100 ${
-                menuOpen ? "bg-gray-100" : ""
-              }`}
-            >
-              <Menu size={24} strokeWidth={2} />
-            </button>
+            />
             <input
               ref={fileInputRef}
               type="file"
               className="hidden"
               onChange={(event) => void handleFileChange(event.target.files?.[0])}
             />
-            <button
-              onClick={() => void handleSend()}
-              disabled={sending || !apiConfigured || !canSend || (!draft.trim() && !attachment)}
+            <IconButton
+              variant="primary"
+              size="sm"
+              className="shrink-0"
+              icon={<ArrowUp />}
+              loading={sending}
+              disabled={!apiConfigured || !canSend || (!draft.trim() && !attachment)}
               title="Send message"
               aria-label="Send message"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-action-primary-default)] text-white transition-colors hover:bg-[var(--color-action-primary-hover)] disabled:cursor-not-allowed disabled:opacity-[0.56]"
-            >
-              {sending ? (
-                <RefreshCw size={18} className="animate-spin" />
-              ) : (
-                <ArrowUp size={24} strokeWidth={2} />
-              )}
-            </button>
+              onClick={() => void handleSend()}
+            />
           </div>
         </div>
         <p className="mt-2 flex items-center gap-1 text-[11px] text-slate-400">
