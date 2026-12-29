@@ -212,7 +212,7 @@ export function ConversationList({
                             </span>
                           )}
                           {unread > 0 && (
-                            <span className="rounded-full bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                            <span className="rounded-full bg-[var(--color-action-primary-default)] px-1.5 py-0.5 text-[10px] font-bold text-white">
                               {unread > 99 ? "99+" : unread}
                             </span>
                           )}

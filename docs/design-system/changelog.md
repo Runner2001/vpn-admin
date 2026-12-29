@@ -10,8 +10,8 @@ Record only approved changes. Use ISO dates (`YYYY-MM-DD`).
 - **Reason:** Align the dashboard's primary action, link, and focus colors with the approved design system and consume the current Figma export.
 - **Figma changes:** Teal primitive family added; `action/primary/*`, `focus/ring`, and `text/link` alias teal primitives (`#0097A9` primary default/link, `#007A89` hover, `#12AABD` focus ring). Blue remains for informational status.
 - **Code/token changes:** Updated `scripts/sync-figma-tokens.mjs` to consume `scripts/figma-export.json` (168 variables: 44 `Primitives — Color`, 55 `Semantic — Color`, 69 `Dimensions`; 22 text styles including English and Myanmar Button styles; 1 `Button/Focus` effect style) and regenerated `src/styles/tokens.css`, `src/styles/tokens.meta.js`, and `src/styles/typography.css`. Replaced primary action, link, and focus `blue-*` classes in `src/` with semantic teal CSS variables (`--color-action-primary-default`, `--color-action-primary-hover`, `--color-focus-ring`, `--color-text-link`).
-- **Affected components/screens:** Global token foundation; auth and page/modal primary action, link, and focus styles; informational blue retained in `StatusBadge`, `UsageCell`, and `ServerModal`.
-- **Migration notes:** Use semantic teal tokens rather than `blue-*` for primary actions, links, and focus rings. Do not treat blue as the primary color.
+- **Affected components/screens:** Global token foundation; Sidebar, auth, page, modal, and messaging primary action/link/focus styles, selected states, and primary badges including unread counts. Informational/status blue retained in `StatusBadge` (`Open`), `UsageCell` and `MonitoringPage` usage bars, `ServerModal` certificate note, `FaqBulkImport` info banner, and `ChatPanel` AI summary/suggestion notices; third-party brand sky/indigo retained for Telegram/Messenger identities.
+- **Migration notes:** Use semantic teal tokens rather than `blue-*` for primary actions, links, focus rings, and primary badges. Do not treat blue as the primary color; retain blue only for informational/status and third-party brand roles.
 
 ## 2026-12-28 — GitLab-inspired flat Button
 
