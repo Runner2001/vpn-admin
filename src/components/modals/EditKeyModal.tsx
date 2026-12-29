@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
+import { Input } from "../ui/Input";
 import { api } from "../../services/api";
 import type { AccessKeyItem } from "../../types";
 
@@ -55,37 +56,31 @@ export function EditKeyModal({ accessKey, onClose, onSuccess, onError }: EditKey
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-2">Key Name (in Outline)</label>
-            <input
-              required
-              type="text"
-              value={form.keyName}
-              onChange={(e) => setForm({ ...form, keyName: e.target.value })}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-            />
-          </div>
+          <Input
+            id="edit-key-name"
+            label="Key Name (in Outline)"
+            required
+            type="text"
+            value={form.keyName}
+            onChange={(e) => setForm({ ...form, keyName: e.target.value })}
+          />
 
-          <div>
-            <label className="block text-sm font-medium mb-2">Data Limit (GB)</label>
-            <input
-              type="number"
-              min="0"
-              step="any"
-              value={form.dataLimitGB}
-              onChange={(e) => setForm({ ...form, dataLimitGB: e.target.value })}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-            />
-            <p className="text-xs text-gray-500 mt-1">
-              Set to 0 for unlimited data. Updates the live limit on the Outline server.
-            </p>
-          </div>
+          <Input
+            id="edit-key-data-limit"
+            label="Data Limit (GB)"
+            type="number"
+            min="0"
+            step="any"
+            value={form.dataLimitGB}
+            onChange={(e) => setForm({ ...form, dataLimitGB: e.target.value })}
+            helpText="Set to 0 for unlimited data. Updates the live limit on the Outline server."
+          />
 
-          <div className="flex gap-3 pt-3">
-            <Button type="button" variant="secondary" onClick={onClose} className="flex-1">
+          <div className="flex justify-end gap-2 pt-3">
+            <Button type="button" variant="secondary" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" loading={submitting} className="flex-1">
+            <Button type="submit" variant="primary" loading={submitting}>
               {submitting ? "Updating..." : "Save Changes"}
             </Button>
           </div>

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
+import { Input } from "../ui/Input";
+import { Select } from "../ui/Select";
 import { api } from "../../services/api";
 import type { CustomerItem, PlanItem, ServerItem } from "../../types";
 
@@ -141,87 +143,78 @@ export function CustomerModal({
                 ["phone_number", "Phone Number"],
               ] as const
             ).map(([field, label]) => (
-              <div key={field}>
-                <label className="block text-sm font-medium mb-2">{label}</label>
-                <input
-                  required
-                  type="text"
-                  value={form[field]}
-                  onChange={(e) => setForm({ ...form, [field]: e.target.value })}
-                  className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-                />
-              </div>
+              <Input
+                key={field}
+                id={`customer-${field}`}
+                label={label}
+                required
+                type="text"
+                value={form[field]}
+                onChange={(e) => setForm({ ...form, [field]: e.target.value })}
+              />
             ))}
 
           {mode === "new" && (
-            <div>
-              <label className="block text-sm font-medium mb-2">Server</label>
-              <select
-                required
-                value={form.server_id}
-                onChange={(e) => setForm({ ...form, server_id: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] bg-white"
-              >
-                <option value="">Select a server</option>
-                {servers.map((sv) => (
-                  <option key={sv.id} value={String(sv.id)}>
-                    {sv.name}
-                    {sv.simulated ? " (simulated)" : ""}
-                    {sv.status === "Unreachable"
-                      ? ": unreachable"
-                      : sv.remainingGB != null
-                      ? `: ${sv.remainingGB} GB left`
-                      : ""}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          <div>
-            <label className="block text-sm font-medium mb-2">Plan</label>
-            <select
+            <Select
+              id="customer-server"
+              label="Server"
               required
-              value={form.plan_id}
-              onChange={(e) => handlePlanChange(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] bg-white"
+              value={form.server_id}
+              onChange={(e) => setForm({ ...form, server_id: e.target.value })}
             >
-              <option value="">Select a plan</option>
-              {plans.map((p) => (
-                <option key={p.id} value={String(p.id)}>
-                  {p.name}: {Number(p.price).toLocaleString()} MMK / {p.duration} days /{" "}
-                  {p.dataLimit > 0 ? `${p.dataLimit} GB` : "Unlimited"}
+              <option value="">Select a server</option>
+              {servers.map((sv) => (
+                <option key={sv.id} value={String(sv.id)}>
+                  {sv.name}
+                  {sv.simulated ? " (simulated)" : ""}
+                  {sv.status === "Unreachable"
+                    ? ": unreachable"
+                    : sv.remainingGB != null
+                    ? `: ${sv.remainingGB} GB left`
+                    : ""}
                 </option>
               ))}
-            </select>
-          </div>
+            </Select>
+          )}
+
+          <Select
+            id="customer-plan"
+            label="Plan"
+            required
+            value={form.plan_id}
+            onChange={(e) => handlePlanChange(e.target.value)}
+          >
+            <option value="">Select a plan</option>
+            {plans.map((p) => (
+              <option key={p.id} value={String(p.id)}>
+                {p.name}: {Number(p.price).toLocaleString()} MMK / {p.duration} days /{" "}
+                {p.dataLimit > 0 ? `${p.dataLimit} GB` : "Unlimited"}
+              </option>
+            ))}
+          </Select>
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium mb-2">Amount (MMK)</label>
-              <input
-                required
-                type="number"
-                min="1"
-                value={form.amount}
-                onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-2">Method</label>
-              <select
-                value={form.method}
-                onChange={(e) => setForm({ ...form, method: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] bg-white"
-              >
-                {["Cash", "Bank Transfer", "KBZPay", "WavePay"].map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Input
+              id="customer-amount"
+              label="Amount (MMK)"
+              required
+              type="number"
+              min="1"
+              value={form.amount}
+              onChange={(e) => setForm({ ...form, amount: e.target.value })}
+            />
+            <Select
+              id="customer-method"
+              label="Method"
+              value={form.method}
+              onChange={(e) => setForm({ ...form, method: e.target.value })}
+            >
+              {["Cash", "Bank Transfer", "KBZPay", "WavePay"].map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </Select>
           </div>
 
           <p className="text-xs text-gray-500">
@@ -229,11 +222,11 @@ export function CustomerModal({
             {mode === "renew" ? " (or extended)" : ""} when you confirm it in Payments.
           </p>
 
-          <div className="flex gap-3 pt-3">
-            <Button type="button" variant="secondary" onClick={onClose} className="flex-1">
+          <div className="flex justify-end gap-2 pt-3">
+            <Button type="button" variant="secondary" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" loading={submitting} className="flex-1">
+            <Button type="submit" variant="primary" loading={submitting}>
               {submitting ? "Saving..." : mode === "renew" ? "Save Renewal" : "Save Customer"}
             </Button>
           </div>

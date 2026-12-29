@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
+import { Input } from "../ui/Input";
+import { Select } from "../ui/Select";
 import { api } from "../../services/api";
 import type { PlanItem, SubscriptionItem } from "../../types";
 
@@ -80,65 +82,57 @@ export function EditSubscriptionModal({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-2">Plan</label>
-            <select
-              required
-              value={form.plan_id}
-              onChange={(e) => setForm({ ...form, plan_id: e.target.value })}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] bg-white"
-            >
+          <Select
+            id="edit-subscription-plan"
+            label="Plan"
+            required
+            value={form.plan_id}
+            onChange={(e) => setForm({ ...form, plan_id: e.target.value })}
+          >
               <option value="">Select a plan</option>
               {plans.map((p) => (
                 <option key={p.id} value={String(p.id)}>
                   {p.name} ({p.duration} days / {p.dataLimit > 0 ? `${p.dataLimit} GB` : "Unlimited"})
                 </option>
               ))}
-            </select>
-          </div>
+          </Select>
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium mb-2">Start Date</label>
-              <input
-                required
-                type="date"
-                value={form.startDate}
-                onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-2">Expiry Date</label>
-              <input
-                required
-                type="date"
-                value={form.expiryDate}
-                onChange={(e) => setForm({ ...form, expiryDate: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-              />
-            </div>
+            <Input
+              id="edit-subscription-start-date"
+              label="Start Date"
+              required
+              type="date"
+              value={form.startDate}
+              onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+            />
+            <Input
+              id="edit-subscription-expiry-date"
+              label="Expiry Date"
+              required
+              type="date"
+              value={form.expiryDate}
+              onChange={(e) => setForm({ ...form, expiryDate: e.target.value })}
+            />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium mb-2">Status</label>
-            <select
-              value={form.status}
-              onChange={(e) => setForm({ ...form, status: e.target.value })}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] bg-white"
-            >
+          <Select
+            id="edit-subscription-status"
+            label="Status"
+            value={form.status}
+            onChange={(e) => setForm({ ...form, status: e.target.value })}
+          >
               <option value="active">Active</option>
               <option value="pending">Pending</option>
               <option value="expired">Expired</option>
               <option value="canceled">Revoked</option>
-            </select>
-          </div>
+          </Select>
 
-          <div className="flex gap-3 pt-3">
-            <Button type="button" variant="secondary" onClick={onClose} className="flex-1">
+          <div className="flex justify-end gap-2 pt-3">
+            <Button type="button" variant="secondary" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" loading={submitting} className="flex-1">
+            <Button type="submit" variant="primary" loading={submitting}>
               {submitting ? "Saving..." : "Save Changes"}
             </Button>
           </div>

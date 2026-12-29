@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
+import { Input } from "../ui/Input";
+import { Select } from "../ui/Select";
 import { api } from "../../services/api";
 import type { PaymentItem, PlanItem } from "../../types";
 
@@ -82,82 +84,72 @@ export function EditPaymentModal({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-2">Plan</label>
-            <select
-              value={form.plan_id}
-              onChange={(e) => setForm({ ...form, plan_id: e.target.value })}
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] bg-white"
-            >
+          <Select
+            id="edit-payment-plan"
+            label="Plan"
+            value={form.plan_id}
+            onChange={(e) => setForm({ ...form, plan_id: e.target.value })}
+          >
               <option value="">Keep current / none</option>
               {plans.map((p) => (
                 <option key={p.id} value={String(p.id)}>
                   {p.name} ({Number(p.price).toLocaleString()} MMK)
                 </option>
               ))}
-            </select>
-          </div>
+          </Select>
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium mb-2">Amount (MMK)</label>
-              <input
-                required
-                type="number"
-                min="1"
-                value={form.amount}
-                onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-2">Method</label>
-              <select
-                value={form.method}
-                onChange={(e) => setForm({ ...form, method: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] bg-white"
-              >
+            <Input
+              id="edit-payment-amount"
+              label="Amount (MMK)"
+              required
+              type="number"
+              min="1"
+              value={form.amount}
+              onChange={(e) => setForm({ ...form, amount: e.target.value })}
+            />
+            <Select
+              id="edit-payment-method"
+              label="Method"
+              value={form.method}
+              onChange={(e) => setForm({ ...form, method: e.target.value })}
+            >
                 {["Cash", "Bank Transfer", "KBZPay", "WavePay"].map((m) => (
                   <option key={m} value={m}>
                     {m}
                   </option>
                 ))}
-              </select>
-            </div>
+            </Select>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium mb-2">Type</label>
-              <select
-                value={form.type}
-                onChange={(e) => setForm({ ...form, type: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] bg-white"
-              >
+            <Select
+              id="edit-payment-type"
+              label="Type"
+              value={form.type}
+              onChange={(e) => setForm({ ...form, type: e.target.value })}
+            >
                 <option value="New">New</option>
                 <option value="Renewal">Renewal</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-2">Status</label>
-              <select
-                value={form.status}
-                onChange={(e) => setForm({ ...form, status: e.target.value })}
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] bg-white"
-              >
+            </Select>
+            <Select
+              id="edit-payment-status"
+              label="Status"
+              value={form.status}
+              onChange={(e) => setForm({ ...form, status: e.target.value })}
+            >
                 <option value="pending">Pending</option>
                 <option value="verified">Confirmed</option>
                 <option value="failed">Failed</option>
                 <option value="refunded">Refunded</option>
-              </select>
-            </div>
+            </Select>
           </div>
 
-          <div className="flex gap-3 pt-3">
-            <Button type="button" variant="secondary" onClick={onClose} className="flex-1">
+          <div className="flex justify-end gap-2 pt-3">
+            <Button type="button" variant="secondary" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" loading={submitting} className="flex-1">
+            <Button type="submit" variant="primary" loading={submitting}>
               {submitting ? "Saving..." : "Save Changes"}
             </Button>
           </div>

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
+import { Input } from "../ui/Input";
 import { api } from "../../services/api";
 import type { ServerItem } from "../../types";
 
@@ -75,36 +76,29 @@ export function ServerModal({ mode, server, onClose, onSuccess, onError }: Serve
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-2">Server name</label>
-            <input
-              required
-              type="text"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Outline Server Singapore"
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-            />
-          </div>
+          <Input
+            id="server-name"
+            label="Server name"
+            required
+            type="text"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            placeholder="Outline Server Singapore"
+          />
 
-          <div>
-            <label className="block text-sm font-medium mb-2">Management API URL</label>
-            <input
-              required={mode === "add"}
-              type="password"
-              autoComplete="off"
-              value={form.apiUrl}
-              onChange={(e) => setForm({ ...form, apiUrl: e.target.value })}
-              placeholder={
-                mode === "add" ? "https://IP:PORT/SECRET" : "Leave blank to keep the saved URL"
-              }
-              className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] font-mono text-sm"
-            />
-            <p className="text-xs text-gray-500 mt-1">
-              Secret. It is saved in your private Firestore database, which only the admins in
-              firestore.rules can read. It is never shown again here.
-            </p>
-          </div>
+          <Input
+            id="server-management-api-url"
+            label="Management API URL"
+            required={mode === "add"}
+            type="password"
+            autoComplete="off"
+            value={form.apiUrl}
+            onChange={(e) => setForm({ ...form, apiUrl: e.target.value })}
+            placeholder={
+              mode === "add" ? "https://IP:PORT/SECRET" : "Leave blank to keep the saved URL"
+            }
+            helpText="Secret. It is saved in your private Firestore database, which only the admins in firestore.rules can read. It is never shown again here."
+          />
 
           {/* Outline uses a self-signed certificate; each browser must accept it once. */}
           <div className="text-xs bg-blue-50 border border-blue-200 text-blue-800 rounded-lg p-3 space-y-2">
@@ -135,31 +129,27 @@ export function ServerModal({ mode, server, onClose, onSuccess, onError }: Serve
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium mb-2">Purchased data (GB)</label>
-              <input
-                type="number"
-                min="0"
-                step="any"
-                value={form.purchasedGB}
-                onChange={(e) => setForm({ ...form, purchasedGB: e.target.value })}
-                placeholder="e.g. 1000"
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-2">Resets on day</label>
-              <input
-                type="number"
-                min="1"
-                max="31"
-                step="1"
-                value={form.resetDay}
-                onChange={(e) => setForm({ ...form, resetDay: e.target.value })}
-                placeholder="1 to 31"
-                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-              />
-            </div>
+            <Input
+              id="server-purchased-data"
+              label="Purchased data (GB)"
+              type="number"
+              min="0"
+              step="any"
+              value={form.purchasedGB}
+              onChange={(e) => setForm({ ...form, purchasedGB: e.target.value })}
+              placeholder="e.g. 1000"
+            />
+            <Input
+              id="server-reset-day"
+              label="Resets on day"
+              type="number"
+              min="1"
+              max="31"
+              step="1"
+              value={form.resetDay}
+              onChange={(e) => setForm({ ...form, resetDay: e.target.value })}
+              placeholder="1 to 31"
+            />
           </div>
 
           <p className="text-xs text-gray-500">
@@ -168,11 +158,11 @@ export function ServerModal({ mode, server, onClose, onSuccess, onError }: Serve
               : "If you fill in the URL, the dashboard connects with it first and saves it only if it works."}
           </p>
 
-          <div className="flex gap-3 pt-3">
-            <Button type="button" variant="secondary" onClick={onClose} className="flex-1">
+          <div className="flex justify-end gap-2 pt-3">
+            <Button type="button" variant="secondary" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" loading={submitting} className="flex-1">
+            <Button type="submit" variant="primary" loading={submitting}>
               {submitting
                 ? mode === "add"
                   ? "Connecting..."
