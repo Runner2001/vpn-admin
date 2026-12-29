@@ -4,8 +4,8 @@
 
 The frontend token pipeline is implemented and connected.
 
-- The live Figma file has the three approved local collections, 161 variables total, and 18 text styles.
-- `scripts/sync-figma-tokens.mjs` validates the machine-generated Figma export and generates the canonical CSS token files, the separate typography artifact, and the Tailwind v3 theme metadata.
+- The current Figma export has three approved local collections, **168 variables** total, **22 text styles**, and **1 effect style**.
+- `scripts/sync-figma-tokens.mjs` validates the machine-generated Figma export at `scripts/figma-export.json` and generates the canonical CSS token files, the separate typography artifact, and the Tailwind v3 theme metadata.
 - The sync is idempotent and has a drift-check mode.
 - **The workflow is not a one-command live fetch.** The Figma Variables REST API is documented as limited to Enterprise plans, and the current workspace does not have that access. A read-only local Figma plugin performs the live export through the Figma Plugin API, and a person must run that export action and save its JSON before running the generator. See [Export method and access](#export-method-and-access).
 
@@ -13,24 +13,34 @@ The frontend token pipeline is implemented and connected.
 
 - **File:** `VPN Dashboard — Design System`
 - **File key:** `bmaIkylfvVZOvSIjeLE3Cj`
-- **Last snapshot export:** `2026-12-28T04:53:20.606Z`
-- **Snapshot hash reported by the generator:** `58e7765de954`
+- **Current input:** `scripts/figma-export.json`
+- **Last verified:** 2026-12-28; `npm run tokens:check` passes with snapshot hash `a92bd16e3a90`
 
-| Collection | Mode | Live variables | Emitted CSS custom properties | Notes |
+| Collection | Mode | Exported variables | Emitted CSS custom properties | Notes |
 |---|---|---:|---:|---|
-| `Primitives — Color` | `Value` | 37 | 37 | Raw colors, including `black-alpha-50` as `rgba(0, 0, 0, 0.5)` |
+| `Primitives — Color` | `Value` | 44 | 44 | Raw colors, including the teal family and `black-alpha-50` as `rgba(0, 0, 0, 0.5)` |
 | `Semantic — Color` | `Light` | 55 | 55 | All variables alias primitive variables and are emitted as `var(--target)` references |
 | `Dimensions` | `Value` | 69 | 65 | Spacing, radius, border width, controls, icons, containers, layout, and grid values; 4 breakpoints are literal media-query values |
-| **Total variables** |  | **161** | **157** | Four literal breakpoints are exposed in `tokens.meta.js` and are not emitted as CSS custom properties |
+| **Total variables** |  | **168** | **164** | Four literal breakpoints are exposed in `tokens.meta.js` and are not emitted as CSS custom properties |
 
-The live inventory matches the baseline: 3 collections, 161 variables. No unexpected local or remote collections were present during the export.
+The export matches the current baseline: 3 collections, 168 variables. No unexpected local or remote collections were present during the export.
 
-Text styles are separate from the 161 variables. The live file has 18 text styles, exported into the separate typography artifact and not counted as variables:
+The primary color is teal **`#0097A9`** (primitive `teal/600`), used through the semantic `action/primary`, `focus/ring`, and `text/link` aliases. The earlier provisional blue primary is gone; blue remains for informational roles such as `status/info/*`.
 
-- 9 English styles using `Roboto`.
-- 9 Myanmar styles using `Noto Sans Myanmar`, each 1px smaller than the corresponding English size.
-- All use 100% line height and 0 letter spacing.
-- No dark-mode collection or mode exists in the current export; only single-mode collections are accepted by the generator.
+**Text styles** are separate from the 168 variables. The export has 22 text styles, emitted into the separate typography artifact and not counted as variables:
+
+- 11 English styles using `Roboto`: the nine scale styles (Caption through Display) plus `English/Button` (14px SemiBold) and `English/Button Large` (16px SemiBold).
+- 11 Myanmar styles using `Noto Sans Myanmar`: the nine scale styles, each 1px smaller than the corresponding English scale style, plus `Myanmar/Button` (13px SemiBold) and `Myanmar/Button Large` (15px SemiBold).
+- All use 100% line height and zero letter spacing.
+- The export records `leadingTrim: "CAP_HEIGHT"` as descriptive metadata, but the generated CSS does not apply vertical trim.
+
+**Effect styles** are also outside the variable count. One `Button/Focus` focus-ring style is exported and rendered as a `--shadow-button-focus` custom property in `src/styles/tokens.css`:
+
+- `Button/Focus` → `--shadow-button-focus`
+
+The flat `Button` implements its focus-visible ring with semantic `--color-background-surface` and `--color-focus-ring` tokens; its documented behavior and status are in `component-inventory.md`.
+
+No dark-mode collection or mode exists in the current export; only single-mode collections are accepted by the generator.
 
 ## Export method and access
 
@@ -41,15 +51,22 @@ The Figma Variables REST API (`GET /v1/files/:key/variables/local`) is documente
    - `figma.variables.getLocalVariableCollectionsAsync()`
    - `figma.variables.getLocalVariablesAsync()`
    - `figma.getLocalTextStylesAsync()`
-3. It writes the local variables, their mode values, aliases, `codeSyntax`, and text-style metadata to `scripts/figma-tokens.export.json`.
+   - `figma.getLocalEffectStylesAsync()`
+3. Save the generated JSON as `scripts/figma-export.json`.
 
-The initial `scripts/figma-tokens.export.json` snapshot was produced from the authenticated live Figma file context using those same Plugin API calls. The local plugin is the repeatable manual export step for future refreshes. Its import/download UI has not yet been exercised in Figma Desktop in this environment; verify that step the first time it is used.
+The checked-in `scripts/figma-export.json` uses the compact export shape:
+
+- `collections[]` with `name`, `modes`, and `variables[]` (`name`, `type`, `web`, and `values` keyed by mode name; aliases are recorded by variable name).
+- `textStyles[]` with flat fields such as `name`, `fontFamily`, `fontStyle`, `fontSize`, `lineHeight`, `letterSpacing`, and `leadingTrim`.
+- `effectStyles[]` with `name` and `effects[]`.
+
+This compact shape does not include a `source` object or `exportedAt`; the generator normalizes it and supplies the recorded Figma file key `bmaIkylfvVZOvSIjeLE3Cj` and file name for validation. The local plugin writes this compact shape, including `effectStyles`, and downloads it as `figma-export.json`. The generator also accepts the legacy plugin shape (`schemaVersion`, `source`, `collections`, `variables`, `textStyles`) for backward compatibility and validates `source.figmaFileKey` when present.
 
 Access requirements and limitations:
 
-- **Manual step required:** refreshing from Figma is not automatic. It requires opening the file in Figma Desktop, running the read-only local plugin, and saving the exported JSON.
+- **Manual step required:** refreshing from Figma is not automatic. It requires opening the file in Figma Desktop, running the read-only local plugin, and saving the exported JSON as `scripts/figma-export.json`.
 - **No Figma access token is used by the sync script.** `FIGMA_ACCESS_TOKEN` is not needed and no token is stored in this repository.
-- **File-key validation:** the exporter reads `figma.fileKey` and writes it to `source.figmaFileKey`; `scripts/figma-export-plugin/manifest.json` sets `"enablePrivatePluginApi": true` so the local/private plugin can access it. If `figma.fileKey` is unavailable, the plugin fails with a clear error instead of writing `null`, and the sync script also rejects a snapshot whose `source.figmaFileKey` is missing. The expected key is `bmaIkylfvVZOvSIjeLE3Cj` (overridable via the `FIGMA_FILE_KEY` environment variable). The Node script does not load `.env` files; pass an override in the shell when needed. No credentials belong in `.env.example`.
+- **File-key validation:** the local plugin reads `figma.fileKey` and fails clearly if it is unavailable; `scripts/figma-export-plugin/manifest.json` sets `"enablePrivatePluginApi": true` so the local/private plugin can access it. The compact export does not include a `source` block, so the generator supplies the recorded key for generated banners. For legacy exports the sync script rejects a missing/empty/mismatched `source.figmaFileKey`. The expected key is `bmaIkylfvVZOvSIjeLE3Cj` (overridable via the `FIGMA_FILE_KEY` environment variable). The Node script does not load `.env` files; pass an override in the shell when needed. No credentials belong in `.env.example`.
 - The plugin has `networkAccess.allowedDomains: ["none"]`, is read-only, and does not modify variables, text styles, components, or the Figma file.
 - The REST API is not used in this workflow. No token or secret should be added to the plugin UI or committed files.
 
@@ -57,22 +74,22 @@ Access requirements and limitations:
 
 | Command | Purpose |
 |---|---|
-| `npm run tokens:sync` | Validate `scripts/figma-tokens.export.json` and write/update the generated files. Running it twice with the same snapshot produces no meaningful diff. |
+| `npm run tokens:sync` | Validate `scripts/figma-export.json` and write/update the generated files. Running it twice with the same snapshot produces no meaningful diff. |
 | `npm run tokens:check` | Validate the snapshot, regenerate in memory, and exit non-zero if any generated file is missing or out of date. Use this before UI work and in review/CI. |
 | `node scripts/sync-figma-tokens.mjs --input <path>` | Run the same generator against an alternate snapshot path. |
 | `node scripts/sync-figma-tokens.mjs --check --input <path>` | Check generated output against an alternate snapshot path. |
 
 ## Generated files and ownership
 
-These files are generated from the live Figma snapshot. **Do not edit them manually.**
+These files are generated from the Figma export. **Do not edit them manually.**
 
-- `src/styles/tokens.css` — canonical CSS custom properties. Includes a `DO NOT EDIT MANUALLY` banner with the Figma source, file key, regenerate command, and check command. Preserves the exact `codeSyntax.WEB` custom-property names from Figma. Semantic aliases are emitted as `var(--primitive-token)`, not flattened hex values.
-- `src/styles/typography.css` — separate generated typography metadata for the 18 text styles. Exposes font families and per-style custom properties. It does not mix text styles into the 161-variable count.
-- `src/styles/tokens.meta.js` — generated metadata consumed by `tailwind.config.js`: source, counts, ignored collections, literal breakpoint values, and namespaced Tailwind v3 theme maps. It contains no raw Figma color or dimension values except the literal breakpoint media-query values.
+- `src/styles/tokens.css` — canonical CSS custom properties. Includes a `DO NOT EDIT MANUALLY` banner with the Figma source, file key, regenerate command, and check command. Preserves the exact `codeSyntax.WEB` custom-property names from Figma. Semantic aliases are emitted as `var(--primitive-token)`, not flattened hex values. It also emits the `--shadow-button-focus` effect property.
+- `src/styles/typography.css` — separate generated typography metadata for the 22 text styles. Exposes font families and per-style custom properties, including `--typography-english-button-*`, `--typography-english-button-large-*`, `--typography-myanmar-button-*`, and `--typography-myanmar-button-large-*`. It does not mix text styles into the 168-variable count.
+- `src/styles/tokens.meta.js` — generated metadata consumed by `tailwind.config.js`: source, counts (`168` variables, `164` CSS custom properties, `4` breakpoint values, `22` text styles), ignored collections, literal breakpoint values, and namespaced Tailwind v3 theme maps. It contains no raw Figma color or dimension values except the literal breakpoint media-query values.
 
 Inputs and hand-maintained files:
 
-- `scripts/figma-tokens.export.json` — machine-generated export input from the live Figma file. Keep it checked in so `tokens:check` can compare generated files and builds are reproducible. Do not hand-edit token values. Refresh it through the Figma export step.
+- `scripts/figma-export.json` — machine-generated export input from the live Figma file. Keep it checked in so `tokens:check` can compare generated files and builds are reproducible. Do not hand-edit token values. Refresh it through the Figma export step.
 - `scripts/figma-export-plugin/` — read-only local Figma plugin source and usage notes.
 - `scripts/sync-figma-tokens.mjs` — generator, validation, and drift-check logic.
 - `tailwind.config.js` — hand-maintained configuration that imports the generated `tailwindTheme`. Do not duplicate token values here.
@@ -82,8 +99,8 @@ Inputs and hand-maintained files:
 ## Naming, aliases, and value rules
 
 - CSS custom-property names come from each variable's `codeSyntax.WEB` value (`var(--...)`). The generator does not invent alternate names.
-- Semantic variables resolve aliases by Figma variable ID, not by guessing names. An alias must point to an exported token of the same type with a valid CSS custom property; unresolved aliases, cycles, duplicate CSS names, malformed code syntax, unsupported variable types, missing modes/values, and invalid dimension paths fail the sync with a non-zero exit.
-- Colors are converted from Figma's 0–1 channels to uppercase hex when opaque, or `rgba(r, g, b, a)` when translucent, preserving alpha. The current export includes `--color-primitive-black-alpha-50: rgba(0, 0, 0, 0.5)` and semantic `--color-background-overlay: var(--color-primitive-black-alpha-50)`.
+- Semantic variables resolve aliases by Figma variable ID (the compact shape maps aliases by variable name during normalization). An alias must point to an exported token of the same type with a valid CSS custom property; unresolved aliases, cycles, duplicate CSS names, malformed code syntax, unsupported variable types, missing modes/values, and invalid dimension paths fail the sync with a non-zero exit.
+- Colors are converted from Figma's 0–1 channels to uppercase hex when opaque, or `rgba(r, g, b, a)` when translucent, preserving alpha. The current export includes `--color-primitive-teal-600: #0097A9`, `--color-primitive-black-alpha-50: rgba(0, 0, 0, 0.5)`, and semantic `--color-background-overlay: var(--color-primitive-black-alpha-50)`.
 - Dimension tokens are classified by path, not by blindly appending `px`:
   - `space/*`, `radius/*`, `border/width/*`, `layout/grid/gutter/*`, `layout/grid/margin/*`, `size/*`, and `size/layout/*` are emitted in `px`.
   - `layout/grid/columns/*` are unitless positive integers and are also mapped to Tailwind `grid-template-columns` values via `repeat(var(--...), minmax(0, 1fr))`.
@@ -100,7 +117,8 @@ Tailwind remains on v3 (`tailwindcss` `^3.4.19`). `tailwind.config.js` imports `
 - Radius (`rounded-ds-*`) and border widths (`border-ds-*`, e.g. `border-ds-1`).
 - Control heights/min-heights (`h-ds-control-*`, `min-h-ds-control-*`), icon sizes (`size-ds-icon-*`, `h-ds-icon-*`, `w-ds-icon-*`), container sizes (`max-w-ds-container-*`, `w-ds-container-*`), and layout heights (`h-ds-layout-*`, including the preserved 80px `h-ds-layout-header-shell-current`).
 - Grid columns (`grid-cols-ds-compact`, `grid-cols-ds-medium`, etc.) and breakpoint variants (`ds-medium:`, `ds-expanded:`, `ds-large:`, `ds-xlarge:`), with literal pixel breakpoints.
-- Typography: `font-ds-ui`, `font-ds-english`, `font-ds-myanmar`, `font-ds-regular`, `font-ds-medium`, `font-ds-semibold`, `font-ds-bold`, and style utilities such as `text-ds-english-body` and `text-ds-myanmar-body` (with line-height and letter-spacing from the generated style metadata).
+- Typography: `font-ds-ui`, `font-ds-english`, `font-ds-myanmar`, `font-ds-regular`, `font-ds-medium`, `font-ds-semibold`, `font-ds-bold`, and style utilities such as `text-ds-english-body`, `text-ds-myanmar-body`, `text-ds-english-button`, `text-ds-english-button-large`, `text-ds-myanmar-button`, and `text-ds-myanmar-button-large` (with line-height and letter-spacing from the generated style metadata).
+- Effect styles are available as CSS custom properties (`--shadow-button-focus`) but are not currently mapped into `tailwindTheme`.
 
 Breakpoint values are valid in Tailwind screens and compiled media queries; CSS custom properties are not used inside `@media`.
 
@@ -109,7 +127,7 @@ Breakpoint values are valid in Tailwind screens and compiled media queries; CSS 
 1. Open the `VPN Dashboard — Design System` file in Figma Desktop.
 2. First time only: **Plugins → Development → Import plugin from manifest…** and select `scripts/figma-export-plugin/manifest.json`. The manifest includes `"enablePrivatePluginApi": true`; after changing the manifest or plugin code, close the plugin and reload/reimport through **Plugins → Development → Manage plugins in development…** (remove, then import the manifest again) or restart Figma Desktop.
 3. Run **Plugins → Development → VPN Dashboard Token Export**. If it reports that `figma.fileKey` is unavailable, confirm the updated manifest is loaded and the file is the saved live Figma file before exporting.
-4. Choose **Download JSON** and save it over `scripts/figma-tokens.export.json` in the repository root (or use **Copy JSON** and replace the file contents).
+4. Choose **Download JSON** and save the downloaded `figma-export.json` as `scripts/figma-export.json` in the repository (or use **Copy JSON** and replace the file contents).
 5. Run `npm run tokens:sync`.
 6. Review the diff in `src/styles/tokens.css`, `src/styles/typography.css`, and `src/styles/tokens.meta.js`, and update any docs or UI that depend on approved changes.
 7. Run `npm run tokens:check`.
@@ -120,20 +138,20 @@ If Figma Desktop requires a workspace-assigned plugin ID during import, create a
 ## Validation and drift detection
 
 - **Idempotency:** running `npm run tokens:sync` twice with the same export leaves generated file hashes unchanged.
-- **Drift check:** `npm run tokens:check` exits non-zero with a line diff if any generated file is missing or differs from the generator output. It does not contact Figma; refresh the snapshot first when Figma changes.
+- **Drift check:** `npm run tokens:check` exits non-zero with a line diff if any generated file is missing or differs from the generator output. It does not contact Figma; refresh the snapshot first when Figma changes. The current check reports 3 collections, 168 variables (164 CSS custom properties + 4 literal breakpoints), 22 text styles, and hash `a92bd16e3a90`.
 - **Inventory validation:** expected collection names/modes/counts, local-only collections, variable membership, resolved types, single mode values, required `codeSyntax.WEB`, alias targets/types/cycles, duplicate CSS names, literal breakpoint values, and dimension classifications are checked by the generator.
-- **Runtime validation:** `npm run build` verifies the Vite/PostCSS/Tailwind v3 pipeline and includes the generated token CSS in the bundle. Value comparisons against the live snapshot are recorded in `token-audit.md` and the task summary.
-- **Audit:** remaining application palette utilities and legacy issues are recorded in `token-audit.md`. Tokens are connected; broad component-class migration is intentionally not performed in this task.
+- **Runtime validation:** `npm run build` verifies the Vite/PostCSS/Tailwind v3 pipeline and includes the generated token CSS in the bundle. Value comparisons against the live snapshot are recorded in the historical `token-audit.md` and task summary.
+- **Audit:** remaining application palette utilities and legacy issues are recorded in `token-audit.md`. That dated audit file is historical and describes an earlier snapshot; it is intentionally left unchanged. Tokens are connected; broad component-class migration is intentionally not performed in this task.
 
 ## Known limitations
 
 - **Manual export step:** live Figma access from this environment requires the explicit local plugin export described above. The Node script cannot fetch the file by itself without Enterprise REST Variables access.
-- **Plugin UI not yet exercised in Figma Desktop:** the snapshot was captured programmatically through the authenticated Figma page using the same Plugin API; confirm the plugin's download/copy action when first running it.
-- **Typography vertical trim:** Figma text-style descriptions mention `CAP_HEIGHT` top-and-bottom trim, but the exported text-style metadata does not expose a verified vertical-trim property and the CSS does not claim or implement it.
+- **Plugin UI not yet exercised in Figma Desktop:** the checked-in snapshot was captured programmatically through the authenticated Figma page using the same Plugin API; confirm the plugin's download/copy action when first running it. After updating `code.js`/`ui.html`, reload or reimport the plugin in Figma Desktop so it exports the compact shape including `effectStyles` and downloads `figma-export.json`.
+- **Typography vertical trim:** the export records `leadingTrim: "CAP_HEIGHT"` metadata, but the generated CSS does not apply or claim vertical trim. It remains unverified in rendering.
 - **Hosted fonts:** `index.html` loads Roboto and Noto Sans Myanmar from Google Fonts with the confirmed URL; fonts are not bundled locally. Offline or blocked-network environments need a self-hosted/font-asset decision.
-- **Not all app colors migrated:** many components still use default Tailwind palette utilities. Confirmed matches and unresolved/one-off values are listed in `token-audit.md` and were intentionally preserved to avoid a broad visual redesign.
+- **Not all app colors migrated:** many components still use default Tailwind palette utilities. Confirmed matches and unresolved/one-off values are listed in `token-audit.md` and were intentionally preserved to avoid a broad visual redesign. The teal primary migration replaced primary action, link, and focus blue classes only; informational blue remains.
 - **Legacy `src/App.css`:** not imported by any entry point; it references undefined legacy variables (`--accent`, `--border`, etc.). It was preserved untouched and is documented as unresolved in `token-audit.md`.
-- **No dark theme, Figma components, or new React components** were created or changed as part of this pipeline work.
+- **No dark theme or Figma components** were created or changed as part of this pipeline work. The separate React `Button` component is documented in `component-inventory.md`.
 
 ## Owner
 

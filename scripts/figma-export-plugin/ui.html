@@ -52,9 +52,9 @@
         cursor: pointer;
       }
       button.primary {
-        border-color: #2563eb;
+        border-color: #0097a9;
         color: #ffffff;
-        background: #2563eb;
+        background: #0097a9;
       }
       button:disabled {
         cursor: default;
@@ -69,8 +69,8 @@
   <body>
     <h1>VPN Dashboard Token Export</h1>
     <p>
-      Read-only export of local Figma variables and text styles. Save the file as
-      <code>scripts/figma-tokens.export.json</code>, then run
+      Read-only export of local Figma variables, text styles, and effect styles.
+      Save the file as <code>scripts/figma-export.json</code>, then run
       <code>npm run tokens:sync</code>.
     </p>
     <div id="status" class="status">Reading live Figma data…</div>
@@ -99,7 +99,9 @@
             message.counts.variables +
             " variables, " +
             message.counts.textStyles +
-            " text styles.";
+            " text styles, " +
+            message.counts.effectStyles +
+            " effect styles.";
           downloadButton.disabled = false;
           copyButton.disabled = false;
         } else if (message.type === "export-error") {
@@ -114,7 +116,7 @@
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement("a");
         anchor.href = url;
-        anchor.download = "figma-tokens.export.json";
+        anchor.download = "figma-export.json";
         document.body.appendChild(anchor);
         anchor.click();
         anchor.remove();

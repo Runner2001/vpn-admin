@@ -4,7 +4,7 @@
  *
  * The Figma Variables REST API requires an Enterprise org, so this project uses
  * the local Figma plugin in scripts/figma-export-plugin/ to create
- * scripts/figma-tokens.export.json from the live file. This script validates
+ * scripts/figma-export.json from the live file. This script validates
  * that export and writes:
  *   - src/styles/tokens.css
  *   - src/styles/tokens.meta.js
@@ -40,7 +40,7 @@ const EXPECTED_COLLECTIONS = [
   { name: "Dimensions", mode: "Value", expectedCount: 69 },
 ];
 
-const EXPECTED_TEXT_STYLE_COUNT = 20;
+const EXPECTED_TEXT_STYLE_COUNT = 22;
 const EXPECTED_TOTAL_VARIABLES = 168;
 
 const FONT_WEIGHT_BY_STYLE = {
@@ -302,7 +302,7 @@ function main() {
   if (typeof source.figmaFileKey !== "string" || source.figmaFileKey.trim() === "") {
     fail(
       errors,
-      'Figma export is missing source.figmaFileKey. The exporter must read figma.fileKey (enable "enablePrivatePluginApi": true in scripts/figma-export-plugin/manifest.json, reload/reimport the plugin, and run it in the live Figma file), then regenerate scripts/figma-tokens.export.json.',
+      'Figma export is missing source.figmaFileKey. The exporter must read figma.fileKey (enable "enablePrivatePluginApi": true in scripts/figma-export-plugin/manifest.json, reload/reimport the plugin, and run it in the live Figma file), then regenerate scripts/figma-export.json.',
     );
   } else if (source.figmaFileKey !== expectedFileKey) {
     fail(
@@ -752,7 +752,7 @@ function main() {
   }
 
   const tokensCss = renderTokensCss(sortedRecords, source, snapshot.effectStyles);
-  const typographyCss = renderTypographyCss(textStyles, source);
+  const typographyCss = renderTypographyCss(textStyles, source, sortedRecords.length);
   const tokensMeta = renderTokensMeta(
     sortedRecords,
     textStyles,
@@ -965,7 +965,7 @@ function renderTokensCss(records, source, effectStyles = []) {
   return lines.join("\n");
 }
 
-function renderTypographyCss(textStyles, source) {
+function renderTypographyCss(textStyles, source, variableCount) {
   const languages = [...new Set(textStyles.map((style) => style.language))].sort();
   const familyByLanguage = new Map();
   for (const language of languages) {
@@ -985,7 +985,7 @@ function renderTypographyCss(textStyles, source) {
 
   const lines = [
     generatedBanner(source, [
-      "Typography metadata exported separately from the 161 Figma Variables.",
+      `Typography metadata exported separately from the ${variableCount} Figma Variables.`,
       "Vertical trim metadata is not applied here; see docs/design-system/03-typography.md.",
     ]),
     ":root {",

@@ -27,32 +27,39 @@ Do not substitute Padauk, Myanmar Sans Pro, or another Myanmar font for Noto San
 | Heading Large | 29px | 28px |
 | Display | 32px | 31px |
 
+The export also includes button text styles in both languages:
+
+| Style | English | Myanmar | Weight |
+|---|---:|---:|---|
+| Button | 14px | 13px | 600 SemiBold |
+| Button Large | 16px | 15px | 600 SemiBold |
+
 ## Weight mapping
 
 | Styles | Weight |
 |---|---|
 | Caption, Body Small, Body | 400 Regular |
 | Title Small, Title | 500 Medium |
-| Heading Small | 600 SemiBold |
+| Heading Small, Button, Button Large | 600 SemiBold |
 | Heading Large, Display | 700 Bold |
 
 Use only these four weights throughout the system unless a clear, approved need requires otherwise.
 
 ## Figma text styles — verified live state
 
-The `03 — Typography` page contains 18 styles: nine English and nine Myanmar. The live Figma export on 2026-12-28 confirmed:
+The `03 — Typography` page contains **22 styles**: 11 English and 11 Myanmar. The current export from `scripts/figma-export.json` on 2026-12-28 confirmed:
 
-- All nine English styles use `Roboto` with the weight mapping above.
-- All nine Myanmar styles use `Noto Sans Myanmar` with the weight mapping above.
-- Myanmar sizes are exactly 1px smaller than the matching English sizes in the table above.
-- All styles have 100% line height and 0 letter spacing.
-- The earlier mismatch where Myanmar styles used `Myanmar Sans Pro` is resolved in the live file. Do not reintroduce that font.
+- All 11 English styles use `Roboto`: the nine scale styles above plus `English/Button` (14px, SemiBold) and `English/Button Large` (16px, SemiBold).
+- All 11 Myanmar styles use `Noto Sans Myanmar` with the weight mapping above, including `Myanmar/Button` (13px, SemiBold) and `Myanmar/Button Large` (15px, SemiBold).
+- Myanmar scale sizes are exactly 1px smaller than the matching English sizes in the table above.
+- All styles have 100% line height and zero letter spacing. The English and Myanmar Button styles encode zero letter spacing as `0%` in the export.
+- The earlier mismatch where Myanmar styles used `Myanmar Sans Pro` is resolved in the export. Do not reintroduce that font.
 
-The 18 text styles are exported into a separate generated artifact, `src/styles/typography.css`, and are not part of the 161-variable count. The snapshot is refreshed and regenerated using the workflow in `token-sync.md`.
+The 22 text styles are exported into a separate generated artifact, `src/styles/typography.css`, and are not part of the 168-variable count. The snapshot is refreshed and regenerated using the workflow in `token-sync.md`.
 
 ## Vertical trim status
 
-The Figma style descriptions mention `Vertical trim: CAP_HEIGHT (top and bottom)`. That is descriptive metadata only in the exported text-style data: no verified vertical-trim property was available in the exported style fields, and the CSS implementation does not apply or claim vertical trim. Do not claim it is implemented unless it is verified and tested separately.
+The export carries `leadingTrim: "CAP_HEIGHT"` on every text style, matching the requested top-and-bottom direction, but that is descriptive metadata only. No verified CSS vertical-trim property is generated or applied, and rendering has not been verified. Do not claim vertical trim is implemented unless it is verified and tested separately.
 
 ## CSS implementation
 
@@ -61,7 +68,7 @@ The Figma style descriptions mention `Vertical trim: CAP_HEIGHT (top and bottom)
 - `--font-family-english: "Roboto";`
 - `--font-family-myanmar: "Noto Sans Myanmar";`
 - `--font-family-ui: var(--font-family-english), var(--font-family-myanmar), Arial, sans-serif;`
-- Per-style custom properties for family, size, weight, line height, and letter spacing for all 18 styles, e.g. `--typography-english-body-font-size` and `--typography-myanmar-body-font-size`.
+- Per-style custom properties for family, size, weight, line height, and letter spacing for all 22 styles, e.g. `--typography-english-body-font-size`, `--typography-myanmar-body-font-size`, `--typography-english-button-font-size`, and `--typography-myanmar-button-font-size`.
 
 `src/index.css` imports the generated token and typography stylesheets and sets the global font stack to `var(--font-family-ui)`. `index.html` loads both font families from the confirmed Google Fonts URL for weights 400–700. These fonts are hosted externally, not bundled in the repository; an offline or network-restricted deployment needs a self-hosted font decision.
 
@@ -69,6 +76,6 @@ Tailwind CSS v3 maps the generated typography metadata to namespaced utilities w
 
 - Families: `font-ds-ui`, `font-ds-english`, `font-ds-myanmar`.
 - Weights: `font-ds-regular`, `font-ds-medium`, `font-ds-semibold`, `font-ds-bold`.
-- Style sizes with matching line height and letter spacing: for example `text-ds-english-body`, `text-ds-myanmar-body`, `text-ds-english-heading`, `text-ds-myanmar-heading`.
+- Style sizes with matching line height and letter spacing: for example `text-ds-english-body`, `text-ds-myanmar-body`, `text-ds-english-heading`, `text-ds-myanmar-heading`, `text-ds-english-button`, `text-ds-english-button-large`, `text-ds-myanmar-button`, and `text-ds-myanmar-button-large`.
 
-The global UI stack uses Roboto first with Noto Sans Myanmar as the fallback for Myanmar glyphs. For explicit Myanmar text, prefer the Myanmar family/size utilities or a language-aware selector so the 1px-smaller Myanmar size is applied rather than relying on glyph fallback alone. Component-level typography migration is incremental and was not broadly performed in this task.
+The global UI stack uses Roboto first with Noto Sans Myanmar as the fallback for Myanmar glyphs. For explicit Myanmar text, prefer the Myanmar family/size utilities or a language-aware selector so the 1px-smaller Myanmar size is applied rather than relying on glyph fallback alone. Component-level typography migration remains incremental. `src/components/ui/Button.tsx` now uses the generated English/Button and English/Button Large text-style utilities, switching to the generated Myanmar/Button and Myanmar/Button Large utilities when its `lang` prop or the document language starts with `my`.

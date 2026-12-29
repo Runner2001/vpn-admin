@@ -20,17 +20,17 @@ Do not recreate pages or collections that already exist.
 
 ## Step 2 — Verify Noto Sans Myanmar styles (resolved in live file)
 
-The live Figma export on 2026-12-28 confirmed that all nine Myanmar text styles now use `Noto Sans Myanmar` with the correct 1px-smaller sizes, 100% line height, and 0 letter spacing. The English Roboto styles are unchanged. The previous `Myanmar Sans Pro` mismatch is resolved; see `03-typography.md` and `token-sync.md` before changing the styles again.
+The live Figma export on 2026-12-28 confirmed that all 11 Myanmar text styles now use `Noto Sans Myanmar` with the correct 1px-smaller scale sizes, 100% line height, and 0 letter spacing, including Myanmar Button and Button Large. The English Roboto styles are unchanged. The previous `Myanmar Sans Pro` mismatch is resolved; see `03-typography.md` and `token-sync.md` before changing the styles again.
 
-When text styles change in Figma, refresh `scripts/figma-tokens.export.json` through the documented export step and run `npm run tokens:sync` / `npm run tokens:check`.
+The current export has 22 text styles: the nine English scale styles plus English Button and Button Large, and the nine Myanmar scale styles plus Myanmar Button and Button Large. When text styles change in Figma, refresh `scripts/figma-export.json` through the documented export step and run `npm run tokens:sync` / `npm run tokens:check`.
 
 ## Step 3 — Verify vertical trim
 
-The user requested both top and bottom vertical trim. Investigate the actual Figma capability and whether it applies to text styles, text nodes, or only certain rendering contexts.
+The user requested both top and bottom vertical trim. The current export records `leadingTrim: "CAP_HEIGHT"` as descriptive metadata on every text style, but no CSS implementation has been applied or verified. Investigate the actual Figma capability and whether it applies to text styles, text nodes, or only certain rendering contexts.
 
-- If supported, apply it consistently and verify.
+- If supported, apply it consistently and verify in Figma and browser rendering.
 - If unsupported, document the limitation and propose a code-side equivalent only if it can be validated.
-- Do not report the trim as complete based on a description field alone.
+- Do not report the trim as complete based on a metadata field alone.
 
 ## Step 4 — Review foundations and token collections
 
@@ -85,8 +85,8 @@ The Myanmar font correction is verified in the live styles; the page still needs
 
 ## Step 8 — Define component foundations
 
-On `04 — Components`, begin with foundations and states for:
-- Buttons
+On `04 — Components`, `Button` is the first implemented component (see `component-inventory.md` for its verified code status). Continue with foundations and states for:
+- Buttons (verify current implementation against Figma)
 - Text fields
 - Selects
 - Checkboxes and radio controls
@@ -118,15 +118,17 @@ Use real VPN Dashboard workflows as examples, but do not expose secrets, credent
 On `06 — Documentation`, describe the handoff from Figma to code.
 
 Current code files:
-- `src/styles/tokens.css` — generated CSS custom properties from the live Figma snapshot (do not hand-edit).
-- `src/styles/typography.css` — generated separate text-style metadata (do not hand-edit).
+- `scripts/figma-export.json` — current machine-generated Figma export input (168 variables, 22 text styles, 1 effect style).
+- `src/styles/tokens.css` — generated CSS custom properties and effect shadow from the Figma export (do not hand-edit).
+- `src/styles/typography.css` — generated separate text-style metadata for the 22 text styles (do not hand-edit).
 - `src/styles/tokens.meta.js` — generated Tailwind v3 theme maps and literal breakpoints (do not hand-edit).
 - `tailwind.config.js` — imports the generated theme maps while remaining on Tailwind v3.
 - `src/index.css` — imports generated styles and uses semantic global tokens.
 - `scripts/sync-figma-tokens.mjs` / `scripts/figma-export-plugin/` — sync/check generator and read-only Figma export workflow; see `token-sync.md`.
-- `token-audit.md` — remaining component palette values and unresolved legacy `src/App.css` references.
+- `src/components/ui/Button.tsx` — first shared React component using generated semantic tokens and English/Myanmar Button text styles; see `component-inventory.md` for status.
+- `token-audit.md` — historical component palette audit and unresolved legacy `src/App.css` references.
 
-Shared React components have not been created yet. Consume semantic tokens rather than arbitrary colors and dimensions when implementation begins. Before changing UI files, inspect the current repository state and run `npm run tokens:check`; do not overwrite existing styles or configuration blindly.
+`Button` exists as a shared component; other shared React components remain to be built. Consume semantic tokens rather than arbitrary colors and dimensions. Before changing UI files, inspect the current repository state and run `npm run tokens:check`; do not overwrite existing styles or configuration blindly.
 
 ## Step 11 — Implement a small pilot
 
@@ -144,12 +146,13 @@ Only after the user approves foundations and component direction:
 ## Step 12 — Keep the handoff current
 
 At the end of each meaningful work session:
-- Update the relevant document in `docs/design-system/`.
+- Update the relevant document in `docs/design-system/`, including `docs/design-system/changelog.md` for approved changes.
 - Update the Figma page if a design decision changed.
 - Record decisions and unresolved questions.
 - Separate approved decisions from proposals.
 - State which checks were actually run.
 - Leave the next agent a clear next action.
+- End the task with a handoff note in `docs/` as required by `AGENTS.md`.
 
 ## Figma tool workflow note
 

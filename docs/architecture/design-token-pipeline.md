@@ -2,25 +2,35 @@
 
 This reference describes the verified Figma-to-code token pipeline as of
 2026-12-28. The operating procedure is in `docs/design-system/token-sync.md`;
-the remaining hardcoded-color audit is in `docs/design-system/token-audit.md`.
+the historical hardcoded-color audit is in `docs/design-system/token-audit.md`.
 
 ## Source of truth
 
 - **Figma file:** `VPN Dashboard — Design System`, key
   `bmaIkylfvVZOvSIjeLE3Cj`.
+- **Current export input:** `scripts/figma-export.json`.
 - **Local collections (single mode each):**
-  - `Primitives — Color` (`Value`): 37 variables.
+  - `Primitives — Color` (`Value`): 44 variables, including the teal family.
   - `Semantic — Color` (`Light`): 55 variables, all aliasing primitive variables
-    by Figma variable ID.
+    by Figma variable ID after normalization.
   - `Dimensions` (`Value`): 69 variables (spacing, radius, border widths,
     controls, icons, containers, layout, breakpoints, grid columns/gutters/
     margins).
-  - **Total:** 161 variables, matching the recorded baseline inventory with no
-    unexpected local or remote collections.
-- **Text styles (separate from the 161-variable count):** 18 styles — 9 English
-  `Roboto`, 9 Myanmar `Noto Sans Myanmar`, Myanmar sizes 1px smaller, 100%
-  line height, 0 letter spacing. The previous `Myanmar Sans Pro` mismatch is
-  resolved in the live file.
+  - **Total:** **168 variables**.
+- **Primary color:** teal **`#0097A9`** (primitive `teal/600`), exposed through
+  `action/primary/default`, `focus/ring` (`teal/500`, `#12AABD`), and
+  `text/link` (`teal/600`). Primary hover is `teal/700` (`#007A89`). Blue remains
+  in the primitive palette and for informational status roles.
+- **Text styles (separate from the 168-variable count):** 22 styles — 11 English
+  `Roboto` styles (nine scale styles plus `English/Button` and
+  `English/Button Large`, both 600 SemiBold) and 11 Myanmar
+  `Noto Sans Myanmar` styles (nine scale styles plus `Myanmar/Button` 13px and
+  `Myanmar/Button Large` 15px, both 600 SemiBold). Myanmar scale sizes are 1px
+  smaller, all use 100% line height and zero letter spacing. The previous
+  `Myanmar Sans Pro` mismatch is resolved in the export. The export carries
+  `leadingTrim: "CAP_HEIGHT"` metadata, but CSS does not apply it.
+- **Effect styles (also separate from the variable count):** 1 `Button/Focus`
+  focus-ring style, emitted as `--shadow-button-focus`.
 - **No dark theme:** no dark-mode collection or mode exists in the export;
   semantic colors use the single `Light` mode.
 - **Figma content was not modified** by the token-sync work: no variables,
@@ -34,21 +44,28 @@ The repeatable method is therefore a **read-only local Figma plugin** at
 `scripts/figma-export-plugin/` that runs inside the live file:
 
 - Calls `figma.variables.getLocalVariableCollectionsAsync()`,
-  `figma.variables.getLocalVariablesAsync()`, and
-  `figma.getLocalTextStylesAsync()`.
-- Writes `scripts/figma-tokens.export.json`.
+  `figma.variables.getLocalVariablesAsync()`, `figma.getLocalTextStylesAsync()`,
+  and `figma.getLocalEffectStylesAsync()`.
+- Exports local variables, text styles, and effect styles in the compact
+  `collections` / `textStyles` / `effectStyles` shape for saving as
+  `scripts/figma-export.json`, and downloads it as `figma-export.json`.
 - Has `networkAccess.allowedDomains: ["none"]` and performs no writes to Figma.
 - Sets `"enablePrivatePluginApi": true` in `manifest.json` so `figma.fileKey`
-  is available. It records `figma.fileKey` in `source.figmaFileKey` and fails
-  clearly if the key is unavailable; it does not emit `null`.
+  is available. It checks `figma.fileKey` and fails clearly if unavailable.
 - Requires a manual step: open the file in Figma Desktop, run the plugin, save
-  the exported JSON over `scripts/figma-tokens.export.json`, then run the Node
+  the exported JSON over `scripts/figma-export.json`, then run the Node
   generator. No Figma access token is needed or stored.
 
-The sync script validates `source.figmaFileKey` against
-`bmaIkylfvVZOvSIjeLE3Cj` (overridable with the `FIGMA_FILE_KEY` shell
-environment variable; the script does not load `.env` files) and fails loudly
-on missing, empty, null, or mismatched keys.
+The checked-in `scripts/figma-export.json` uses a compact shape
+(`collections`, `textStyles`, `effectStyles`) with no `source` metadata. The
+local plugin now emits this same compact shape, including `effectStyles`. The
+generator normalizes it and supplies the recorded file key
+`bmaIkylfvVZOvSIjeLE3Cj` for generated banners. It also accepts the legacy
+plugin shape (`schemaVersion`, `source`, `collections`, `variables`,
+`textStyles`) and validates `source.figmaFileKey` when present; the expected
+key is overridable with the `FIGMA_FILE_KEY` shell environment variable (the
+script does not load `.env` files) and fails loudly on missing, empty, null, or
+mismatched keys for legacy exports.
 
 ## Generator and validation
 
@@ -72,17 +89,20 @@ silently accepted.
 **Do not edit these by hand.**
 
 - `src/styles/tokens.css` — `DO NOT EDIT MANUALLY` banner with source file,
-  file key, and regenerate/check commands. Contains 157 CSS custom properties
-  using Figma `codeSyntax.WEB` names. All 55 semantic aliases are emitted as
-  `var(--primitive-token)` rather than flattened values.
-- `src/styles/typography.css` — separate generated metadata for the 18 text
+  file key, and regenerate/check commands. Contains 164 CSS custom properties
+  for the 168 variables (four breakpoint variables are literal values) plus
+  `--shadow-button-focus` for the effect style. All 55 semantic aliases are
+  emitted as `var(--primitive-token)` rather than flattened values.
+- `src/styles/typography.css` — separate generated metadata for the 22 text
   styles: font family stacks and per-style font size/weight/line-height/
-  letter-spacing custom properties. It does not include text styles in the
-  161-variable count and does not claim vertical trim.
-- `src/styles/tokens.meta.js` — generated counts, ignored collections,
-  Tailwind v3 theme maps, and the four literal breakpoint values (`600px`,
-  `840px`, `1200px`, `1600px`). It contains no raw token values beyond literal
-  breakpoint media-query values, and omits `exportedAt` so output is
+  letter-spacing custom properties, including the English and Myanmar Button
+  styles. It does not include text styles in the 168-variable count and does not
+  apply vertical trim. Its banner reports the current 168-variable count.
+- `src/styles/tokens.meta.js` — generated counts (3 collections, 168 variables,
+  164 CSS custom properties, 4 breakpoint values, 22 text styles), ignored
+  collections, Tailwind v3 theme maps, and the four literal breakpoint values
+  (`600px`, `840px`, `1200px`, `1600px`). It contains no raw token values beyond
+  literal breakpoint media-query values, and omits `exportedAt` so output is
   deterministic.
 
 Value rules:
@@ -115,7 +135,11 @@ namespace is non-breaking `ds-*`:
   `ds-large:`, `ds-xlarge:` variants with literal pixel media queries.
 - Typography: `font-ds-ui`, `font-ds-english`, `font-ds-myanmar`,
   `font-ds-regular`, `font-ds-medium`, `font-ds-semibold`, `font-ds-bold`, and
-  style utilities such as `text-ds-english-body` / `text-ds-myanmar-body`.
+  style utilities such as `text-ds-english-body`, `text-ds-myanmar-body`,
+  `text-ds-english-button`, `text-ds-english-button-large`,
+  `text-ds-myanmar-button`, and `text-ds-myanmar-button-large`.
+- Effect styles are emitted as `--shadow-button-focus` but are not currently
+  mapped into `tailwindTheme`.
 
 The unused v4 `@tailwindcss/vite` package was removed from
 `package.json`/`package-lock.json`.
@@ -126,63 +150,65 @@ The unused v4 `@tailwindcss/vite` package was removed from
   `src/styles/typography.css` and sets the global body to
   `var(--font-family-ui)`, `var(--color-background-canvas)`, and
   `var(--color-text-primary)`.
-- `index.html` loads Roboto and Noto Sans Myanmar (weights 400–700) from the
-  confirmed Google Fonts URL. Fonts are externally hosted, not bundled.
+- `index.html` loads Roboto and Noto Sans Myanmar (weights 400–700) from
+  Google Fonts. Fonts are externally hosted, not bundled.
 - `src/index.css` and `index.html` contain no remaining hardcoded colors, and
   no direct hex/rgb/hsl literals remain in `src/**/*.{ts,tsx}`.
-- Component migration is intentionally incremental and not broadly performed.
-  Audit totals (full tables in `docs/design-system/token-audit.md`):
-  - 84 unique Tailwind palette classes / 865 occurrences remain in components.
-  - 49 classes / 706 uses are confirmed exact Figma token matches (including
-    `bg-black/50` matching the 50% overlay token).
-  - 14 classes / 19 uses are intentional one-off/context colors with no
-    approved token (provider accents, purple KPI/AI accents, translucent
-    surfaces/rings).
-  - 21 classes / 140 uses are unresolved palette values with no exact token
-    match and were not remapped to near neighbors.
+- Primary action, link, and focus blue classes were replaced with semantic teal
+  variables (`--color-action-primary-default`, `--color-action-primary-hover`,
+  `--color-focus-ring`, `--color-text-link`); informational blue in
+  `StatusBadge`, `UsageCell`, and `ServerModal` was preserved.
+- `src/components/ui/Button.tsx` is the first shared React UI component. It
+  provides `primary`, `secondary`, `tertiary`, and `danger` variants; `sm`
+  (32px), `md` (40px), and `lg` (48px) sizes; a loading spinner with
+  `aria-busy`; and default `type="button"`. It is used in `LoginScreen`, five
+  pages (`PaymentsPage`, `CustomersPage`, `PlansPage`, `AccessKeysPage`,
+  `SettingsPage`), and eight modal dialogs. Its styling is flat with a 4px
+  radius (GitLab-inspired), semantic tokens for surfaces, action foregrounds,
+  disabled state, borders, and focus ring (no hex fallbacks), and a 1px
+  `--color-background-surface` + 3px `--color-focus-ring` focus-visible shadow.
+  Labels use the generated `English/Button` / `English/Button Large` text
+  styles (600 weight) or the Myanmar equivalents when `lang` or the document
+  language starts with `my`.
+- Component migration is otherwise intentionally incremental. Historical audit
+  totals (full tables in `docs/design-system/token-audit.md`) describe the
+  earlier pre-Button snapshot and are left unchanged:
+  - 84 unique Tailwind palette classes / 865 occurrences remained at audit time.
+  - 49 classes / 706 uses were confirmed exact Figma token matches.
+  - 14 classes / 19 uses were intentional one-off/context colors with no
+    approved token.
+  - 21 classes / 140 uses were unresolved palette values with no exact token
+    match.
   - `src/App.css` is unused by any entry point and references undefined legacy
     variables (`--accent`, `--border`, `--text-h`, etc.); preserved untouched
     and documented as unresolved.
 
 ## Verification
 
-- Idempotency: repeated `npm run tokens:sync` produced identical file hashes.
-- Drift check: `npm run tokens:check` passes with a valid snapshot key; a
-  simulated edit to `tokens.css` was detected with a non-zero exit and a line
-  diff.
-- Negative validation rejected duplicate CSS names, unresolved aliases, and
-  unsupported variable types.
-- Independent comparison matched all 157 declarations, 55 aliases, 4
-  breakpoints, and 18 text styles against the snapshot, including canvas
-  `#F9FAFB`, text `#1E293B`, provisional primary `#2563EB`, spacing 8/16/24px,
-  radii 2/4/8px, standard button 40px, header 80px, overlay
-  `rgba(0, 0, 0, 0.5)`, and breakpoints 600/840/1200/1600px.
-- Tailwind v3 probe compiled the `ds-*` utilities, grid columns, and breakpoint
-  variants; `npm run build` passed; the compiled bundle included token
-  declarations, font variables, global body rules, and 0 unresolved app
-  custom-property references.
-- Lint exited 0 (pre-existing warnings only) and `npm run test:messaging`
-  passed 28/28.
-
-## Current snapshot caveat
-
-The `scripts/figma-tokens.export.json` snapshot on disk at the time of this
-summary was produced by a pre-reload plugin run and contains
-`source.figmaFileKey: null`. The generator now correctly rejects it, so
-`npm run tokens:check` fails until the snapshot is re-exported through the
-reloaded plugin (with `enablePrivatePluginApi: true`). Do not hand-edit the
-snapshot to bypass the identity check.
+- `npm run tokens:check` passes with the checked-in snapshot: 3 collections
+  (Primitives — Color: 44, Semantic — Color: 55, Dimensions: 69), 168 variables
+  (164 CSS custom properties + 4 literal breakpoints), 22 text styles, snapshot
+  hash `a92bd16e3a90`.
+- Generator behavior verified in earlier implementation: idempotent repeated
+  sync, drift detection with non-zero exit and line diff, and negative
+  validation for duplicate CSS names, unresolved aliases, and unsupported
+  variable types.
+- Tailwind v3 compiles the `ds-*` utilities, grid columns, typography, and
+  breakpoint variants; run `npm run build`, `npm run lint`, and
+  `npm run test:messaging` after application changes.
 
 ## Limitations and next steps
 
 - **Manual Figma export:** required for every Figma token change until
   Enterprise REST Variables access is available.
-- **Plugin UI in Figma Desktop:** the snapshot was captured programmatically
-  through the authenticated Figma context using the same Plugin API; verify the
-  plugin's import/download UI on the next export. If Figma requires a
-  workspace-assigned plugin ID, replace only the `id` field in `manifest.json`.
-- **Vertical trim:** mentioned in Figma style descriptions but not available in
-  exported style metadata and not implemented or claimed in CSS.
+- **Plugin UI in Figma Desktop:** the plugin's import/download UI should be
+  verified on the next export. If Figma requires a workspace-assigned plugin ID,
+  replace only the `id` field in `manifest.json`.
+- **Vertical trim:** recorded as `leadingTrim: "CAP_HEIGHT"` metadata in the
+  export but not applied in CSS; rendering remains unverified.
+- **Button effects:** `Button/Focus` is exported as `--shadow-button-focus`;
+  the Button currently mirrors the focus-visible ring with semantic tokens
+  rather than consuming the generated shadow property.
 - **Broad component migration:** remaining palette/typography classes await
   component-scoped work; see `docs/design-system/05-step-by-step-next-actions.md`.
 - **Hosted fonts:** offline or restricted-network deployments need a

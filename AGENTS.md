@@ -22,6 +22,19 @@ It is an index and routing guide, not a place to duplicate every specialist inst
 
 Do not load every skill for every task. Read only the skills relevant to the request.
 
+## Agent workflow
+
+- **ChatGPT:** planning and feedback.
+- **Claude:** Figma design, large feature specifications, and review.
+- **Antigravity:** large features.
+- **OpenCode:** small tasks.
+
+Collaboration rules:
+
+- One agent edits the repository at a time.
+- Make Figma changes before the corresponding code changes.
+- End every task with a handoff note in `docs/` recording what changed, the checks that were run, any conflicts or decisions, and the next action.
+
 ## Sources of truth
 
 - **Approved visual intent:** the team's approved Figma design-system file and its published specifications.

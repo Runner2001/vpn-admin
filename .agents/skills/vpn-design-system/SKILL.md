@@ -50,16 +50,17 @@ If the agent cannot access the Figma file or the relevant frame, it must say so.
 
 ## 4. Figma file structure
 
-Keep the design-system file organised with these pages, in this order:
+Keep the design-system file organised with seven pages, in this order (`00`–`06`):
 
 - `00 — Read Me`: purpose, product principles, file navigation, ownership, status labels, and contribution rules.
 - `01 — Foundations`: colour, typography, spacing, sizing, grid, radius, borders, elevation, and icon rules.
 - `02 — Variables & Tokens`: semantic token definitions, modes, descriptions, and naming conventions.
-- `03 — Components`: reusable components, component properties, variants, states, anatomy, and specifications.
-- `04 — Patterns`: reusable combinations such as search/filter toolbars, forms, tables, dialogs, and status summaries.
-- `05 — Templates`: reusable page structures and responsive layout examples.
-- `06 — Product Screens`: approved application screens that use the system.
-- `07 — Changelog`: dated records of approved design-system changes and migration notes.
+- `03 — Typography`: the English and Myanmar type scale and text-style usage.
+- `04 — Components`: reusable components, component properties, variants, states, anatomy, and specifications.
+- `05 — Patterns`: reusable combinations such as search/filter toolbars, forms, tables, dialogs, and status summaries.
+- `06 — Documentation`: the design-to-code handoff and documentation reference.
+
+The design-system changelog is kept in the repository at `docs/design-system/changelog.md`, not on a Figma page.
 
 Use Figma components, component properties, variants, and variables instead of detached copies wherever practical. Mark work clearly as `Draft`, `In Review`, or `Approved`. Developers should implement only approved specifications unless explicitly instructed otherwise.
 
@@ -106,7 +107,7 @@ Use primitive tokens for raw values and semantic tokens for their UI meaning. Co
 
 - **Canonical runtime tokens:** `src/styles/tokens.css` (CSS custom properties preserving Figma `codeSyntax.WEB` names) and `src/styles/typography.css` (separate text-style metadata). `src/styles/tokens.meta.js` supplies literal breakpoints and Tailwind v3 theme maps.
 - **Generator:** `scripts/sync-figma-tokens.mjs`, run with `npm run tokens:sync`; drift check with `npm run tokens:check`.
-- **Figma export:** a read-only local plugin at `scripts/figma-export-plugin/` produces `scripts/figma-tokens.export.json` from the live file. This is a required manual Figma export step because Figma Variables REST access is not available on this workspace's plan. See `docs/design-system/token-sync.md` for exact steps and limitations.
+- **Figma export:** the current machine-generated export input is `scripts/figma-export.json`; a read-only local plugin at `scripts/figma-export-plugin/` supports the manual export from the live file. This is a required manual Figma export step because Figma Variables REST access is not available on this workspace's plan. See `docs/design-system/token-sync.md` for exact steps and limitations.
 - **Consumption:** `src/index.css` imports the generated stylesheets; `tailwind.config.js` spreads the generated `tailwindTheme` into `theme.extend`. Utilities use the non-breaking `ds-*` namespace (for example `bg-ds-background-canvas`, `p-ds-2`, `rounded-ds-4`, `h-ds-layout-header-shell-current`). Breakpoint variants are `ds-medium:`, `ds-expanded:`, `ds-large:`, and `ds-xlarge:` with literal media-query values.
 - **Rules:** never edit generated files by hand; never declare equivalent token values in Tailwind/React config; run `npm run tokens:check` after generating files; preserve the existing 80px header and do not add a dark theme without approval.
 
@@ -255,7 +256,7 @@ A design-system change can affect multiple screens. Before changing a shared tok
 2. Find where the token or component is used in Figma and code, as far as the available tools allow.
 3. Check the impact on existing screens.
 4. Update the Figma specification and implementation in a coordinated change.
-5. Record the change in `07 — Changelog`, including date, reason, affected items, and migration notes.
+5. Record the change in `docs/design-system/changelog.md`, including date, reason, affected items, and migration notes.
 
 Do not silently rename or remove tokens, component properties, or variants that may already be used by the application.
 

@@ -17,7 +17,7 @@ export const counts = {
   "breakpointValues": 4,
   "colorVariables": 99,
   "dimensionVariables": 69,
-  "textStyles": 20,
+  "textStyles": 22,
   "perCollection": {
     "Primitives — Color": 44,
     "Semantic — Color": 55,
@@ -335,6 +335,20 @@ export const tailwindTheme = {
       {
         "lineHeight": "var(--typography-myanmar-body-small-line-height)",
         "letterSpacing": "var(--typography-myanmar-body-small-letter-spacing)"
+      }
+    ],
+    "ds-myanmar-button": [
+      "var(--typography-myanmar-button-font-size)",
+      {
+        "lineHeight": "var(--typography-myanmar-button-line-height)",
+        "letterSpacing": "var(--typography-myanmar-button-letter-spacing)"
+      }
+    ],
+    "ds-myanmar-button-large": [
+      "var(--typography-myanmar-button-large-font-size)",
+      {
+        "lineHeight": "var(--typography-myanmar-button-large-line-height)",
+        "letterSpacing": "var(--typography-myanmar-button-large-letter-spacing)"
       }
     ],
     "ds-myanmar-caption": [

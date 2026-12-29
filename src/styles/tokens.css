@@ -174,9 +174,6 @@
   --space-6: 48px;
   --space-7: 56px;
   --space-8: 64px;
-  /* Effect Styles · 4 styles */
-  --shadow-button-raised-solid: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.25), inset 0px -2px 0px 0px rgba(0, 0, 0, 0.4);
-  --shadow-button-raised-light: inset 0px -1px 0px 0px rgba(0, 0, 0, 0.18), inset 0px -2px 2px 0px rgba(0, 0, 0, 0.04);
-  --shadow-button-pressed-solid: inset 0px 3px 4px 0px rgba(0, 0, 0, 0.5);
-  --shadow-button-pressed-light: inset 0px 2px 3px 0px rgba(0, 0, 0, 0.15);
+  /* Effect Styles · 1 styles */
+  --shadow-button-focus: 0px 0px 0px 3px rgba(18, 170, 189, 1), 0px 0px 0px 1px rgba(255, 255, 255, 1);
 }

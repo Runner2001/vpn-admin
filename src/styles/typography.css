@@ -3,7 +3,7 @@
  * Source: Figma file "VPN Dashboard — Design System" (bmaIkylfvVZOvSIjeLE3Cj)
  * Regenerate: npm run tokens:sync
  * Check drift: npm run tokens:check
- * Typography metadata exported separately from the 161 Figma Variables.
+ * Typography metadata exported separately from the 168 Figma Variables.
  * Vertical trim metadata is not applied here; see docs/design-system/03-typography.md.
  * ========================================================================== */
 :root {
@@ -29,14 +29,14 @@
   /* English/Button */
   --typography-english-button-font-family: var(--font-family-english);
   --typography-english-button-font-size: 14px;
-  --typography-english-button-font-weight: 500;
+  --typography-english-button-font-weight: 600;
   --typography-english-button-line-height: 100%;
   --typography-english-button-letter-spacing: 0%;
 
   /* English/Button Large */
   --typography-english-button-large-font-family: var(--font-family-english);
   --typography-english-button-large-font-size: 16px;
-  --typography-english-button-large-font-weight: 500;
+  --typography-english-button-large-font-weight: 600;
   --typography-english-button-large-line-height: 100%;
   --typography-english-button-large-letter-spacing: 0%;
 
@@ -102,6 +102,20 @@
   --typography-myanmar-body-small-font-weight: 400;
   --typography-myanmar-body-small-line-height: 100%;
   --typography-myanmar-body-small-letter-spacing: 0px;
+
+  /* Myanmar/Button */
+  --typography-myanmar-button-font-family: var(--font-family-myanmar);
+  --typography-myanmar-button-font-size: 13px;
+  --typography-myanmar-button-font-weight: 600;
+  --typography-myanmar-button-line-height: 100%;
+  --typography-myanmar-button-letter-spacing: 0%;
+
+  /* Myanmar/Button Large */
+  --typography-myanmar-button-large-font-family: var(--font-family-myanmar);
+  --typography-myanmar-button-large-font-size: 15px;
+  --typography-myanmar-button-large-font-weight: 600;
+  --typography-myanmar-button-large-line-height: 100%;
+  --typography-myanmar-button-large-letter-spacing: 0%;
 
   /* Myanmar/Caption */
   --typography-myanmar-caption-font-family: var(--font-family-myanmar);

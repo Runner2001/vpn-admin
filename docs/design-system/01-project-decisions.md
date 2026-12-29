@@ -9,11 +9,14 @@ Create a consistent, maintainable design system for the VPN Dashboard. The syste
 Use this flow:
 
 1. **Figma** is the canonical source for approved design intent and visual token values.
-2. **Generated or synchronized CSS custom properties** are the code representation of approved token values, generated into `src/styles/tokens.css` and `src/styles/typography.css`.
-3. **Tailwind CSS v3 theme mapping** exposes those tokens to utility classes and components.
-4. **React components** consume the token-backed styles.
-5. **Documentation** explains the system and must stay aligned with Figma and code.
-6. **Agent skills** define the workflow and rules; do not duplicate every token value inside skill files.
+2. **The machine-generated Figma export** at `scripts/figma-export.json` is the checked-in snapshot input (currently 168 variables, 22 text styles, and 1 effect style).
+3. **Generated or synchronized CSS custom properties** are the code representation of approved token values, generated into `src/styles/tokens.css` and `src/styles/typography.css`.
+4. **Tailwind CSS v3 theme mapping** exposes those tokens to utility classes and components.
+5. **React components** consume the token-backed styles.
+6. **Documentation** explains the system and must stay aligned with Figma and code.
+7. **Agent skills** define the workflow and rules; do not duplicate every token value inside skill files.
+
+Agent roles, single-editor rule, Figma-before-code order, and the required handoff note are defined in `AGENTS.md`.
 
 Figma and code have different responsibilities: Figma defines approved intent; the codebase proves what is actually implemented and working.
 

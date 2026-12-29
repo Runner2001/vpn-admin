@@ -21,4 +21,4 @@ Keep primitive palette values separate from semantic tokens. Components should c
 3. Synchronize the code representation.
 4. Search for usages and update affected components/screens.
 5. Run visual and code checks.
-6. Record the change in the design-system changelog.
+6. Record the change in `docs/design-system/changelog.md`.

@@ -91,8 +91,9 @@ Do not silently replace the current 80px header with 64px. The 64px value is a r
 
 ## Existing app audit notes
 
-The current app has repeated inline Tailwind styles and inconsistent control patterns. Shared components and accessibility improvements are needed, including:
-- Button
+`Button` is now implemented as `src/components/ui/Button.tsx` (32/40/48px heights, 16/16/24px horizontal padding, 8px gap, 4px radius) and is used across auth, page actions, and modals; see `component-inventory.md` for verified status and known gaps.
+
+The current app still has repeated inline Tailwind styles and inconsistent control patterns. Remaining shared components and accessibility improvements include:
 - Form field, input, select, textarea
 - Dialog/modal shell with keyboard and focus handling
 - Card

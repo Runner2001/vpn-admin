@@ -2,7 +2,7 @@
 
 ## Color direction
 
-The color system is split into primitive and semantic collections. Runtime values are generated from the live Figma export into `src/styles/tokens.css`; see `token-sync.md` for the workflow and `token-audit.md` for remaining component palette usage.
+The color system is split into primitive and semantic collections. Runtime values are generated from the machine-generated export `scripts/figma-export.json` into `src/styles/tokens.css`; see `token-sync.md` for the workflow and `token-audit.md` for remaining component palette usage.
 
 ### Primitive colors
 
@@ -13,6 +13,7 @@ Current primitive values:
 | Family | Values |
 |---|---|
 | Blue | 50 `#EFF6FF`, 100 `#DBEAFE`, 200 `#BFDBFE`, 500 `#3B82F6`, 600 `#2563EB`, 700 `#1D4ED8`, 800 `#1E40AF` |
+| Teal | 50 `#E6F6F8`, 100 `#C7EBEF`, 200 `#99DAE2`, 500 `#12AABD`, 600 `#0097A9`, 700 `#007A89`, 800 `#00616D` |
 | Gray | 50 `#F9FAFB`, 100 `#F3F4F6`, 200 `#E5E7EB`, 300 `#D1D5DB`, 400 `#9CA3AF`, 600 `#4B5563` |
 | Slate | 400 `#94A3B8`, 500 `#64748B`, 600 `#475569`, 800 `#1E293B`, 950 `#020617` |
 | Red | 50 `#FEF2F2`, 100 `#FEE2E2`, 200 `#FECACA`, 500 `#EF4444`, 600 `#DC2626`, 700 `#B91C1C` |
@@ -53,9 +54,30 @@ Naming:
 - Figma variable path: `color/text/primary`
 - CSS custom property: `--color-text-primary`
 
-Blue 600 (`#2563EB`) is the **provisional** primary action color. It is not yet a formally approved brand identity color.
+Primary is **teal `#0097A9`** (primitive `teal/600`), not the earlier provisional blue. The semantic aliases are:
+
+- `color/action/primary/default` → `color/primitive/teal/600` (`#0097A9`)
+- `color/action/primary/hover` → `color/primitive/teal/700` (`#007A89`)
+- `color/action/primary/foreground` → `color/primitive/white` (`#FFFFFF`)
+- `color/action/primary/subtle` → `color/primitive/teal/50` (`#E6F6F8`)
+- `color/action/primary/surface` → `color/primitive/teal/100` (`#C7EBEF`)
+- `color/action/primary/border` → `color/primitive/teal/200` (`#99DAE2`)
+- `color/focus/ring` → `color/primitive/teal/500` (`#12AABD`)
+- `color/text/link` → `color/primitive/teal/600` (`#0097A9`)
+
+Blue remains in the primitive palette and for informational status roles (for example `status/info/*` and informational UI treatments); it is no longer the primary action color.
 
 Use Gray for surfaces/backgrounds/borders and Slate for text/inverse roles as defined by the semantic aliases. Prefer `amber` over `yellow`, and `green` over `emerald` in the system naming.
+
+### Effect styles
+
+The `Button/Focus` focus-ring effect style is exported outside the variable collections and emitted as a CSS custom property in `src/styles/tokens.css`:
+
+| Figma style | CSS custom property |
+|---|---|
+| `Button/Focus` | `--shadow-button-focus` |
+
+The flat 4px-radius Button component implements its focus-visible ring with the semantic `--color-background-surface` and `--color-focus-ring` tokens; see `component-inventory.md` for the verified implementation status.
 
 ## Dimensions collection
 
@@ -118,6 +140,6 @@ User-selected range: **0.5px–3px**, in 0.5px increments.
 
 The primitive and semantic color collections were created and checked. Semantic aliases point to primitive variables. The Dimensions collection currently contains 69 variables, including spacing, radius, borders, controls, icons, containers, layout, breakpoints, and grid values.
 
-The live export on 2026-12-28 confirmed 3 local collections and 161 variables (37 + 55 + 69). `src/styles/tokens.css` contains 157 CSS custom properties for those variables; the four breakpoint variables are literal values in `src/styles/tokens.meta.js`. The 18 text styles are exported separately into `src/styles/typography.css` and are not counted as variables.
+The current export on 2026-12-28 confirmed 3 local collections and **168 variables** (44 + 55 + 69). `src/styles/tokens.css` contains 164 CSS custom properties for those variables plus one `--shadow-button-focus` property for the effect style; the four breakpoint variables are literal values in `src/styles/tokens.meta.js` and are not emitted as CSS custom properties. The **22 text styles** are exported separately into `src/styles/typography.css` and are not counted as variables.
 
 Do not recreate these collections. Inspect and update existing variables if changes are needed, then refresh the snapshot and run `npm run tokens:sync` as documented in `token-sync.md`.
