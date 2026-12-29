@@ -14,6 +14,9 @@ import {
 import { formatDate } from "../../utils/format";
 import { StatusBadge } from "../ui/StatusBadge";
 import { IconButton } from "../ui/IconButton";
+import { Input } from "../ui/Input";
+import { Select } from "../ui/Select";
+import { Textarea } from "../ui/Textarea";
 import { ProviderIcon } from "./ProviderIcon";
 
 interface CustomerInfoPanelProps {
@@ -188,15 +191,12 @@ export function CustomerInfoPanel({
         </section>
 
         <section className="space-y-2">
-          <label htmlFor="conversation-category" className="block text-sm font-medium text-slate-700">
-            Category
-          </label>
-          <select
+          <Select
             id="conversation-category"
+            label="Category"
             value={conversation.category || "New Inquiry"}
             onChange={(event) => void handleCategoryChange(event.target.value)}
             disabled={savingCategory}
-            className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] disabled:opacity-60"
           >
             {Array.from(new Set([...CONVERSATION_CATEGORIES, conversation.category].filter(Boolean))).map(
               (category) => (
@@ -205,20 +205,18 @@ export function CustomerInfoPanel({
                 </option>
               )
             )}
-          </select>
+          </Select>
         </section>
 
         <section className="space-y-2">
-          <label htmlFor="conversation-notes" className="block text-sm font-medium text-slate-700">
-            Internal notes
-          </label>
-          <textarea
+          <Textarea
             id="conversation-notes"
+            label="Internal notes"
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
             rows={4}
             placeholder="Private notes for the operator (not sent to the customer)..."
-            className="w-full resize-y rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
+            className="resize-y"
           />
           <button
             onClick={() => void handleSaveNotes()}
@@ -297,11 +295,13 @@ export function CustomerInfoPanel({
                 <div className="space-y-2 rounded-lg border p-3">
                   <div className="relative">
                     <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input
+                    <Input
+                      aria-label="Search VPN customers"
                       value={searchText}
                       onChange={(event) => setSearchText(event.target.value)}
                       placeholder="Search name, phone, ID..."
-                      className="w-full rounded-lg border py-1.5 pl-8 pr-2 text-xs outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
+                      containerClassName="w-full"
+                      className="pl-8"
                     />
                   </div>
                   {searching ? (

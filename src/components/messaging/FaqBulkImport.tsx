@@ -12,6 +12,9 @@ import { FAQ_CATEGORY_HINTS } from "../../domain/faq/library";
 import type { AiStatus } from "../../domain/messaging/entities";
 import { useFaqImport } from "../../presentation/hooks/useFaqImport";
 import { AlertBanner } from "../ui/AlertBanner";
+import { Input } from "../ui/Input";
+import { Select } from "../ui/Select";
+import { Textarea } from "../ui/Textarea";
 
 interface FaqBulkImportProps {
   existingFaqs: Faq[];
@@ -88,25 +91,23 @@ export function FaqBulkImport({
               : "AI is not configured in Vercel Environment Variables. You can still import and edit the 14 starter FAQs below."}
           </p>
           <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_170px_auto]">
-            <input
+            <Input
               value={aiTopic}
               onChange={(event) => setAiTopic(event.target.value)}
               placeholder="Topic or question, e.g. Can I use VPN on two phones?"
               aria-label="Topic for AI-generated FAQ"
-              className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             />
-            <select
+            <Select
               value={aiCategory}
               onChange={(event) => setAiCategory(event.target.value)}
               aria-label="Category for AI-generated FAQ"
-              className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             >
               {FAQ_CATEGORY_HINTS.map((category) => (
                 <option key={category} value={category}>
                   {category}
                 </option>
               ))}
-            </select>
+            </Select>
             <button
               type="button"
               onClick={() => void handleGenerateNew()}
@@ -228,106 +229,60 @@ export function FaqBulkImport({
 
                     {item.expanded ? (
                       <div className="mt-3 space-y-3 rounded-lg border bg-slate-50 p-3">
-                        <div>
-                          <label
-                            htmlFor={`faq-en-q-${item.localId}`}
-                            className="mb-1 block text-xs font-medium text-slate-600"
-                          >
-                            Question (English)
-                          </label>
-                          <input
-                            id={`faq-en-q-${item.localId}`}
-                            value={item.question}
-                            onChange={(event) =>
-                              updateItem(item.localId, { question: event.target.value })
-                            }
-                            className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-                          />
-                        </div>
-                        <div>
-                          <label
-                            htmlFor={`faq-my-q-${item.localId}`}
-                            className="mb-1 block text-xs font-medium text-slate-600"
-                          >
-                            Question (Myanmar)
-                          </label>
-                          <input
-                            id={`faq-my-q-${item.localId}`}
-                            value={item.questionMy || ""}
-                            onChange={(event) =>
-                              updateItem(item.localId, { questionMy: event.target.value })
-                            }
-                            className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-                          />
-                        </div>
-                        <div>
-                          <label
-                            htmlFor={`faq-en-a-${item.localId}`}
-                            className="mb-1 block text-xs font-medium text-slate-600"
-                          >
-                            Answer (English)
-                          </label>
-                          <textarea
-                            id={`faq-en-a-${item.localId}`}
-                            value={item.answer}
-                            onChange={(event) =>
-                              updateItem(item.localId, { answer: event.target.value })
-                            }
-                            rows={4}
-                            className="w-full resize-y rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-                          />
-                        </div>
-                        <div>
-                          <label
-                            htmlFor={`faq-my-a-${item.localId}`}
-                            className="mb-1 block text-xs font-medium text-slate-600"
-                          >
-                            Answer (Myanmar)
-                          </label>
-                          <textarea
-                            id={`faq-my-a-${item.localId}`}
-                            value={item.answerMy || ""}
-                            onChange={(event) =>
-                              updateItem(item.localId, { answerMy: event.target.value })
-                            }
-                            rows={4}
-                            className="w-full resize-y rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-                          />
-                        </div>
+                        <Input
+                          id={`faq-en-q-${item.localId}`}
+                          label="Question (English)"
+                          value={item.question}
+                          onChange={(event) =>
+                            updateItem(item.localId, { question: event.target.value })
+                          }
+                        />
+                        <Input
+                          id={`faq-my-q-${item.localId}`}
+                          label="Question (Myanmar)"
+                          value={item.questionMy || ""}
+                          onChange={(event) =>
+                            updateItem(item.localId, { questionMy: event.target.value })
+                          }
+                        />
+                        <Textarea
+                          id={`faq-en-a-${item.localId}`}
+                          label="Answer (English)"
+                          value={item.answer}
+                          onChange={(event) =>
+                            updateItem(item.localId, { answer: event.target.value })
+                          }
+                          rows={4}
+                          className="resize-y"
+                        />
+                        <Textarea
+                          id={`faq-my-a-${item.localId}`}
+                          label="Answer (Myanmar)"
+                          value={item.answerMy || ""}
+                          onChange={(event) =>
+                            updateItem(item.localId, { answerMy: event.target.value })
+                          }
+                          rows={4}
+                          className="resize-y"
+                        />
                         <div className="grid gap-3 sm:grid-cols-2">
-                          <div>
-                            <label
-                              htmlFor={`faq-cat-${item.localId}`}
-                              className="mb-1 block text-xs font-medium text-slate-600"
-                            >
-                              Category
-                            </label>
-                            <input
-                              id={`faq-cat-${item.localId}`}
-                              list="faq-bulk-category-options"
-                              value={item.category || ""}
-                              onChange={(event) =>
-                                updateItem(item.localId, { category: event.target.value })
-                              }
-                              className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-                            />
-                          </div>
-                          <div>
-                            <label
-                              htmlFor={`faq-kw-${item.localId}`}
-                              className="mb-1 block text-xs font-medium text-slate-600"
-                            >
-                              Keyword triggers (English + Myanmar, comma-separated)
-                            </label>
-                            <input
-                              id={`faq-kw-${item.localId}`}
-                              value={item.keywords || ""}
-                              onChange={(event) =>
-                                updateItem(item.localId, { keywords: event.target.value })
-                              }
-                              className="w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-                            />
-                          </div>
+                          <Input
+                            id={`faq-cat-${item.localId}`}
+                            label="Category"
+                            list="faq-bulk-category-options"
+                            value={item.category || ""}
+                            onChange={(event) =>
+                              updateItem(item.localId, { category: event.target.value })
+                            }
+                          />
+                          <Input
+                            id={`faq-kw-${item.localId}`}
+                            label="Keyword triggers (English + Myanmar, comma-separated)"
+                            value={item.keywords || ""}
+                            onChange={(event) =>
+                              updateItem(item.localId, { keywords: event.target.value })
+                            }
+                          />
                         </div>
                         <label className="flex items-start gap-2 text-xs text-slate-600">
                           <input
