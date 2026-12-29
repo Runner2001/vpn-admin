@@ -4,6 +4,15 @@ Record only approved changes. Use ISO dates (`YYYY-MM-DD`).
 
 **Current status:** Approved changes are recorded below. Foundations and component work still in review are tracked in `05-step-by-step-next-actions.md` and `component-inventory.md`.
 
+## 2026-12-29 — Button responsive sizing
+
+- **Status:** Implemented per explicit project request
+- **Reason:** Use medium controls at all viewport widths below 1200px and small controls at 1200px and above; keep large available only as an explicit size.
+- **Figma changes:** No Figma edits. The component page contains the 32/40/48px size variants; the responsive mapping was not independently verified in a Figma design context.
+- **Code changes:** `Button` and `IconButton` responsive defaults now use `md` below 1200px and `sm` from 1200px upward. Removed the below-600px `lg` styling step; explicit `size="lg"` remains unchanged.
+- **Affected components:** Shared `Button` and `IconButton`.
+- **Migration notes:** Omit `size` for responsive behavior; pass `size="lg"` when large controls are required.
+
 ## 2026-12-29 — Select picker spacing
 
 - **Status:** Implemented

@@ -1,5 +1,13 @@
 # Handoff - 2026-12-29 Native Form Fields
 
+## Follow-up - Responsive button sizing
+
+- `Button` and `IconButton` responsive defaults now use `md` styles below 1200px and `sm` styles at 1200px and above; the below-600px `lg` step is removed. Explicit `size="lg"` remains fixed at 48px.
+- Updated `docs/design-system/04-layout-and-controls.md`, `docs/design-system/component-inventory.md`, and `docs/design-system/changelog.md` to match the new rule.
+- Browser-computed sizing checks: at 390px and 800px, `Button` height is 40px and `IconButton` is 40×40px; at 1920px, `Button` height is 32px and `IconButton` is 32×32px. Explicit `lg` remained 48px at each width.
+- `npm run tokens:check`, `npm run build`, and `npm run lint` passed. Lint reports existing warnings in messaging adapters/components and `MonitoringPage`; build reports the existing large-chunk warning.
+- Figma metadata confirms the existing 32/40/48px size variants. The responsive mapping could not be independently verified in a Figma design context; no Figma changes were made.
+
 ## Follow-up - Content-hugging buttons
 
 - `src/components/ui/Button.tsx` now defaults to `w-fit`, with a `fullWidth` prop for the LoginScreen's explicitly full-width action.

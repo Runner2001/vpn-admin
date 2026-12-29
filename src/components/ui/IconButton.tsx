@@ -24,11 +24,11 @@ const SIZE_CLASSES: Record<
   { height: string; width: string; pl: string; pr: string; prWithDropdown: string }
 > = {
   responsive: {
-    height: "h-12 min-[600px]:h-10 min-[1200px]:h-8",
-    width: "w-12 min-[600px]:w-10 min-[1200px]:w-8",
-    pl: "pl-4 min-[600px]:pl-3 min-[1200px]:pl-2",
-    pr: "pr-4 min-[600px]:pr-3 min-[1200px]:pr-2",
-    prWithDropdown: "pr-3 min-[600px]:pr-2 min-[1200px]:pr-1",
+    height: "h-10 min-[1200px]:h-8",
+    width: "w-10 min-[1200px]:w-8",
+    pl: "pl-3 min-[1200px]:pl-2",
+    pr: "pr-3 min-[1200px]:pr-2",
+    prWithDropdown: "pr-2 min-[1200px]:pr-1",
   },
   sm: { height: "h-8", width: "w-8", pl: "pl-2", pr: "pr-2", prWithDropdown: "pr-1" },
   md: { height: "h-10", width: "w-10", pl: "pl-3", pr: "pr-3", prWithDropdown: "pr-2" },
@@ -48,10 +48,9 @@ function IconButtonIcon({ children }: { children: React.ReactNode }) {
  *
  * Without `dropdown` the button is an exact square for each size. With
  * `dropdown`, a trailing chevron-down icon is added and the right padding is
- * reduced. The default `responsive` size uses lg below 600px, md at
- * 600–1199px, and sm at 1200px and above; `sm`, `md`, and `lg` are fixed-size
- * overrides. Loading replaces the main icon with a spinner while preserving
- * any dropdown chevron.
+ * reduced. The default `responsive` size uses md below 1200px and sm at
+ * 1200px and above; `sm`, `md`, and `lg` are fixed-size overrides. Loading
+ * replaces the main icon with a spinner while preserving any dropdown chevron.
  */
 export function IconButton({
   variant = "primary",
