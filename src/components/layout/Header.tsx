@@ -1,5 +1,6 @@
 import { Bell, Menu, Search } from "lucide-react";
 import { IconButton } from "../ui/IconButton";
+import { Input } from "../ui/Input";
 
 interface HeaderProps {
   title: string;
@@ -32,12 +33,13 @@ export function Header({ title, search, setSearch, setOpen }: HeaderProps) {
       <div className="flex items-center gap-4">
         <div className="hidden md:flex items-center bg-gray-100 px-3 py-2 rounded-lg">
           <Search size={17} className="text-gray-400" />
-          <input
+          <Input
+            aria-label="Search"
             type="text"
             placeholder="Search..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="bg-transparent outline-none ml-2 text-sm w-44"
+            containerClassName="ml-2 w-44"
           />
         </div>
 

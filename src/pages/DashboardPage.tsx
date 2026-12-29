@@ -8,6 +8,8 @@ import { StatCard } from "../components/ui/StatCard";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { LoadingCard } from "../components/ui/LoadingCard";
 import { ServerConnectionAlert } from "../components/ui/ServerConnectionAlert";
+import { Input } from "../components/ui/Input";
+import { Select } from "../components/ui/Select";
 
 interface DashboardPageProps {
   user: AuthUser;
@@ -213,11 +215,12 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <Select
               aria-label="Date filter preset"
               value={preset}
               onChange={(e) => setPreset(e.target.value as DatePreset)}
-              className="border rounded-lg px-3 py-2 text-sm bg-white outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
+              className="w-auto"
+              containerClassName="w-fit"
             >
               <option value="all">All Time</option>
               <option value="date">By Date</option>
@@ -230,49 +233,53 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
               <option value="q4">Fourth Quarter (Q4)</option>
               <option value="this_year">This Year</option>
               <option value="last_year">Last Year</option>
-            </select>
+            </Select>
 
             {isQuarter && (
-              <select
+              <Select
                 aria-label="Quarter year"
                 value={quarterYear}
                 onChange={(e) => setQuarterYear(Number(e.target.value))}
-                className="border rounded-lg px-3 py-2 text-sm bg-white outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
+                className="w-auto"
+                containerClassName="w-fit"
               >
                 {[currentYear - 2, currentYear - 1, currentYear, currentYear + 1].map((yr) => (
                   <option key={yr} value={yr}>
                     {yr}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
 
             {preset === "date" && (
-              <input
+              <Input
                 type="date"
                 aria-label="Select date"
                 value={singleDate}
                 onChange={(e) => setSingleDate(e.target.value)}
-                className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
+                className="w-auto"
+                containerClassName="w-fit"
               />
             )}
 
             {preset === "range" && (
               <div className="flex flex-wrap items-center gap-2">
-                <input
+                <Input
                   type="date"
                   aria-label="Start date"
                   value={customStart}
                   onChange={(e) => setCustomStart(e.target.value)}
-                  className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
+                  className="w-auto"
+                  containerClassName="w-fit"
                 />
                 <span className="text-xs text-gray-400">to</span>
-                <input
+                <Input
                   type="date"
                   aria-label="End date"
                   value={customEnd}
                   onChange={(e) => setCustomEnd(e.target.value)}
-                  className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
+                  className="w-auto"
+                  containerClassName="w-fit"
                 />
               </div>
             )}
