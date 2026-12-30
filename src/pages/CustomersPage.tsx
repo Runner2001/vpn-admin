@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { api } from "../services/api";
+import { deleteCustomer, listCustomers } from "../services/api";
 import type { CustomerItem } from "../types";
 import { Table } from "../components/ui/Table";
 import { UsageCell } from "../components/ui/UsageCell";
@@ -43,7 +43,7 @@ export default function CustomersPage({
     let cancelled = false;
     (async () => {
       try {
-        const list = await api.getCustomers(search);
+        const list = await listCustomers(search);
         if (!cancelled) setCustomers(list);
       } catch (err: unknown) {
         if (cancelled) return;
@@ -70,7 +70,7 @@ export default function CustomersPage({
     onNotice("");
     setDeletingId(c.customer_id);
     try {
-      await api.deleteCustomer(c.customer_id);
+      await deleteCustomer(c.customer_id);
       onNotice(t("customers.deleted", { name: c.full_name }));
       setRefreshKey((k) => k + 1);
     } catch (err: unknown) {

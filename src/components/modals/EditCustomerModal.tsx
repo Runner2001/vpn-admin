@@ -4,7 +4,7 @@ import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
 import { Input } from "../ui/Input";
 import { Select } from "../ui/Select";
-import { api } from "../../services/api";
+import { updateCustomer } from "../../services/api";
 import type { CustomerItem } from "../../types";
 import { useTranslation } from "../../i18n/useTranslation";
 import { translateError } from "../../i18n/errorMessages";
@@ -38,7 +38,7 @@ export function EditCustomerModal({
     onError("");
     setSubmitting(true);
     try {
-      const updated = await api.updateCustomer(customer.customer_id, form);
+      const updated = await updateCustomer(customer.customer_id, form);
       onSuccess(t("editCustomer.updated", { name: updated.full_name }));
     } catch (err: unknown) {
       onError(translateError(err, "editCustomer.failed", t));

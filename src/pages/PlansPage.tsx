@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Package, Pencil, Plus, Trash2 } from "lucide-react";
-import { api } from "../services/api";
+import { api, listPlans } from "../services/api";
 import type { PlanItem } from "../types";
 import { filterBySearch } from "../utils/format";
 import { LoadingCard } from "../components/ui/LoadingCard";
@@ -32,7 +32,7 @@ export default function PlansPage({ search, onNotice, onError, onAuthError }: Pl
     let cancelled = false;
     (async () => {
       try {
-        const list = await api.getPlans();
+        const list = await listPlans();
         if (!cancelled) setPlans(list);
       } catch (err: unknown) {
         if (cancelled) return;

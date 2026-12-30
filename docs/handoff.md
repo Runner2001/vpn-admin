@@ -149,3 +149,100 @@ Intentionally left untranslated: stored business data, user messages, FAQ biling
   5. Confirm stored values (customer/plan/server names, amounts, chat messages, FAQ English/Myanmar fields, automation copy, canonical statuses) are unchanged in Firestore/API and display verbatim.
 - Myanmar copy is provisional for a few operational terms; review with a Myanmar-speaking product owner before final approval.
 - Existing uncommitted `## Follow-up - Main branch field-control conflict resolution (2026-12-30)` section was preserved unchanged.
+
+## Follow-up - Clean Architecture Part 0, 0.5, 1, and Part 2 (`listPlans` reference slice) (2026-12-30)
+
+### What changed
+
+- **Part 0.5:** Created `docs/design-system/implementation-compliance-audit.md` (read-only audit; `npm run tokens:check` passed).
+- **Part 1:** Updated `AGENTS.md` (additive), `.agents/skills/vpn-dashboard-starter/SKILL.md`, `.agents/skills/vpn-dashboard-development/SKILL.md`, and `docs/architecture/README.md`; created `.agents/rules/clean-architecture.md`, `.agents/skills/clean-architecture/SKILL.md`, and `docs/architecture/clean-architecture.md`.
+- **Part 2 (`listPlans` reference vertical slice):**
+  - `src/domain/plans/entities.ts`: `Plan` and `PlanRecord` types (pure, zero framework imports).
+  - `src/domain/plans/rules.ts`: pure `sortPlansById` domain ordering helper.
+  - `src/application/plans/ports.ts`: `PlanReadRepository` port and `ListPlansUseCase` type.
+  - `src/application/plans/useCases.ts`: `createListPlansUseCase`.
+  - `src/infrastructure/firebase/planRepository.ts`: `mapPlanRecordToEntity` and `createFirestorePlanReadRepository` (reuses `listDocs("plans")` cache via injection without duplicating Firestore setup).
+  - `src/services/api.ts`: wired `listPlans` in the composition root and kept `api.getPlans` delegating to it (preserving `guarded(...)` error translation and return shape).
+  - `src/pages/PlansPage.tsx`: switched read call from `api.getPlans()` to `listPlans()` without changing props, UI, or `deletePlan`/`PlanModal`.
+  - `tests/plans-list.test.mjs`: 6 offline unit tests covering domain sorting, use-case success/empty/error, and adapter mapping.
+
+### Checks run
+
+- `node --test tests/plans-list.test.mjs`: **6/6 passed**.
+- `npm run build` (`tsc -b && vite build`): **passed** (existing large-chunk warning only).
+- `npm run lint` (`oxlint`): **0 errors**, 10 existing warnings only.
+- `npm run test:messaging`: **28/28 passed**.
+
+### Next action
+
+Review and commit Parts 0.5–2, then proceed to **Part 3** (quick boundary cleanups: `outline` pure helpers, `CustomerUsagePage` fetch extraction, `src/application/faq/errors.ts` i18n import, and `AuthUser`/`LoginScreen` decoupling) or Plans write use cases if prioritized.
+
+## Follow-up - Part 3 Customers: `updateCustomer` (2026-12-30)
+
+### What changed
+
+- `src/domain/customers/entities.ts`: `CustomerStatus`, `UpdateCustomerInput`, `ValidatedUpdateCustomerData`, `UpdatedCustomer`, and pure `CustomerDomainError` (carries HTTP-like `status` code).
+- `src/domain/customers/rules.ts`: pure `parseCustomerId` and `validateUpdateCustomerInput` (trims fields, normalizes non-`Active` status to `Inactive`).
+- `src/application/customers/ports.ts`: `CustomerUpdateRepository` port and `UpdateCustomerUseCase` type.
+- `src/application/customers/useCases.ts`: `createUpdateCustomerUseCase` (preserves exact validation order and 400/404/409 messages).
+- `src/infrastructure/firebase/customerRepository.ts`: `createFirestoreCustomerUpdateRepository` (injects existing Firestore helpers, batching, `adminLogs`, and `invalidate`).
+- `src/services/api.ts`: maps `CustomerDomainError` to `ApiError` in `translate`, composes and exports `updateCustomer`, and delegates `api.updateCustomer` to it.
+- `src/components/modals/EditCustomerModal.tsx`: calls `updateCustomer(...)` instead of `api.updateCustomer(...)`. No UI or prop changes.
+- `tests/customers-update.test.mjs`: 6 offline unit tests covering validation, success with own phone, 404, 409, and write error propagation.
+- `docs/architecture/clean-architecture.md`: aligned migration status table with Parts 3–9 of the plan.
+
+### Checks run
+
+- `node --test tests/customers-update.test.mjs tests/plans-list.test.mjs`: **12/12 passed**.
+- `npm run build` (`tsc -b && vite build`): **passed** (existing large-chunk warning only).
+- `npm run lint` (`oxlint`): **0 errors**, 10 existing warnings only.
+- `npm run test:messaging` / `npm run tokens:check`: not re-run (no messaging or UI/token files touched).
+
+### Next action
+
+Commit this slice, then continue **Part 3** with the next single Customers use case (`createCustomer`, `deleteCustomer`, or `renewCustomer`).
+
+## Follow-up - Part 3 Customers: `deleteCustomer` (2026-12-30)
+
+### What changed
+
+- `src/application/customers/ports.ts`: added `CustomerDeleteTarget`, `CustomerDeleteDependencies`, `CustomerDeleteRepository`, and `DeleteCustomerUseCase`.
+- `src/application/customers/useCases.ts`: added `createDeleteCustomerUseCase` (reuses `parseCustomerId`, checks 404 existence, enforces 409 active-key guard, then cascades delete via port).
+- `src/infrastructure/firebase/customerRepository.ts`: added `createFirestoreCustomerDeleteRepository` (injects existing Firestore queries, atomic cascade batch, `adminLogs`, and `invalidate`).
+- `src/services/api.ts`: wired and exported `deleteCustomer`, keeping `api.deleteCustomer` delegating to it.
+- `src/pages/CustomersPage.tsx`: switched delete call from `api.deleteCustomer` to `deleteCustomer`. No UI or prop changes.
+- `tests/customers-delete.test.mjs`: 5 offline unit tests covering 400, 404, 409 active-key guard, cascade success, and write error propagation.
+
+### Checks run
+
+- `node --test tests/customers-delete.test.mjs tests/customers-update.test.mjs tests/plans-list.test.mjs`: **17/17 passed**.
+- `npm run build` (`tsc -b && vite build`): **passed** (existing large-chunk warning only).
+- `npm run lint` (`oxlint`): **0 errors**, 10 existing warnings only.
+
+### Next action
+
+Commit this slice, then continue **Part 3** with `createCustomer` or `renewCustomer`.
+
+## Follow-up - Part 3 Complete: `listCustomers`, `createCustomer`, `renewCustomer` (2026-12-30)
+
+### What changed
+
+- `src/domain/customers/entities.ts`: added `CustomerPaymentInput`, `ValidatedCustomerPayment`, `CreateCustomerInput`, `ValidatedCreateCustomerData`, `CreateCustomerResult`, `RenewCustomerResult`, `CustomerListUsage`, `CustomerListItem`.
+- `src/domain/customers/rules.ts`: added `validateCustomerPaymentInput`, `validateCreateCustomerInput`, `filterCustomersBySearch`, `sortCustomersByIdDesc`.
+- `src/application/customers/ports.ts`: added `CustomerCreateRepository`, `CustomerRenewRepository`, `CustomerListRepository` and use-case types.
+- `src/application/customers/useCases.ts`: added `createCreateCustomerUseCase`, `createRenewCustomerUseCase`, `createListCustomersUseCase`.
+- `src/infrastructure/firebase/customerRepository.ts`: added `createFirestoreCustomerCreateRepository`, `createFirestoreCustomerRenewRepository`, `createFirestoreCustomerListRepository`.
+- `src/services/api.ts`: wired and exported `listCustomers`, `createCustomer`, `renewCustomer`; delegated `api.getCustomers`, `api.createCustomer`, `api.renewCustomer`; removed unused legacy `parsePayment` helper.
+- `src/pages/CustomersPage.tsx`: switched `api.getCustomers` → `listCustomers`.
+- `src/components/modals/CustomerModal.tsx`: switched `api.createCustomer`/`api.renewCustomer` → composed exports.
+- `tests/customers-workflows.test.mjs`: 5 offline unit tests covering search/sort, create validation & bundle creation, plan/server/phone guards, renewal eligibility & 400/404/409 guards.
+
+### Checks run
+
+- `node --test tests/*.test.mjs`: **22/22 passed**.
+- `npm run build` (`tsc -b && vite build`): **passed** (after removing dead `parsePayment`).
+- `npm run lint` (`oxlint`): **0 errors**, 10 existing warnings only.
+
+### Next action
+
+Commit **Part 3** (all 5 Customers use cases migrated), then start **Part 4** (Plans write use cases & Subscriptions).

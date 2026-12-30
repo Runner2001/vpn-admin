@@ -4,7 +4,7 @@ import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
 import { Input } from "../ui/Input";
 import { Select } from "../ui/Select";
-import { api } from "../../services/api";
+import { api, createCustomer, renewCustomer } from "../../services/api";
 import type { CustomerItem, PlanItem, ServerItem } from "../../types";
 import { useTranslation } from "../../i18n/useTranslation";
 import { translateError } from "../../i18n/errorMessages";
@@ -102,10 +102,10 @@ export function CustomerModal({
       };
 
       if (mode === "renew" && renewTarget) {
-        await api.renewCustomer(renewTarget.customer_id, payment);
+        await renewCustomer(renewTarget.customer_id, payment);
         onSuccess(t("customerModal.renewalRecorded", { name: renewTarget.full_name }));
       } else {
-        await api.createCustomer({
+        await createCustomer({
           full_name: form.full_name,
           phone_number: form.phone_number,
           server_id: Number(form.server_id),

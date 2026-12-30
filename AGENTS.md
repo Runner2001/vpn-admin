@@ -16,11 +16,23 @@ It is an index and routing guide, not a place to duplicate every specialist inst
 
 - **Starting a new task, onboarding, or deciding the right workflow:** read `.agents/skills/vpn-dashboard-starter/SKILL.md`.
 - **Figma, visual design, design tokens, components, patterns, layouts, or design review:** read `.agents/skills/vpn-design-system/SKILL.md`.
-- **Frontend implementation, refactoring, integration, bug fixing, tests, or code review:** read `.agents/skills/vpn-dashboard-development/SKILL.md`.
-- **Implementing UI from Figma:** read both `vpn-design-system` and `vpn-dashboard-development`.
+- **Frontend/backend implementation, refactoring, integration, bug fixing, tests, or code review:** read `.agents/skills/vpn-dashboard-development/SKILL.md` and `.agents/skills/clean-architecture/SKILL.md`.
+- **Implementing UI from Figma:** read both `vpn-design-system` and `vpn-dashboard-development` (plus `clean-architecture` when business logic or data access is involved).
 - **Changing a design-system rule and implementing it:** read both specialist skills; update the design documentation and code implementation as one coordinated change.
+- **UI-only changes:** do not perform unrelated architecture migration. **Business-logic changes:** follow Clean Architecture without changing visuals unnecessarily.
 
 Do not load every skill for every task. Read only the skills relevant to the request.
+
+## Architecture standard
+
+- All new application features and significant changes to existing application code must follow the project's Clean Architecture documented in `docs/architecture/clean-architecture.md`.
+- Before implementing or refactoring application code, read `.agents/skills/clean-architecture/SKILL.md` and the relevant module architecture documentation.
+- Preserve the dependency direction: Presentation → Application → Domain; Infrastructure implements inner-layer ports; concrete dependency wiring belongs in the documented composition root.
+- Presentation must not access Firestore or external service SDKs directly, and business rules must not live in React components or infrastructure adapters.
+- Do not perform unrelated migrations. Migrate legacy code incrementally, one bounded use case or module at a time.
+- Reuse existing architecture and abstractions where they are sound. Do not add layers, interfaces, factories, or abstractions without a concrete benefit.
+- Record architectural exceptions and temporary legacy boundaries in `docs/architecture/clean-architecture.md` or the relevant module document.
+- Every UI implementation or UI refactor must follow `.agents/skills/vpn-design-system/SKILL.md`, reuse approved tokens/components, and never hand-edit generated token files.
 
 ## Agent workflow
 
