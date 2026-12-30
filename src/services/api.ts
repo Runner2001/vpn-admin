@@ -27,8 +27,24 @@ import {
   createRenewCustomerUseCase,
   createUpdateCustomerUseCase,
 } from "../application/customers/useCases";
-import { createListPlansUseCase } from "../application/plans/useCases";
+import {
+  createCreatePlanUseCase,
+  createDeletePlanUseCase,
+  createListPlansUseCase,
+  createUpdatePlanUseCase,
+} from "../application/plans/useCases";
+import {
+  createDeleteSubscriptionUseCase,
+  createListSubscriptionsUseCase,
+  createUpdateSubscriptionUseCase,
+} from "../application/subscriptions/useCases";
 import { CustomerDomainError } from "../domain/customers/entities";
+import { PlanDomainError } from "../domain/plans/entities";
+import { SubscriptionDomainError } from "../domain/subscriptions/entities";
+import {
+  deriveSubscriptionStatus,
+  findStaleSubscriptionIds,
+} from "../domain/subscriptions/rules";
 import {
   createFirestoreCustomerCreateRepository,
   createFirestoreCustomerDeleteRepository,
@@ -36,7 +52,11 @@ import {
   createFirestoreCustomerRenewRepository,
   createFirestoreCustomerUpdateRepository,
 } from "../infrastructure/firebase/customerRepository";
-import { createFirestorePlanReadRepository } from "../infrastructure/firebase/planRepository";
+import {
+  createFirestorePlanReadRepository,
+  createFirestorePlanWriteRepository,
+} from "../infrastructure/firebase/planRepository";
+import { createFirestoreSubscriptionRepository } from "../infrastructure/firebase/subscriptionRepository";
 import { auth, db } from "../lib/firebase";
 import {
   GB,
@@ -90,6 +110,8 @@ function fail(status: number, message: string): never {
 function translate(err: unknown): Error {
   if (err instanceof ApiError) return err;
   if (err instanceof CustomerDomainError) return new ApiError(err.message, err.status);
+  if (err instanceof PlanDomainError) return new ApiError(err.message, err.status);
+  if (err instanceof SubscriptionDomainError) return new ApiError(err.message, err.status);
   if (err instanceof OutlineError) return new ApiError(err.message, 502);
 
   const code = typeof err === "object" && err !== null ? (err as { code?: string }).code : undefined;
@@ -143,25 +165,6 @@ const fmtDate = (iso?: string | null): string | null => {
 // For lists that always show a date column
 const dateOrBlank = (iso?: string | null): string => fmtDate(iso) ?? "";
 const titleCase = (v?: string | null) => (v ? String(v).charAt(0).toUpperCase() + String(v).slice(1) : "");
-
-function parsePlanInput(data: { name: string; price: number; duration: number; dataLimit: number }) {
-  const name = String(data?.name || "").trim();
-  const price = Number(data?.price);
-  const duration = Number(data?.duration);
-  const dataLimit = Number(data?.dataLimit || 0);
-  if (
-    !name ||
-    !Number.isFinite(price) ||
-    price < 0 ||
-    !Number.isInteger(duration) ||
-    duration <= 0 ||
-    !Number.isInteger(dataLimit) ||
-    dataLimit < 0
-  ) {
-    fail(400, "Valid name, price, whole-number duration (days) and whole-number data limit (GB) are required");
-  }
-  return { name, price, duration, dataLimit };
-}
 
 // null = left blank, NaN = invalid, otherwise the number
 function parseOptionalNumber(value: unknown, opts: { min: number; max?: number; integer?: boolean }): number | null {
@@ -246,27 +249,22 @@ function logAction(action: string, targetType: string, targetId: number, details
 
 // What the badge shows. Stored status is lowercase (active, pending, expired, canceled).
 function subscriptionStatus(s: Row): string {
-  const st = String(s.status || "").toLowerCase();
-  if (st === "active") {
-    const left = Date.parse(s.expiryDate) - Date.now();
-    if (left < 0) return "Expired";
-    return left <= 7 * DAY_MS ? "Expiring Soon" : "Active";
-  }
-  if (st === "canceled") return "Revoked";
-  return titleCase(st);
+  return deriveSubscriptionStatus(s.status, s.expiryDate);
 }
 
 // Marks subscriptions whose expiry date has passed as expired (the old backend did this with SQL).
 async function refreshSubscriptionStatuses(subs: Row[]) {
-  const now = Date.now();
-  const stale = subs.filter(
-    (s) => ["active", "pending"].includes(String(s.status)) && Date.parse(s.expiryDate) < now
+  const staleIds = findStaleSubscriptionIds(
+    subs.map((s) => ({ id: s.id, status: s.status, expiryDate: s.expiryDate }))
   );
-  if (!stale.length) return;
+  if (!staleIds.length) return;
+  const staleSet = new Set(staleIds);
   const batch = writeBatch(db);
-  for (const s of stale) batch.update(doc(db, "subscriptions", String(s.id)), { status: "expired" });
+  for (const sid of staleIds) batch.update(doc(db, "subscriptions", String(sid)), { status: "expired" });
   await batch.commit();
-  for (const s of stale) s.status = "expired";
+  for (const s of subs) {
+    if (staleSet.has(s.id)) s.status = "expired";
+  }
   invalidate();
 }
 
@@ -421,6 +419,114 @@ async function logout() {
 
 const planReadRepository = createFirestorePlanReadRepository(() => listDocs("plans"));
 export const listPlans = guarded(createListPlansUseCase(planReadRepository));
+
+const planWriteRepository = createFirestorePlanWriteRepository({
+  async create(parsed) {
+    const id = await runTransaction(db, async (tx) => {
+      const ids = await allocate(tx, ["plans"]);
+      tx.set(doc(db, "plans", String(ids.plans)), { ...parsed, createdAt: nowIso() });
+      return ids.plans;
+    });
+    invalidate();
+    return id;
+  },
+  async findNameById(planId) {
+    const existing = await getRow("plans", planId);
+    return existing ? String(existing.name ?? "") : null;
+  },
+  async updateWithAuditLog(planId, parsed) {
+    const batch = writeBatch(db);
+    batch.update(doc(db, "plans", String(planId)), { ...parsed, updatedAt: nowIso() });
+    batch.set(
+      doc(collection(db, "adminLogs")),
+      logAction("update_plan", "plan", planId, `Updated plan "${parsed.name}"`)
+    );
+    await batch.commit();
+    invalidate();
+  },
+  async hasReferences(planId) {
+    const [subs, payments] = await Promise.all([
+      queryRows("subscriptions", "planId", planId),
+      queryRows("payments", "planId", planId),
+    ]);
+    return subs.length > 0 || payments.length > 0;
+  },
+  async deleteWithAuditLog(planId, name) {
+    const batch = writeBatch(db);
+    batch.delete(doc(db, "plans", String(planId)));
+    batch.set(
+      doc(collection(db, "adminLogs")),
+      logAction("delete_plan", "plan", planId, `Deleted plan "${name}"`)
+    );
+    await batch.commit();
+    invalidate();
+  },
+});
+export const createPlan = guarded(createCreatePlanUseCase(planWriteRepository));
+export const updatePlan = guarded(createUpdatePlanUseCase(planWriteRepository));
+export const deletePlan = guarded(createDeletePlanUseCase(planWriteRepository));
+
+const subscriptionRepository = createFirestoreSubscriptionRepository({
+  async listWithFreshStatuses() {
+    const [customers, subs, plans] = await Promise.all([
+      listDocs("customers"),
+      listDocs("subscriptions"),
+      listDocs("plans"),
+    ]);
+    await refreshSubscriptionStatuses(subs);
+
+    return subs.map((s) => ({
+      id: s.id,
+      customer: customers.find((c) => c.id === s.customerId)?.fullName ?? "Unknown Customer",
+      plan: plans.find((p) => p.id === s.planId)?.name ?? "Unknown Plan",
+      planId: Number(s.planId),
+      startDate: dateOrBlank(s.startDate),
+      expiryDate: dateOrBlank(s.expiryDate),
+      status: subscriptionStatus(s),
+      rawStatus: String(s.status || "pending").toLowerCase(),
+    }));
+  },
+  async existsById(subscriptionId) {
+    return Boolean(await getRow("subscriptions", subscriptionId));
+  },
+  async findPlanNameById(planId) {
+    const plan = await getRow("plans", planId);
+    return plan ? String(plan.name ?? "") : null;
+  },
+  async updateWithAuditLog(subscriptionId, data, planName) {
+    const batch = writeBatch(db);
+    batch.update(doc(db, "subscriptions", String(subscriptionId)), {
+      planId: data.planId,
+      startDate: data.startDateIso,
+      expiryDate: data.expiryDateIso,
+      status: data.status,
+      updatedAt: nowIso(),
+    });
+    batch.set(
+      doc(collection(db, "adminLogs")),
+      logAction("update_subscription", "subscription", subscriptionId, `Plan ${planName}, status ${data.status}`)
+    );
+    await batch.commit();
+    invalidate();
+  },
+  async hasActiveAccessKey(subscriptionId) {
+    const keys = await queryRows("accessKeys", "subscriptionId", subscriptionId);
+    return keys.some((k) => !k.revokedAt);
+  },
+  async deleteWithAuditLog(subscriptionId) {
+    const batch = writeBatch(db);
+    batch.delete(doc(db, "subscriptions", String(subscriptionId)));
+    batch.set(
+      doc(collection(db, "adminLogs")),
+      logAction("delete_subscription", "subscription", subscriptionId, `Deleted subscription #${subscriptionId}`)
+    );
+    await batch.commit();
+    invalidate();
+  },
+});
+export const listSubscriptions = guarded(createListSubscriptionsUseCase(subscriptionRepository));
+export const updateSubscription = guarded(createUpdateSubscriptionUseCase(subscriptionRepository));
+export const deleteSubscription = guarded(createDeleteSubscriptionUseCase(subscriptionRepository));
 
 const customerUpdateRepository = createFirestoreCustomerUpdateRepository({
   async existsById(id) {
@@ -782,152 +888,21 @@ export const api = {
 
   /* ---------- subscriptions ---------- */
 
-  getSubscriptions: guarded(async () => {
-    const [customers, subs, plans] = await Promise.all([
-      listDocs("customers"),
-      listDocs("subscriptions"),
-      listDocs("plans"),
-    ]);
-    await refreshSubscriptionStatuses(subs);
+  getSubscriptions: listSubscriptions,
 
-    return [...subs]
-      .sort((a, b) => Date.parse(b.expiryDate) - Date.parse(a.expiryDate) || b.id - a.id)
-      .map((s) => ({
-        id: s.id,
-        customer: customers.find((c) => c.id === s.customerId)?.fullName ?? "Unknown Customer",
-        plan: plans.find((p) => p.id === s.planId)?.name ?? "Unknown Plan",
-        planId: Number(s.planId),
-        startDate: dateOrBlank(s.startDate),
-        expiryDate: dateOrBlank(s.expiryDate),
-        status: subscriptionStatus(s),
-        rawStatus: String(s.status || "pending").toLowerCase(),
-      }));
-  }),
+  updateSubscription,
 
-  updateSubscription: guarded(
-    async (
-      id: string | number,
-      data: { plan_id: number; startDate: string; expiryDate: string; status: string }
-    ) => {
-      const sid = Number(id);
-      if (!Number.isInteger(sid) || sid <= 0) fail(400, "Invalid subscription id");
-      const existing = await getRow("subscriptions", sid);
-      if (!existing) fail(404, "Subscription not found");
-
-      const planId = Number(data?.plan_id);
-      if (!Number.isInteger(planId) || planId <= 0) fail(400, "Please select a valid plan");
-      const plan = await getRow("plans", planId);
-      if (!plan) fail(404, "Plan not found");
-
-      const startMs = Date.parse(String(data?.startDate || ""));
-      const expiryMs = Date.parse(String(data?.expiryDate || ""));
-      if (Number.isNaN(startMs) || Number.isNaN(expiryMs)) {
-        fail(400, "Valid start date and expiry date are required");
-      }
-      const allowedStatuses = ["active", "pending", "expired", "canceled"];
-      const status = String(data?.status || "").toLowerCase();
-      if (!allowedStatuses.includes(status)) fail(400, "Invalid subscription status");
-
-      const batch = writeBatch(db);
-      batch.update(doc(db, "subscriptions", String(sid)), {
-        planId,
-        startDate: new Date(`${data.startDate}T00:00:00`).toISOString(),
-        expiryDate: new Date(`${data.expiryDate}T23:59:59`).toISOString(),
-        status,
-        updatedAt: nowIso(),
-      });
-      batch.set(
-        doc(collection(db, "adminLogs")),
-        logAction("update_subscription", "subscription", sid, `Plan ${plan.name}, status ${status}`)
-      );
-      await batch.commit();
-      invalidate();
-      return { id: sid };
-    }
-  ),
-
-  deleteSubscription: guarded(async (id: string | number) => {
-    const sid = Number(id);
-    if (!Number.isInteger(sid) || sid <= 0) fail(400, "Invalid subscription id");
-    const existing = await getRow("subscriptions", sid);
-    if (!existing) fail(404, "Subscription not found");
-
-    const keys = await queryRows("accessKeys", "subscriptionId", sid);
-    if (keys.some((k) => !k.revokedAt)) {
-      fail(409, "Revoke or delete the active access key for this subscription first.");
-    }
-
-    const batch = writeBatch(db);
-    batch.delete(doc(db, "subscriptions", String(sid)));
-    batch.set(
-      doc(collection(db, "adminLogs")),
-      logAction("delete_subscription", "subscription", sid, `Deleted subscription #${sid}`)
-    );
-    await batch.commit();
-    invalidate();
-    return { id: sid };
-  }),
+  deleteSubscription,
 
   /* ---------- plans ---------- */
 
   getPlans: listPlans,
 
-  createPlan: guarded(async (data: { name: string; price: number; duration: number; dataLimit: number }) => {
-    const parsed = parsePlanInput(data);
+  createPlan,
 
-    const id = await runTransaction(db, async (tx) => {
-      const ids = await allocate(tx, ["plans"]);
-      tx.set(doc(db, "plans", String(ids.plans)), { ...parsed, createdAt: nowIso() });
-      return ids.plans;
-    });
-    invalidate();
-    return { id, ...parsed };
-  }),
+  updatePlan,
 
-  updatePlan: guarded(
-    async (id: string | number, data: { name: string; price: number; duration: number; dataLimit: number }) => {
-      const pid = Number(id);
-      if (!Number.isInteger(pid) || pid <= 0) fail(400, "Invalid plan id");
-      const existing = await getRow("plans", pid);
-      if (!existing) fail(404, "Plan not found");
-
-      const parsed = parsePlanInput(data);
-      const batch = writeBatch(db);
-      batch.update(doc(db, "plans", String(pid)), { ...parsed, updatedAt: nowIso() });
-      batch.set(
-        doc(collection(db, "adminLogs")),
-        logAction("update_plan", "plan", pid, `Updated plan "${parsed.name}"`)
-      );
-      await batch.commit();
-      invalidate();
-      return { id: pid, ...parsed };
-    }
-  ),
-
-  deletePlan: guarded(async (id: string | number) => {
-    const pid = Number(id);
-    if (!Number.isInteger(pid) || pid <= 0) fail(400, "Invalid plan id");
-    const existing = await getRow("plans", pid);
-    if (!existing) fail(404, "Plan not found");
-
-    const [subs, payments] = await Promise.all([
-      queryRows("subscriptions", "planId", pid),
-      queryRows("payments", "planId", pid),
-    ]);
-    if (subs.length > 0 || payments.length > 0) {
-      fail(409, "Cannot delete this plan because existing subscriptions or payments reference it.");
-    }
-
-    const batch = writeBatch(db);
-    batch.delete(doc(db, "plans", String(pid)));
-    batch.set(
-      doc(collection(db, "adminLogs")),
-      logAction("delete_plan", "plan", pid, `Deleted plan "${existing.name}"`)
-    );
-    await batch.commit();
-    invalidate();
-    return { id: pid };
-  }),
+  deletePlan,
 
   /* ---------- payments ---------- */
 

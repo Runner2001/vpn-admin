@@ -4,7 +4,7 @@ import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
 import { Input } from "../ui/Input";
 import { Select } from "../ui/Select";
-import { api } from "../../services/api";
+import { listPlans, updateSubscription } from "../../services/api";
 import type { PlanItem, SubscriptionItem } from "../../types";
 import { useTranslation } from "../../i18n/useTranslation";
 import { translateError } from "../../i18n/errorMessages";
@@ -39,7 +39,7 @@ export function EditSubscriptionModal({
     let cancelled = false;
     (async () => {
       try {
-        const list = await api.getPlans();
+        const list = await listPlans();
         if (!cancelled) setPlans(list);
       } catch (err: unknown) {
         if (!cancelled) onError(translateError(err, "editSubscription.loadPlansFailed", t));
@@ -55,7 +55,7 @@ export function EditSubscriptionModal({
     onError("");
     setSubmitting(true);
     try {
-      await api.updateSubscription(subscription.id, {
+      await updateSubscription(subscription.id, {
         plan_id: Number(form.plan_id),
         startDate: form.startDate,
         expiryDate: form.expiryDate,

@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
 import { Input } from "../ui/Input";
-import { api } from "../../services/api";
+import { createPlan, updatePlan } from "../../services/api";
 import type { PlanItem } from "../../types";
 import { useTranslation } from "../../i18n/useTranslation";
 import { translateError } from "../../i18n/errorMessages";
@@ -42,10 +42,10 @@ export function PlanModal({ mode, plan, onClose, onSuccess, onError }: PlanModal
       };
 
       if (mode === "edit" && plan) {
-        const updated = await api.updatePlan(plan.id, payload);
+        const updated = await updatePlan(plan.id, payload);
         onSuccess(t("planModal.updated", { name: updated.name }));
       } else {
-        const created = await api.createPlan(payload);
+        const created = await createPlan(payload);
         onSuccess(t("planModal.created", { name: created?.name ?? form.name }));
       }
     } catch (err: unknown) {

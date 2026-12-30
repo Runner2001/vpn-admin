@@ -7,6 +7,26 @@ export interface Plan {
   dataLimit: number;
 }
 
+export interface PlanInput {
+  name: string;
+  price: number;
+  duration: number;
+  dataLimit: number;
+}
+
+/**
+ * Pure domain error carrying an HTTP-like status code for boundary translation.
+ */
+export class PlanDomainError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "PlanDomainError";
+    this.status = status;
+  }
+}
+
 /**
  * Raw plan record as stored by an external persistence source before mapping
  * into the domain `Plan` entity.

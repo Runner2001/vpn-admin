@@ -266,3 +266,29 @@ Commit **Part 3** (all 5 Customers use cases migrated), then start **Part 4** (P
 ### Next action
 
 Create new topic branches from `development`; merge to `staging` for UAT, then promote to `main`.
+
+## Follow-up - Part 4 Complete: Plans writes & Subscriptions (2026-12-30)
+
+- **Branch:** `refactor/plans-subscriptions` (branched from `development` at `0bc9007`).
+- **Plans (`createPlan`, `updatePlan`, `deletePlan`):**
+  - `src/domain/plans/entities.ts` & `rules.ts`: added `PlanInput`, `PlanDomainError`, `parsePlanId`, `parsePlanInput`.
+  - `src/application/plans/ports.ts` & `useCases.ts`: added `PlanWriteRepository` and create/update/delete use cases (404 + 409 reference guard).
+  - `src/infrastructure/firebase/planRepository.ts`: added `createFirestorePlanWriteRepository`.
+  - Updated `src/pages/PlansPage.tsx` and `src/components/modals/PlanModal.tsx` to use composed exports.
+- **Subscriptions (`listSubscriptions`, `updateSubscription`, `deleteSubscription`):**
+  - `src/domain/subscriptions/entities.ts` & `rules.ts`: added `SubscriptionDomainError`, `deriveSubscriptionStatus`, `findStaleSubscriptionIds`, `sortSubscriptionsByExpiryDesc`, `parseSubscriptionId`, `validateUpdateSubscriptionInput`.
+  - `src/application/subscriptions/ports.ts` & `useCases.ts`: added `SubscriptionRepository` and list/update/delete use cases (404 + 409 active-key guard).
+  - `src/infrastructure/firebase/subscriptionRepository.ts`: added `createFirestoreSubscriptionRepository`.
+  - Updated `src/pages/SubscriptionsPage.tsx` and `src/components/modals/EditSubscriptionModal.tsx` (also switched `api.getPlans` → `listPlans`).
+- **Composition root (`src/services/api.ts`):** mapped `PlanDomainError`/`SubscriptionDomainError` in `translate`, removed duplicate `parsePlanInput`, delegated `subscriptionStatus` & `refreshSubscriptionStatuses` to domain helpers, wired all 6 use cases, and kept `api.*` compatibility.
+- **Tests added:** `tests/plans-writes.test.mjs` (4/4), `tests/subscriptions.test.mjs` (6/6).
+
+### Checks run
+
+- `node --test tests/*.test.mjs`: **32/32 passed**.
+- `npm run build` (`tsc -b && vite build`): **passed** (existing large-chunk warning only).
+- `npm run lint` (`oxlint`): **0 errors**, 10 existing warnings only.
+
+### Next action
+
+Commit and push `refactor/plans-subscriptions` to merge into `development`, then begin **Part 5** (Payments — trace `confirmPayment` 3-step saga first before editing).
