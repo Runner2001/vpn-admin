@@ -15,6 +15,9 @@ import { StatusBadge } from "../ui/StatusBadge";
 import { IconButton } from "../ui/IconButton";
 import { Input } from "../ui/Input";
 import { ProviderIcon } from "./ProviderIcon";
+import { useTranslation } from "../../i18n/useTranslation";
+import { translateError } from "../../i18n/errorMessages";
+import type { TranslationKey } from "../../i18n/translations";
 
 interface ChannelSettingsModalProps {
   channelsInfo: ChannelsResponse | null;
@@ -26,18 +29,18 @@ interface ChannelSettingsModalProps {
   onError: (message: string) => void;
 }
 
-const PERMISSION_LABELS: Array<{ key: string; label: string }> = [
-  { key: "can_reply", label: "Reply to messages (required)" },
-  { key: "can_read_messages", label: "Read messages" },
-  { key: "can_delete_sent_messages", label: "Delete messages sent by the bot" },
-  { key: "can_delete_all_messages", label: "Delete all messages in managed chats" },
+const PERMISSION_LABELS: Array<{ key: string; labelKey: TranslationKey }> = [
+  { key: "can_reply", labelKey: "channels.permission.canReply" },
+  { key: "can_read_messages", labelKey: "channels.permission.canRead" },
+  { key: "can_delete_sent_messages", labelKey: "channels.permission.canDeleteSent" },
+  { key: "can_delete_all_messages", labelKey: "channels.permission.canDeleteAll" },
 ];
 
-function formatWhen(iso?: string | null): string {
+function formatWhen(iso: string | null | undefined, locale: string): string {
   if (!iso) return "";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString();
+  return date.toLocaleString(locale);
 }
 
 function ChecklistRow({
@@ -73,6 +76,8 @@ export function ChannelSettingsModal({
   onNotice,
   onError,
 }: ChannelSettingsModalProps) {
+  const { t, language } = useTranslation();
+  const locale = language === "my" ? "my-MM" : "en-GB";
   const [botToken, setBotToken] = useState("");
   const [connecting, setConnecting] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
@@ -105,7 +110,7 @@ export function ChannelSettingsModal({
     clearFeedback();
     const token = botToken.trim();
     if (!token) {
-      setLocalError("Enter the Telegram bot token from BotFather.");
+      setLocalError(t("channels.error.enterToken"));
       return;
     }
     setConnecting(true);
@@ -113,11 +118,13 @@ export function ChannelSettingsModal({
       const result = await messagingApi.connectTelegram(token);
       await onRefresh();
       setBotToken("");
-      const message = `Telegram bot "${result.channel.displayName}" validated and webhook configured. Next, add this bot in Telegram Business settings to receive your personal account messages.`;
+      const message = t("channels.notice.connected", {
+        name: result.channel.displayName,
+      });
       setLocalNotice(message);
       onNotice(message);
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Could not connect the Telegram bot.";
+      const message = translateError(error, "channels.error.connect", t);
       setLocalError(message);
       onError(message);
     } finally {
@@ -131,11 +138,11 @@ export function ChannelSettingsModal({
     try {
       await messagingApi.disconnectProvider("telegram");
       await onRefresh();
-      const message = "Telegram bot disconnected. Stored credentials were deleted and business connections disabled.";
+      const message = t("channels.notice.disconnected");
       setLocalNotice(message);
       onNotice(message);
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Could not disconnect the Telegram bot.";
+      const message = translateError(error, "channels.error.disconnect", t);
       setLocalError(message);
       onError(message);
     } finally {
@@ -150,24 +157,35 @@ export function ChannelSettingsModal({
       const result = await messagingApi.refreshBusinessConnections("telegram");
       await onRefresh();
       if (result.failures.length > 0) {
-        const message = `Business status refreshed with ${result.failures.length} problem(s): ${result.failures[0].error}`;
+        const message = t(
+          result.failures.length === 1
+            ? "channels.error.refreshProblems.one"
+            : "channels.error.refreshProblems.other",
+          {
+            count: result.failures.length,
+            error: result.failures[0].error,
+          }
+        );
         setLocalError(message);
         onError(message);
         return;
       }
       if (result.connections.length === 0) {
-        const message =
-          "No Telegram Business connection is stored yet. Add the bot in Telegram Business settings, then send a message to your account or refresh again after Telegram delivers the connection update.";
+        const message = t("channels.notice.noBusiness");
         setLocalNotice(message);
         onNotice(message);
         return;
       }
-      const message = `Telegram Business status refreshed (${result.connections.length} connection${result.connections.length === 1 ? "" : "s"}).`;
+      const message = t(
+        result.connections.length === 1
+          ? "channels.notice.refreshed.one"
+          : "channels.notice.refreshed.other",
+        { count: result.connections.length }
+      );
       setLocalNotice(message);
       onNotice(message);
     } catch (error: unknown) {
-      const message =
-        error instanceof Error ? error.message : "Could not refresh the Telegram Business connection.";
+      const message = translateError(error, "channels.error.refreshBusiness", t);
       setLocalError(message);
       onError(message);
     } finally {
@@ -187,27 +205,26 @@ export function ChannelSettingsModal({
             </div>
             <div>
               <p className="font-medium text-slate-800">{PROVIDER_LABELS[provider]}</p>
-              <p className="text-xs text-slate-500">Official platform API integration</p>
+              <p className="text-xs text-slate-500">{t("channels.integration")}</p>
             </div>
           </div>
           <StatusBadge status={connected ? "Connected" : "Disconnected"} />
         </div>
         <p className="text-sm text-slate-600">
-          {capability?.note ||
-            "This provider is not enabled in this deployment. It will not be shown as connected until official credentials and approval are configured."}
+          {capability?.note || t("channels.providerNote")}
         </p>
         {capability?.missing && capability.missing.length > 0 && (
           <p className="break-words rounded-lg bg-gray-50 p-2 font-mono text-[11px] text-slate-500">
-            Missing Vercel env: {capability.missing.join(", ")}
+            {t("channels.missingEnv", { missing: capability.missing.join(", ") })}
           </p>
         )}
         <button
           type="button"
           disabled
-          title="Live authorization is not enabled for this provider yet."
+          title={t("channels.setupTitle")}
           className="cursor-not-allowed rounded-lg border px-3 py-1.5 text-xs font-medium text-slate-400"
         >
-          Setup required
+          {t("channels.setupRequired")}
         </button>
       </div>
     );
@@ -224,25 +241,20 @@ export function ChannelSettingsModal({
       <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6">
         <div className="mb-5 flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-bold text-slate-800">Messaging Channels</h3>
-            <p className="text-xs text-slate-500">
-              Platform credentials are verified and stored encrypted by the Vercel API.
-            </p>
+            <h3 className="text-lg font-bold text-slate-800">{t("channels.title")}</h3>
+            <p className="text-xs text-slate-500">{t("channels.subtitle")}</p>
           </div>
           <IconButton
             variant="tertiary"
             icon={<X />}
-            aria-label="Close channels"
+            aria-label={t("channels.close")}
             onClick={onClose}
           />
         </div>
 
         <div className="space-y-4">
           {!isMessagingApiConfigured && (
-            <AlertBanner
-              type="error"
-              message="Messaging API is not configured. Set VITE_MESSAGING_API_URL to your Vercel deployment URL, then rebuild and redeploy the frontend."
-            />
+            <AlertBanner type="error" message={t("channels.apiNotConfigured")} />
           )}
           {refreshError && <AlertBanner type="error" message={refreshError} />}
           {localNotice && <AlertBanner type="success" message={localNotice} onDismiss={() => setLocalNotice("")} />}
@@ -250,7 +262,7 @@ export function ChannelSettingsModal({
           {loading && !channelsInfo && (
             <div className="flex items-center gap-2 rounded-lg border p-4 text-sm text-slate-500">
               <Loader2 size={16} className="animate-spin" />
-              Loading channel status...
+              {t("channels.loading")}
             </div>
           )}
 
@@ -261,11 +273,15 @@ export function ChannelSettingsModal({
                   <ProviderIcon provider="telegram" size={19} />
                 </div>
                 <div>
-                  <p className="font-medium text-slate-800">Telegram</p>
+                  <p className="font-medium text-slate-800">{PROVIDER_LABELS.telegram}</p>
                   <p className="text-xs text-slate-500">
                     {telegramChannel
-                      ? `${telegramChannel.displayName}${telegramChannel.username ? ` (@${telegramChannel.username})` : ""} · Bot ID ${telegramChannel.externalAccountId}`
-                      : telegram?.note || "Connect an existing BotFather bot token."}
+                      ? `${telegramChannel.displayName}${
+                          telegramChannel.username ? ` (@${telegramChannel.username})` : ""
+                        } · ${t("channels.botId", {
+                          id: telegramChannel.externalAccountId,
+                        })}`
+                      : telegram?.note || t("channels.botDescription")}
                   </p>
                 </div>
               </div>
@@ -276,61 +292,67 @@ export function ChannelSettingsModal({
               <div className="space-y-3 rounded-lg bg-gray-50 p-3 text-xs">
                 <div className="space-y-1.5">
                   <ChecklistRow
-                    label="Bot token validated"
+                    label={t("channels.tokenValidated")}
                     ok={Boolean(telegramChannel.botTokenValidatedAt)}
                     detail={
                       telegramChannel.botTokenValidatedAt
-                        ? formatWhen(telegramChannel.botTokenValidatedAt)
-                        : "Not validated"
+                        ? formatWhen(telegramChannel.botTokenValidatedAt, locale)
+                        : t("channels.notValidated")
                     }
                   />
                   <ChecklistRow
-                    label="Webhook configured"
+                    label={t("channels.webhookConfigured")}
                     ok={Boolean(telegramChannel.webhookConfiguredAt)}
                     detail={
                       telegramChannel.webhookConfiguredAt
-                        ? formatWhen(telegramChannel.webhookConfiguredAt)
-                        : "Not configured"
+                        ? formatWhen(telegramChannel.webhookConfiguredAt, locale)
+                        : t("channels.notConfigured")
                     }
                   />
                   <ChecklistRow
-                    label="Telegram Business account"
+                    label={t("channels.businessAccount")}
                     ok={Boolean(primaryBusiness)}
                     detail={
                       primaryBusiness
-                        ? `${primaryBusiness.user?.name || "Connected account"}${
+                        ? `${primaryBusiness.user?.name || t("channels.connectedAccount")}${
                             primaryBusiness.user?.username ? ` (@${primaryBusiness.user.username})` : ""
                           }`
-                        : "Not connected yet"
+                        : t("channels.notConnectedYet")
                     }
                   />
                 </div>
 
                 {webhookUrl && (
                   <div>
-                    <p className="font-medium text-slate-700">Telegram webhook endpoint</p>
+                    <p className="font-medium text-slate-700">{t("channels.webhookEndpoint")}</p>
                     <p className="break-all font-mono text-[11px] text-slate-500">{webhookUrl}</p>
                   </div>
                 )}
 
                 {businessConnections.length > 0 && (
                   <div className="space-y-2">
-                    <p className="font-medium text-slate-700">Business connections</p>
+                    <p className="font-medium text-slate-700">{t("channels.businessConnections")}</p>
                     {businessConnections.map((connection) => (
                       <div key={connection.id} className="rounded-lg border bg-white p-2.5 space-y-1.5">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <p className="truncate font-medium text-slate-700">
-                              {connection.user?.name || "Telegram business account"}
+                              {connection.user?.name || t("channels.telegramBusinessAccount")}
                               {connection.user?.username ? (
                                 <span className="font-normal text-slate-400"> @{connection.user.username}</span>
                               ) : null}
                             </p>
                             <p className="text-[11px] text-slate-400">
-                              {connection.isEnabled ? "Enabled" : "Disabled"}
-                              {connection.connectedAt ? ` · since ${formatWhen(connection.connectedAt)}` : ""}
+                              {connection.isEnabled ? t("common.enabled") : t("common.disabled")}
+                              {connection.connectedAt
+                                ? t("channels.since", {
+                                    date: formatWhen(connection.connectedAt, locale),
+                                  })
+                                : ""}
                               {!connection.isEnabled && connection.disabledAt
-                                ? ` · disabled ${formatWhen(connection.disabledAt)}`
+                                ? t("channels.disabledAt", {
+                                    date: formatWhen(connection.disabledAt, locale),
+                                  })
                                 : ""}
                             </p>
                           </div>
@@ -344,9 +366,9 @@ export function ChannelSettingsModal({
                                 key={permission.key}
                                 className="flex items-center justify-between gap-2 text-[11px]"
                               >
-                                <span className="text-slate-500">{permission.label}</span>
+                                <span className="text-slate-500">{t(permission.labelKey)}</span>
                                 <span className={granted ? "text-green-600" : "text-slate-400"}>
-                                  {granted ? "Granted" : "Not granted"}
+                                  {granted ? t("channels.granted") : t("channels.notGranted")}
                                 </span>
                               </div>
                             );
@@ -361,20 +383,20 @@ export function ChannelSettingsModal({
                   <div className="space-y-1.5 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-800">
                     <p className="flex items-center gap-1.5 font-medium">
                       <ShieldAlert size={13} />
-                      Your personal Telegram account is not connected yet
+                      {t("channels.businessNotConnectedTitle")}
                     </p>
                     <ol className="list-decimal space-y-0.5 pl-4">
-                      <li>Open Telegram → Settings → Business → Chatbots.</li>
+                      <li>{t("channels.step1")}</li>
                       <li>
-                        Add this bot{telegramChannel?.username ? ` (@${telegramChannel.username})` : ""} and grant
-                        the “Reply to messages” permission.
+                        {telegramChannel?.username
+                          ? t("channels.step2WithBot", {
+                              username: telegramChannel.username,
+                            })
+                          : t("channels.step2")}
                       </li>
-                      <li>Return here and press “Refresh business status”.</li>
+                      <li>{t("channels.step3")}</li>
                     </ol>
-                    <p>
-                      Telegram delivers the connection event automatically. If it was created before this webhook
-                      existed, it appears after the first incoming business message or a refresh.
-                    </p>
+                    <p>{t("channels.businessDeliverNote")}</p>
                   </div>
                 )}
 
@@ -386,7 +408,7 @@ export function ChannelSettingsModal({
                     className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-gray-50 disabled:opacity-50"
                   >
                     <RefreshCw size={13} className={refreshingBusiness ? "animate-spin" : ""} />
-                    {refreshingBusiness ? "Refreshing..." : "Refresh business status"}
+                    {refreshingBusiness ? t("channels.refreshing") : t("channels.refreshBusiness")}
                   </button>
                   <button
                     type="button"
@@ -394,7 +416,7 @@ export function ChannelSettingsModal({
                     disabled={disconnecting}
                     className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
                   >
-                    {disconnecting ? "Disconnecting..." : "Disconnect Telegram"}
+                    {disconnecting ? t("channels.disconnecting") : t("channels.disconnectTelegram")}
                   </button>
                 </div>
               </div>
@@ -403,7 +425,9 @@ export function ChannelSettingsModal({
             <form onSubmit={handleConnect} className="space-y-2">
               <Input
                 id="telegram-bot-token"
-                label={telegramChannel ? "Reconnect / replace bot token" : "Bot token from BotFather"}
+                label={
+                  telegramChannel ? t("channels.tokenLabelReconnect") : t("channels.tokenLabel")
+                }
                 type="password"
                 value={botToken}
                 onChange={(event) => setBotToken(event.target.value)}
@@ -411,29 +435,24 @@ export function ChannelSettingsModal({
                 spellCheck={false}
                 placeholder="123456789:AA..."
               />
-              <p className="text-xs text-slate-500">
-                The Vercel API validates the token with Telegram getMe and configures the webhook automatically.
-                The token is sent over HTTPS to the Vercel API, stored encrypted at rest, and never stored in
-                frontend code.
-              </p>
+              <p className="text-xs text-slate-500">{t("channels.tokenHelp")}</p>
               <button
                 type="submit"
                 disabled={connecting || !isMessagingApiConfigured}
                 className="flex items-center gap-2 rounded-lg bg-[var(--color-action-primary-default)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-action-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {connecting ? <Loader2 size={16} className="animate-spin" /> : <Plug size={16} />}
-                {connecting ? "Validating..." : telegramChannel ? "Reconnect Telegram" : "Connect Telegram"}
+                {connecting
+                  ? t("channels.validating")
+                  : telegramChannel
+                  ? t("channels.reconnectTelegram")
+                  : t("channels.connectTelegram")}
               </button>
             </form>
 
             <div className="rounded-lg border border-slate-200 bg-gray-50 p-3 text-xs text-slate-600">
-              <p className="font-medium text-slate-700">How business replies work</p>
-              <p className="mt-1">
-                Business conversations reply through your connected Telegram account using
-                <span className="font-mono"> business_connection_id</span>. Telegram only allows replies within 24
-                hours of the customer’s last message and only when the bot has the “Reply to messages”
-                permission. Ordinary bot chats keep working as before.
-              </p>
+              <p className="font-medium text-slate-700">{t("channels.howBusinessTitle")}</p>
+              <p className="mt-1">{t("channels.howBusinessBody")}</p>
             </div>
           </div>
 
@@ -443,25 +462,25 @@ export function ChannelSettingsModal({
           <div className="rounded-lg border p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="font-medium text-slate-800">AI Assistant</p>
+                <p className="font-medium text-slate-800">{t("channels.aiAssistant")}</p>
                 <p className="text-sm text-slate-600">
                   {channelsInfo?.ai?.configured
-                    ? `Configured: ${channelsInfo.ai.provider} · ${channelsInfo.ai.model}`
-                    : "Not configured. Add AI_API_KEY (and optionally AI_MODEL, AI_BASE_URL) in Vercel Environment Variables."}
+                    ? t("channels.aiConfigured", {
+                        provider: channelsInfo.ai.provider,
+                        model: channelsInfo.ai.model ?? "",
+                      })
+                    : t("channels.aiNotConfigured")}
                 </p>
               </div>
               <StatusBadge status={channelsInfo?.ai?.configured ? "Active" : "Disabled"} />
             </div>
-            <p className="mt-2 text-xs text-slate-500">
-              AI suggestions and summaries are drafts only. Automatic sending stays disabled unless you enable
-              a specific automation rule.
-            </p>
+            <p className="mt-2 text-xs text-slate-500">{t("channels.aiNote")}</p>
           </div>
         </div>
 
         <div className="mt-5 flex justify-end">
           <button onClick={onClose} className="rounded-lg border px-4 py-2 text-sm">
-            Close
+            {t("common.close")}
           </button>
         </div>
       </div>

@@ -6,6 +6,8 @@ import { Input } from "../ui/Input";
 import { Select } from "../ui/Select";
 import { api } from "../../services/api";
 import type { PaymentItem, PlanItem } from "../../types";
+import { useTranslation } from "../../i18n/useTranslation";
+import { translateError } from "../../i18n/errorMessages";
 
 interface EditPaymentModalProps {
   payment: PaymentItem;
@@ -23,6 +25,7 @@ export function EditPaymentModal({
   onSuccess,
   onError,
 }: EditPaymentModalProps) {
+  const { t } = useTranslation();
   const [plans, setPlans] = useState<PlanItem[]>([]);
   const [form, setForm] = useState({
     plan_id: payment.planId ? String(payment.planId) : "",
@@ -33,6 +36,13 @@ export function EditPaymentModal({
   });
   const [submitting, setSubmitting] = useState(false);
 
+  const methodOptions = [
+    { value: "Cash", label: t("payments.method.cash") },
+    { value: "Bank Transfer", label: t("payments.method.bankTransfer") },
+    { value: "KBZPay", label: t("payments.method.kbzPay") },
+    { value: "WavePay", label: t("payments.method.wavePay") },
+  ];
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -40,13 +50,13 @@ export function EditPaymentModal({
         const list = await api.getPlans();
         if (!cancelled) setPlans(list);
       } catch (err: unknown) {
-        if (!cancelled) onError(err instanceof Error ? err.message : "Failed to load plans");
+        if (!cancelled) onError(translateError(err, "editSubscription.loadPlansFailed", t));
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [onError]);
+  }, [onError, t]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -60,9 +70,9 @@ export function EditPaymentModal({
         type: form.type,
         status: form.status,
       });
-      onSuccess(`Payment #${payment.id} updated.`);
+      onSuccess(t("editPayment.updated", { id: payment.id }));
     } catch (err: unknown) {
-      onError(err instanceof Error ? err.message : "Failed to update payment");
+      onError(translateError(err, "editPayment.updateFailed", t));
     } finally {
       setSubmitting(false);
     }
@@ -73,12 +83,12 @@ export function EditPaymentModal({
       <div className="bg-white rounded-xl w-full max-w-md p-6">
         <div className="flex justify-between items-center mb-6">
           <h3 className="font-bold text-lg">
-            Edit Payment #{payment.id} ({payment.customer})
+            {t("editPayment.title", { id: payment.id, customer: payment.customer })}
           </h3>
           <IconButton
             variant="tertiary"
             icon={<X />}
-            aria-label="Close"
+            aria-label={t("common.close")}
             onClick={onClose}
           />
         </div>
@@ -86,22 +96,25 @@ export function EditPaymentModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <Select
             id="edit-payment-plan"
-            label="Plan"
+            label={t("customerModal.plan")}
             value={form.plan_id}
             onChange={(e) => setForm({ ...form, plan_id: e.target.value })}
           >
-              <option value="">Keep current / none</option>
-              {plans.map((p) => (
-                <option key={p.id} value={String(p.id)}>
-                  {p.name} ({Number(p.price).toLocaleString()} MMK)
-                </option>
-              ))}
+            <option value="">{t("editPayment.keepCurrent")}</option>
+            {plans.map((p) => (
+              <option key={p.id} value={String(p.id)}>
+                {t("editPayment.planOption", {
+                  name: p.name,
+                  price: Number(p.price).toLocaleString(),
+                })}
+              </option>
+            ))}
           </Select>
 
           <div className="grid grid-cols-2 gap-3">
             <Input
               id="edit-payment-amount"
-              label="Amount (MMK)"
+              label={t("customerModal.amount")}
               required
               type="number"
               min="1"
@@ -110,47 +123,47 @@ export function EditPaymentModal({
             />
             <Select
               id="edit-payment-method"
-              label="Method"
+              label={t("customerModal.method")}
               value={form.method}
               onChange={(e) => setForm({ ...form, method: e.target.value })}
             >
-                {["Cash", "Bank Transfer", "KBZPay", "WavePay"].map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
+              {methodOptions.map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label}
+                </option>
+              ))}
             </Select>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <Select
               id="edit-payment-type"
-              label="Type"
+              label={t("editPayment.type")}
               value={form.type}
               onChange={(e) => setForm({ ...form, type: e.target.value })}
             >
-                <option value="New">New</option>
-                <option value="Renewal">Renewal</option>
+              <option value="New">{t("editPayment.typeNew")}</option>
+              <option value="Renewal">{t("editPayment.typeRenewal")}</option>
             </Select>
             <Select
               id="edit-payment-status"
-              label="Status"
+              label={t("common.status")}
               value={form.status}
               onChange={(e) => setForm({ ...form, status: e.target.value })}
             >
-                <option value="pending">Pending</option>
-                <option value="verified">Confirmed</option>
-                <option value="failed">Failed</option>
-                <option value="refunded">Refunded</option>
+              <option value="pending">{t("status.pending")}</option>
+              <option value="verified">{t("status.confirmed")}</option>
+              <option value="failed">{t("status.failed")}</option>
+              <option value="refunded">{t("status.refunded")}</option>
             </Select>
           </div>
 
           <div className="flex justify-end gap-2 pt-3">
             <Button type="button" variant="secondary" onClick={onClose}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" variant="primary" loading={submitting}>
-              {submitting ? "Saving..." : "Save Changes"}
+              {submitting ? t("common.saving") : t("common.saveChanges")}
             </Button>
           </div>
         </form>

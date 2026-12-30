@@ -1,5 +1,6 @@
 import { CheckCircle, ShieldAlert, X } from "lucide-react";
 import { IconButton } from "./IconButton";
+import { useTranslation } from "../../i18n/useTranslation";
 
 /**
  * Dismissible success/error banner shown at the top of page content.
@@ -13,6 +14,7 @@ export function AlertBanner({
   message: string;
   onDismiss?: () => void;
 }) {
+  const { t } = useTranslation();
   if (!message) return null;
 
   const isSuccess = type === "success";
@@ -34,7 +36,7 @@ export function AlertBanner({
           size="sm"
           className="shrink-0"
           icon={<X />}
-          aria-label="Dismiss"
+          aria-label={t("common.dismiss")}
           onClick={onDismiss}
         />
       )}

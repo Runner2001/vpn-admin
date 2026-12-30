@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { HashRouter } from "react-router-dom";
 import "./index.css";
 import App from "./App.tsx";
+import { LanguageProvider } from "./i18n/LanguageProvider";
 
 /**
  * HashRouter is used so deep links and page refreshes work reliably on GitHub Pages
@@ -9,7 +10,9 @@ import App from "./App.tsx";
  */
 const root = createRoot(document.getElementById("root")!);
 root.render(
-  <HashRouter>
-    <App />
-  </HashRouter>
+  <LanguageProvider>
+    <HashRouter>
+      <App />
+    </HashRouter>
+  </LanguageProvider>
 );

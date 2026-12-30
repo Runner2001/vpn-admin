@@ -2,13 +2,16 @@ import { useEffect, useState } from "react";
 import { Activity, CheckCircle, Clock, KeyRound, Server, Wifi } from "lucide-react";
 import { api } from "../services/api";
 import type { OutlineKeyItem, ServerItem, ServerMonitoringData } from "../types";
-import { filterBySearch, formatDate, timeAgo } from "../utils/format";
+import { filterBySearch } from "../utils/format";
 import { Stat } from "../components/ui/Stat";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { Table } from "../components/ui/Table";
 import { UsageCell } from "../components/ui/UsageCell";
 import { LoadingCard } from "../components/ui/LoadingCard";
 import { ServerConnectionAlert } from "../components/ui/ServerConnectionAlert";
+import { useTranslation } from "../i18n/useTranslation";
+import { translateError } from "../i18n/errorMessages";
+import { translateVpnServiceState } from "../i18n/labels";
 
 interface MonitoringPageProps {
   search: string;
@@ -21,6 +24,7 @@ interface MonitoringPageProps {
  * and a table of every key on the Outline servers (including unlinked keys and device peaks).
  */
 export default function MonitoringPage({ search, onError, onAuthError }: MonitoringPageProps) {
+  const { t, tPlural, formatDate, timeAgo } = useTranslation();
   const [monitoring, setMonitoring] = useState<ServerMonitoringData | null>(null);
   const [servers, setServers] = useState<ServerItem[]>([]);
   const [outlineKeys, setOutlineKeys] = useState<OutlineKeyItem[]>([]);
@@ -48,7 +52,7 @@ export default function MonitoringPage({ search, onError, onAuthError }: Monitor
             ? (err as { status?: number }).status
             : undefined;
         if (status === 401) onAuthError();
-        else onError(err instanceof Error ? err.message : "Failed to load monitoring data");
+        else onError(translateError(err, "monitoring.loadFailed", t));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -56,9 +60,9 @@ export default function MonitoringPage({ search, onError, onAuthError }: Monitor
     return () => {
       cancelled = true;
     };
-  }, [onAuthError, onError, refreshKey]);
+  }, [onAuthError, onError, refreshKey, t]);
 
-  if (loading) return <LoadingCard label="Server Monitoring" />;
+  if (loading) return <LoadingCard label={t("nav.monitoring")} />;
 
   return (
     <div className="space-y-8">
@@ -67,26 +71,32 @@ export default function MonitoringPage({ search, onError, onAuthError }: Monitor
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
         {(
           [
-            ["Servers Online", monitoring?.serversOnline || "—", Server],
-            ["Active Keys", monitoring?.activeKeys || "—", KeyRound],
-            ["Data Used", monitoring?.dataUsed || "—", Activity],
-            ["Data Remaining", monitoring?.dataRemaining || "—", Wifi],
-            ["VPN Service", monitoring?.vpnService || "—", CheckCircle],
-            ["Last Checked", monitoring?.lastChecked || "—", Clock],
+            ["monitoring.serversOnline", monitoring?.serversOnline || "—", Server],
+            ["monitoring.activeKeys", monitoring?.activeKeys || "—", KeyRound],
+            ["monitoring.dataUsed", monitoring?.dataUsed || "—", Activity],
+            ["monitoring.dataRemaining", monitoring?.dataRemaining || "—", Wifi],
+            ["monitoring.vpnService", monitoring?.vpnService || "—", CheckCircle],
+            ["monitoring.lastChecked", monitoring?.lastChecked || "—", Clock],
           ] as const
-        ).map(([title, value, Icon]) => (
-          <div key={title} className="bg-white p-6 rounded-xl border">
+        ).map(([titleKey, value, Icon]) => (
+          <div key={titleKey} className="bg-white p-6 rounded-xl border">
             <Icon className="text-[var(--color-text-link)]" size={25} />
-            <p className="text-gray-500 mt-4 text-sm">{title}</p>
-            <h3 className="text-2xl font-bold mt-2">{value}</h3>
+            <p className="text-gray-500 mt-4 text-sm">{t(titleKey)}</p>
+            <h3 className="text-2xl font-bold mt-2">
+              {titleKey === "monitoring.vpnService"
+                ? translateVpnServiceState(value, t)
+                : value}
+            </h3>
           </div>
         ))}
       </div>
 
       <section className="space-y-4">
-        <h3 className="font-semibold text-slate-800">Outline Server Data</h3>
+        <h3 className="font-semibold text-slate-800">{t("monitoring.outlineServerData")}</h3>
         {servers.length === 0 && (
-          <div className="bg-white rounded-xl border p-6 text-sm text-gray-500">No servers yet.</div>
+          <div className="bg-white rounded-xl border p-6 text-sm text-gray-500">
+            {t("monitoring.noServers")}
+          </div>
         )}
         {servers.map((sv) => {
           const pct =
@@ -101,7 +111,7 @@ export default function MonitoringPage({ search, onError, onAuthError }: Monitor
                 <div>
                   <h4 className="font-semibold text-lg">{sv.name}</h4>
                   <p className="text-xs text-gray-500">
-                    {sv.simulated ? "Demo server (simulated keys)" : sv.host}
+                    {sv.simulated ? t("monitoring.demoServer") : sv.host}
                     {sv.version ? ` · Outline ${sv.version}` : ""}
                   </p>
                 </div>
@@ -112,9 +122,9 @@ export default function MonitoringPage({ search, onError, onAuthError }: Monitor
                       type="button"
                       onClick={() => window.open(sv.trustUrl!, "_blank", "noopener,noreferrer")}
                       className="text-xs font-medium text-amber-700 underline hover:text-amber-900"
-                      title="Open the server once in this browser and accept its self-signed certificate"
+                      title={t("monitoring.trustTitle")}
                     >
-                      Trust certificate
+                      {t("monitoring.trustCertificate")}
                     </button>
                   )}
                 </div>
@@ -122,13 +132,20 @@ export default function MonitoringPage({ search, onError, onAuthError }: Monitor
 
               <div className="grid sm:grid-cols-3 gap-4">
                 <Stat
-                  label="Total data (purchased)"
-                  value={sv.purchasedGB != null ? `${sv.purchasedGB} GB` : "Not set"}
+                  label={t("monitoring.totalData")}
+                  value={
+                    sv.purchasedGB != null
+                      ? t("common.gb", { value: sv.purchasedGB })
+                      : t("monitoring.notSet")
+                  }
                 />
-                <Stat label="Used" value={sv.usedGB != null ? `${sv.usedGB} GB` : "—"} />
                 <Stat
-                  label="Remaining"
-                  value={sv.remainingGB != null ? `${sv.remainingGB} GB` : "—"}
+                  label={t("monitoring.used")}
+                  value={sv.usedGB != null ? t("common.gb", { value: sv.usedGB }) : "—"}
+                />
+                <Stat
+                  label={t("monitoring.remaining")}
+                  value={sv.remainingGB != null ? t("common.gb", { value: sv.remainingGB }) : "—"}
                 />
               </div>
 
@@ -137,71 +154,75 @@ export default function MonitoringPage({ search, onError, onAuthError }: Monitor
                   <div className="h-2 bg-gray-100 rounded-full">
                     <div className={`h-2 rounded-full ${bar}`} style={{ width: `${pct}%` }} />
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">{pct}% of purchased data used</p>
+                  <p className="text-xs text-gray-500 mt-1">
+                    {t("monitoring.dataUsedPercent", { pct })}
+                  </p>
                 </div>
               )}
 
               <div className="grid sm:grid-cols-4 gap-4 border-t pt-4">
-                <Stat label="Server started" value={formatDate(sv.createdAt)} />
-                <Stat label="Current cycle started" value={formatDate(sv.cycleStart)} />
+                <Stat label={t("monitoring.serverStarted")} value={formatDate(sv.createdAt)} />
+                <Stat label={t("monitoring.currentCycleStarted")} value={formatDate(sv.cycleStart)} />
                 <Stat
-                  label="Data resets on"
-                  value={sv.resetDay != null ? `Day ${sv.resetDay}` : "Not set"}
+                  label={t("monitoring.dataResetsOn")}
+                  value={
+                    sv.resetDay != null
+                      ? t("monitoring.dayN", { day: sv.resetDay })
+                      : t("monitoring.notSet")
+                  }
                   sub={
                     sv.nextReset
-                      ? `Next: ${formatDate(sv.nextReset)} (in ${sv.daysToReset} day${
-                          sv.daysToReset === 1 ? "" : "s"
-                        })`
+                      ? tPlural("monitoring.nextReset.one", "monitoring.nextReset.other", sv.daysToReset ?? 0, {
+                          date: formatDate(sv.nextReset),
+                          days: sv.daysToReset ?? 0,
+                        })
                       : undefined
                   }
                 />
-                <Stat label="Active keys" value={sv.activeKeys} />
+                <Stat label={t("monitoring.activeKeysStat")} value={sv.activeKeys} />
               </div>
 
               {(sv.purchasedGB == null || sv.resetDay == null) && (
                 <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">
-                  Purchased data and reset day are not set. Add them in Settings, Edit, because
-                  Outline does not know what your hosting plan includes.
+                  {t("monitoring.missingConfigNote")}
                 </p>
               )}
             </div>
           );
         })}
-        <p className="text-xs text-gray-500">
-          &quot;Used&quot; is the traffic Outline reports for all keys on the server. Outline
-          reports it over a rolling window (about the last 30 days), so it can differ from your
-          host&apos;s billing cycle.
-        </p>
+        <p className="text-xs text-gray-500">{t("monitoring.usageNote")}</p>
       </section>
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-semibold text-slate-800">Keys on the Outline servers</h3>
+          <h3 className="font-semibold text-slate-800">{t("monitoring.keysOnServers")}</h3>
           <p className="text-xs text-gray-500">
-            {outlineKeys.length} key{outlineKeys.length === 1 ? "" : "s"} ·{" "}
-            {outlineKeys.filter((k) => !k.linked).length} not linked to a customer
+            {tPlural("monitoring.keysSummary.one", "monitoring.keysSummary.other", outlineKeys.length, {
+              keys: outlineKeys.length,
+              unlinked: outlineKeys.filter((k) => !k.linked).length,
+            })}
           </p>
         </div>
         <Table
           columns={[
-            "User",
-            "Server",
-            "Key ID",
-            "Devices",
-            "Data (used / limit)",
-            "Last seen",
-            "Start date",
-            "Expiry date",
-            "Status",
+            t("monitoring.col.user"),
+            t("monitoring.col.server"),
+            t("monitoring.col.keyId"),
+            t("monitoring.col.devices"),
+            t("monitoring.col.data"),
+            t("monitoring.col.lastSeen"),
+            t("monitoring.col.startDate"),
+            t("monitoring.col.expiryDate"),
+            t("monitoring.col.status"),
           ]}
-          emptyText="No keys found on the Outline servers"
+          emptyText={t("monitoring.emptyKeys")}
           rows={filterBySearch(outlineKeys, search).map((k) => {
             const id = `${k.serverId}-${k.outlineKeyId}`;
             return [
               <div key={`mon-user-${id}`}>
-                <p className="font-medium">{k.customer || k.name || "(no name)"}</p>
+                <p className="font-medium">{k.customer || k.name || t("monitoring.noName")}</p>
                 {!k.linked && k.name && (
-                  <p className="text-xs text-gray-500">Created in Outline Manager</p>
+                  <p className="text-xs text-gray-500">{t("monitoring.createdInOutline")}</p>
                 )}
               </div>,
               k.server,
@@ -210,7 +231,7 @@ export default function MonitoringPage({ search, onError, onAuthError }: Monitor
                 <span
                   key={`mon-dev-${id}`}
                   className="text-gray-400"
-                  title="Outline did not report device info"
+                  title={t("monitoring.noDeviceInfo")}
                 >
                   —
                 </span>
@@ -218,9 +239,11 @@ export default function MonitoringPage({ search, onError, onAuthError }: Monitor
                 <span
                   key={`mon-dev-${id}`}
                   className="font-semibold"
-                  title={`Estimated most devices connected at once in the last 30 days${
-                    k.devicesAt ? ` (peak on ${formatDate(k.devicesAt)})` : ""
-                  }`}
+                  title={
+                    k.devicesAt
+                      ? t("monitoring.devicesTitlePeak", { date: formatDate(k.devicesAt) })
+                      : t("monitoring.devicesTitle")
+                  }
                 >
                   {k.devices}
                 </span>
@@ -231,19 +254,18 @@ export default function MonitoringPage({ search, onError, onAuthError }: Monitor
                 limit={k.limit_gb}
                 remaining={k.remaining_gb}
               />,
-              k.devices == null ? "—" : k.lastSeen ? timeAgo(k.lastSeen) : "No traffic in 30 days",
+              k.devices == null
+                ? "—"
+                : k.lastSeen
+                  ? timeAgo(k.lastSeen)
+                  : t("monitoring.noTraffic"),
               formatDate(k.startDate),
               formatDate(k.expiryDate),
               <StatusBadge key={`mon-status-${id}`} status={k.status} />,
             ];
           })}
         />
-        <p className="text-xs text-gray-500">
-          &quot;Devices&quot; is Outline&apos;s estimate of the most devices connected to the key at
-          the same time in the last 30 days. It counts devices but cannot say which devices they
-          are, and it comes from an experimental Outline feature that needs a recent server
-          version. Start and expiry dates are only known for keys the dashboard created.
-        </p>
+        <p className="text-xs text-gray-500">{t("monitoring.devicesNote")}</p>
       </section>
     </div>
   );

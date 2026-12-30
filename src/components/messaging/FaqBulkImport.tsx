@@ -15,6 +15,7 @@ import { AlertBanner } from "../ui/AlertBanner";
 import { Input } from "../ui/Input";
 import { Select } from "../ui/Select";
 import { Textarea } from "../ui/Textarea";
+import { useTranslation } from "../../i18n/useTranslation";
 
 interface FaqBulkImportProps {
   existingFaqs: Faq[];
@@ -29,6 +30,7 @@ export function FaqBulkImport({
   onError,
   onImported,
 }: FaqBulkImportProps) {
+  const { t, tPlural } = useTranslation();
   const {
     pending,
     saving,
@@ -61,12 +63,11 @@ export function FaqBulkImport({
       <div className="rounded-lg border p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="font-medium text-slate-800">Bulk import starter FAQs</p>
+            <p className="font-medium text-slate-800">{t("faq.bulkTitle")}</p>
             <p className="mt-1 text-xs text-slate-500">
-              All 14 bilingual starter FAQs are loaded below for preview and editing. Nothing is
-              written to Firestore until you click Save. Imported FAQs are saved disabled in{" "}
-              <code className="rounded bg-gray-100 px-1">messageFaqs</code> and appear in Business
-              FAQs, where you can edit, enable, or delete them.
+              {t("faq.bulkDescriptionPrefix")}
+              <code className="rounded bg-gray-100 px-1">messageFaqs</code>
+              {t("faq.bulkDescriptionSuffix")}
             </p>
           </div>
           <button
@@ -76,31 +77,34 @@ export function FaqBulkImport({
             className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-gray-50 disabled:opacity-50"
           >
             <RotateCcw size={14} />
-            Reset pending list
+            {t("faq.resetPending")}
           </button>
         </div>
 
         <div className="mt-4 rounded-lg border bg-slate-50 p-3">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
             <Sparkles size={14} />
-            Generate a new FAQ draft with AI (optional)
+            {t("faq.generateTitle")}
           </div>
           <p className="mt-1 text-[11px] text-slate-500">
             {aiConfigured
-              ? `AI provider: ${aiStatus?.provider} · ${aiStatus?.model}. Generated text is only a draft until you review and save it.`
-              : "AI is not configured in Vercel Environment Variables. You can still import and edit the 14 starter FAQs below."}
+              ? t("faq.aiConfigured", {
+                  provider: aiStatus?.provider ?? "",
+                  model: aiStatus?.model ?? "",
+                })
+              : t("faq.aiNotConfigured")}
           </p>
           <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_170px_auto]">
             <Input
               value={aiTopic}
               onChange={(event) => setAiTopic(event.target.value)}
-              placeholder="Topic or question, e.g. Can I use VPN on two phones?"
-              aria-label="Topic for AI-generated FAQ"
+              placeholder={t("faq.topicPlaceholder")}
+              aria-label={t("faq.topicLabel")}
             />
             <Select
               value={aiCategory}
               onChange={(event) => setAiCategory(event.target.value)}
-              aria-label="Category for AI-generated FAQ"
+              aria-label={t("faq.categoryLabel")}
             >
               {FAQ_CATEGORY_HINTS.map((category) => (
                 <option key={category} value={category}>
@@ -112,11 +116,11 @@ export function FaqBulkImport({
               type="button"
               onClick={() => void handleGenerateNew()}
               disabled={generatingNew || !aiConfigured || saving}
-              title={!aiConfigured ? "AI is not configured" : undefined}
+              title={!aiConfigured ? t("faq.aiNotConfiguredTitle") : undefined}
               className="flex items-center justify-center gap-1.5 rounded-lg bg-slate-800 px-3 py-2 text-sm font-medium text-white hover:bg-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Sparkles size={14} />
-              {generatingNew ? "Generating..." : "Generate draft"}
+              {generatingNew ? t("faq.generating") : t("faq.generateDraft")}
             </button>
           </div>
         </div>
@@ -135,8 +139,18 @@ export function FaqBulkImport({
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-slate-500">
-          {pending.length} pending · {selectedItems.length} selected
-          {duplicateCount > 0 ? ` · ${duplicateCount} duplicate${duplicateCount === 1 ? "" : "s"}` : ""}
+          {t("faq.pendingSummary", {
+            pending: pending.length,
+            selected: selectedItems.length,
+          })}
+          {duplicateCount > 0
+            ? t(
+                duplicateCount === 1
+                  ? "faq.duplicateSuffix.one"
+                  : "faq.duplicateSuffix.other",
+                { count: duplicateCount }
+              )
+            : ""}
         </p>
         <div className="flex gap-2">
           <button
@@ -145,7 +159,7 @@ export function FaqBulkImport({
             disabled={saving}
             className="rounded-lg border px-2.5 py-1 text-xs text-slate-600 hover:bg-gray-50 disabled:opacity-50"
           >
-            Select all
+            {t("faq.selectAll")}
           </button>
           <button
             type="button"
@@ -153,7 +167,7 @@ export function FaqBulkImport({
             disabled={saving}
             className="rounded-lg border px-2.5 py-1 text-xs text-slate-600 hover:bg-gray-50 disabled:opacity-50"
           >
-            Clear selection
+            {t("faq.clearSelection")}
           </button>
         </div>
       </div>
@@ -167,12 +181,12 @@ export function FaqBulkImport({
       <div className="max-h-[52vh] space-y-2 overflow-y-auto pr-1">
         {pending.length === 0 ? (
           <div className="rounded-lg border bg-gray-50 p-4 text-xs text-slate-500">
-            No pending FAQs. Use &ldquo;Reset pending list&rdquo; to load the starter library or
-            generate a draft with AI.
+            {t("faq.empty")}
           </div>
         ) : (
           pending.map((item) => {
-            const duplicateReason = duplicateMap.get(item.localId) || "";
+            const duplicateKey = duplicateMap.get(item.localId);
+            const duplicateReason = duplicateKey ? t(duplicateKey) : "";
             const isDuplicate = Boolean(duplicateReason);
             const aiBusy = aiBusyId === item.localId;
             return (
@@ -188,25 +202,25 @@ export function FaqBulkImport({
                     onChange={(event) =>
                       updateItem(item.localId, { include: event.target.checked })
                     }
-                    aria-label={`Include FAQ ${item.number}`}
+                    aria-label={t("faq.includeAria", { number: item.number })}
                     className="mt-1"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                        FAQ {item.number}
+                        {t("faq.itemNumber", { number: item.number })}
                       </span>
                       <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">
                         {item.category || "General"}
                       </span>
                       {item.manualOnly && (
                         <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-medium text-red-700">
-                          Manual only — never auto-send
+                          {t("faq.manualOnlyBadge")}
                         </span>
                       )}
                       {item.aiGenerated && (
                         <span className="rounded bg-purple-100 px-1.5 py-0.5 text-[10px] font-medium text-purple-700">
-                          AI draft — review before saving
+                          {t("faq.aiDraftBadge")}
                         </span>
                       )}
                       {isDuplicate && (
@@ -231,7 +245,7 @@ export function FaqBulkImport({
                       <div className="mt-3 space-y-3 rounded-lg border bg-slate-50 p-3">
                         <Input
                           id={`faq-en-q-${item.localId}`}
-                          label="Question (English)"
+                          label={t("faq.qEn")}
                           value={item.question}
                           onChange={(event) =>
                             updateItem(item.localId, { question: event.target.value })
@@ -239,7 +253,7 @@ export function FaqBulkImport({
                         />
                         <Input
                           id={`faq-my-q-${item.localId}`}
-                          label="Question (Myanmar)"
+                          label={t("faq.qMy")}
                           value={item.questionMy || ""}
                           onChange={(event) =>
                             updateItem(item.localId, { questionMy: event.target.value })
@@ -247,7 +261,7 @@ export function FaqBulkImport({
                         />
                         <Textarea
                           id={`faq-en-a-${item.localId}`}
-                          label="Answer (English)"
+                          label={t("faq.aEn")}
                           value={item.answer}
                           onChange={(event) =>
                             updateItem(item.localId, { answer: event.target.value })
@@ -257,7 +271,7 @@ export function FaqBulkImport({
                         />
                         <Textarea
                           id={`faq-my-a-${item.localId}`}
-                          label="Answer (Myanmar)"
+                          label={t("faq.aMy")}
                           value={item.answerMy || ""}
                           onChange={(event) =>
                             updateItem(item.localId, { answerMy: event.target.value })
@@ -268,7 +282,7 @@ export function FaqBulkImport({
                         <div className="grid gap-3 sm:grid-cols-2">
                           <Input
                             id={`faq-cat-${item.localId}`}
-                            label="Category"
+                            label={t("faq.category")}
                             list="faq-bulk-category-options"
                             value={item.category || ""}
                             onChange={(event) =>
@@ -277,7 +291,7 @@ export function FaqBulkImport({
                           />
                           <Input
                             id={`faq-kw-${item.localId}`}
-                            label="Keyword triggers (English + Myanmar, comma-separated)"
+                            label={t("faq.keywordTriggers")}
                             value={item.keywords || ""}
                             onChange={(event) =>
                               updateItem(item.localId, { keywords: event.target.value })
@@ -294,10 +308,9 @@ export function FaqBulkImport({
                             }
                           />
                           <span>
-                            Manual only — never auto-reply from keyword automation
+                            {t("faq.manualOnlyCheckbox")}
                             <span className="block text-[11px] text-slate-400">
-                              Required for payment verification, delivery, and checkout-completed
-                              answers.
+                              {t("faq.manualOnlyHint")}
                             </span>
                           </span>
                         </label>
@@ -306,7 +319,7 @@ export function FaqBulkImport({
                       <div className="mt-2 grid gap-2 sm:grid-cols-2">
                         <div className="rounded border bg-gray-50 p-2">
                           <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                            Answer (English)
+                            {t("faq.aEn")}
                           </p>
                           <p className="mt-1 max-h-28 overflow-y-auto whitespace-pre-wrap text-xs text-slate-600">
                             {item.answer}
@@ -314,7 +327,7 @@ export function FaqBulkImport({
                         </div>
                         <div className="rounded border bg-gray-50 p-2">
                           <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                            Answer (Myanmar)
+                            {t("faq.aMy")}
                           </p>
                           <p className="mt-1 max-h-28 overflow-y-auto whitespace-pre-wrap text-xs text-slate-600">
                             {item.answerMy}
@@ -324,7 +337,9 @@ export function FaqBulkImport({
                     )}
 
                     <p className="mt-2 break-words text-[11px] text-slate-400">
-                      Keywords: {item.keywords || "(none)"}
+                      {t("faq.keywords", {
+                        keywords: item.keywords || t("faq.keywordsNone"),
+                      })}
                     </p>
 
                     <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -335,17 +350,19 @@ export function FaqBulkImport({
                         className="flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-gray-50 disabled:opacity-50"
                       >
                         {item.expanded ? <ChevronUp size={12} /> : <Pencil size={12} />}
-                        {item.expanded ? "Done editing" : "Edit"}
+                        {item.expanded ? t("faq.doneEditing") : t("faq.edit")}
                       </button>
                       <button
                         type="button"
                         onClick={() => void handleRegenerate(item)}
                         disabled={saving || aiBusy || !aiConfigured}
-                        title={!aiConfigured ? "AI is not configured" : "Regenerate this draft with AI"}
+                        title={
+                          !aiConfigured ? t("faq.aiNotConfiguredTitle") : t("faq.regenerateTitle")
+                        }
                         className="flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <RefreshCw size={12} className={aiBusy ? "animate-spin" : ""} />
-                        {aiBusy ? "Generating..." : "Regenerate with AI"}
+                        {aiBusy ? t("faq.generating") : t("faq.regenerate")}
                       </button>
                       {item.starter && (
                         <button
@@ -355,7 +372,7 @@ export function FaqBulkImport({
                           className="flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-gray-50 disabled:opacity-50"
                         >
                           <RotateCcw size={12} />
-                          Restore starter text
+                          {t("faq.restoreStarter")}
                         </button>
                       )}
                       <button
@@ -365,7 +382,7 @@ export function FaqBulkImport({
                         className="flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
                       >
                         <Trash2 size={12} />
-                        Remove from pending
+                        {t("faq.removePending")}
                       </button>
                     </div>
                   </div>
@@ -378,9 +395,9 @@ export function FaqBulkImport({
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
         <p className="max-w-md text-xs text-slate-500">
-          Saving writes one atomic batch to <code className="rounded bg-gray-100 px-1">messageFaqs</code>.
-          If any write fails, nothing is saved. Saved FAQs start disabled until you enable them in
-          Business FAQs.
+          {t("faq.saveNotePrefix")}
+          <code className="rounded bg-gray-100 px-1">messageFaqs</code>
+          {t("faq.saveNoteSuffix")}
         </p>
         <button
           type="button"
@@ -390,8 +407,10 @@ export function FaqBulkImport({
         >
           <Upload size={15} />
           {saving
-            ? "Saving..."
-            : `Save ${selectedItems.length} FAQ${selectedItems.length === 1 ? "" : "s"} as disabled drafts`}
+            ? t("common.saving")
+            : tPlural("faq.save.one", "faq.save.other", selectedItems.length, {
+                count: selectedItems.length,
+              })}
         </button>
       </div>
     </div>

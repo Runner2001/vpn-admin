@@ -5,6 +5,8 @@ import { IconButton } from "../ui/IconButton";
 import { Input } from "../ui/Input";
 import { api } from "../../services/api";
 import type { PlanItem } from "../../types";
+import { useTranslation } from "../../i18n/useTranslation";
+import { translateError } from "../../i18n/errorMessages";
 
 interface PlanModalProps {
   mode: "create" | "edit";
@@ -18,6 +20,7 @@ interface PlanModalProps {
  * Modal for creating a new VPN subscription plan or editing an existing one.
  */
 export function PlanModal({ mode, plan, onClose, onSuccess, onError }: PlanModalProps) {
+  const { t } = useTranslation();
   const [form, setForm] = useState({
     name: plan?.name ?? "",
     price: plan != null ? String(plan.price) : "",
@@ -40,13 +43,13 @@ export function PlanModal({ mode, plan, onClose, onSuccess, onError }: PlanModal
 
       if (mode === "edit" && plan) {
         const updated = await api.updatePlan(plan.id, payload);
-        onSuccess(`Plan "${updated.name}" updated.`);
+        onSuccess(t("planModal.updated", { name: updated.name }));
       } else {
         const created = await api.createPlan(payload);
-        onSuccess(`Plan "${created?.name ?? form.name}" created.`);
+        onSuccess(t("planModal.created", { name: created?.name ?? form.name }));
       }
     } catch (err: unknown) {
-      onError(err instanceof Error ? err.message : "Failed to save plan");
+      onError(translateError(err, "planModal.saveFailed", t));
     } finally {
       setSubmitting(false);
     }
@@ -56,11 +59,13 @@ export function PlanModal({ mode, plan, onClose, onSuccess, onError }: PlanModal
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-xl w-full max-w-md p-6">
         <div className="flex justify-between items-center mb-6">
-          <h3 className="font-bold text-lg">{mode === "edit" ? "Edit Plan" : "Create Plan"}</h3>
+          <h3 className="font-bold text-lg">
+            {mode === "edit" ? t("planModal.editTitle") : t("planModal.createTitle")}
+          </h3>
           <IconButton
             variant="tertiary"
             icon={<X />}
-            aria-label="Close"
+            aria-label={t("common.close")}
             onClick={onClose}
           />
         </div>
@@ -68,7 +73,7 @@ export function PlanModal({ mode, plan, onClose, onSuccess, onError }: PlanModal
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
             id="plan-name"
-            label="Plan name"
+            label={t("planModal.name")}
             required
             type="text"
             value={form.name}
@@ -78,7 +83,7 @@ export function PlanModal({ mode, plan, onClose, onSuccess, onError }: PlanModal
           <div className="grid grid-cols-2 gap-3">
             <Input
               id="plan-price"
-              label="Price (MMK)"
+              label={t("planModal.price")}
               required
               type="number"
               min="0"
@@ -87,7 +92,7 @@ export function PlanModal({ mode, plan, onClose, onSuccess, onError }: PlanModal
             />
             <Input
               id="plan-duration"
-              label="Duration (days)"
+              label={t("planModal.duration")}
               required
               type="number"
               min="1"
@@ -99,22 +104,26 @@ export function PlanModal({ mode, plan, onClose, onSuccess, onError }: PlanModal
 
           <Input
             id="plan-data-limit"
-            label="Data limit (GB)"
+            label={t("planModal.dataLimit")}
             type="number"
             min="0"
             step="1"
-            placeholder="0 = unlimited"
+            placeholder={t("planModal.dataLimitPlaceholder")}
             value={form.dataLimit}
             onChange={(e) => setForm({ ...form, dataLimit: e.target.value })}
-            helpText="Leave empty or 0 for unlimited data."
+            helpText={t("planModal.dataLimitHelp")}
           />
 
           <div className="flex justify-end gap-2 pt-3">
             <Button type="button" variant="secondary" onClick={onClose}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" variant="primary" loading={submitting}>
-              {submitting ? "Saving..." : mode === "edit" ? "Update Plan" : "Save Plan"}
+              {submitting
+                ? t("common.saving")
+                : mode === "edit"
+                  ? t("planModal.update")
+                  : t("planModal.save")}
             </Button>
           </div>
         </form>

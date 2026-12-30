@@ -4,6 +4,9 @@ import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { api, type AuthUser } from "../../services/api";
 import { isFirebaseConfigured } from "../../lib/firebase";
+import { LanguageSwitcher } from "../../i18n/LanguageSwitcher";
+import { useTranslation } from "../../i18n/useTranslation";
+import { translateError } from "../../i18n/errorMessages";
 
 /**
  * Firebase Email/Password sign-in screen shown when no admin session is active.
@@ -13,6 +16,7 @@ export function LoginScreen({ onLoginSuccess }: { onLoginSuccess: (user: AuthUse
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const { t } = useTranslation();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -22,7 +26,7 @@ export function LoginScreen({ onLoginSuccess }: { onLoginSuccess: (user: AuthUse
       const data = await api.login(email, password);
       onLoginSuccess(data.user);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      setError(translateError(err, "auth.loginFailed", t));
     } finally {
       setSubmitting(false);
     }
@@ -31,20 +35,22 @@ export function LoginScreen({ onLoginSuccess }: { onLoginSuccess: (user: AuthUse
   return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl w-full max-w-md p-7 shadow-xl">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="bg-[var(--color-action-primary-default)] text-white p-2.5 rounded-xl">
-            <Wifi size={22} />
+        <div className="flex items-start justify-between gap-3 mb-6">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="bg-[var(--color-action-primary-default)] text-white p-2.5 rounded-xl">
+              <Wifi size={22} />
+            </div>
+            <div className="min-w-0">
+              <h1 className="font-bold text-xl text-slate-800">{t("auth.welcomeTitle")}</h1>
+              <p className="text-xs text-gray-500">{t("auth.welcomeSubtitle")}</p>
+            </div>
           </div>
-          <div>
-            <h1 className="font-bold text-xl text-slate-800">VPN Admin Login</h1>
-            <p className="text-xs text-gray-500">Sign in to manage subscriptions & keys</p>
-          </div>
+          <LanguageSwitcher />
         </div>
 
         {!isFirebaseConfigured && (
           <div className="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm">
-            Firebase is not configured yet. Paste your web-app config into{" "}
-            <code className="font-mono">src/firebaseConfig.ts</code> (see the README).
+            {t("auth.firebaseNotConfigured", { file: "src/firebaseConfig.ts" })}
           </div>
         )}
 
@@ -57,7 +63,7 @@ export function LoginScreen({ onLoginSuccess }: { onLoginSuccess: (user: AuthUse
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
             id="login-email"
-            label="Email Address"
+            label={t("auth.email")}
             type="email"
             required
             autoComplete="username"
@@ -67,7 +73,7 @@ export function LoginScreen({ onLoginSuccess }: { onLoginSuccess: (user: AuthUse
 
           <Input
             id="login-password"
-            label="Password"
+            label={t("auth.password")}
             type="password"
             required
             autoComplete="current-password"
@@ -81,7 +87,7 @@ export function LoginScreen({ onLoginSuccess }: { onLoginSuccess: (user: AuthUse
             loading={submitting}
             fullWidth
           >
-            {submitting ? "Signing in..." : "Sign In"}
+            {submitting ? t("auth.signingIn") : t("auth.signIn")}
           </Button>
         </form>
       </div>

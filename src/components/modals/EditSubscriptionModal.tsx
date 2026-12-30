@@ -6,6 +6,8 @@ import { Input } from "../ui/Input";
 import { Select } from "../ui/Select";
 import { api } from "../../services/api";
 import type { PlanItem, SubscriptionItem } from "../../types";
+import { useTranslation } from "../../i18n/useTranslation";
+import { translateError } from "../../i18n/errorMessages";
 
 interface EditSubscriptionModalProps {
   subscription: SubscriptionItem;
@@ -23,6 +25,7 @@ export function EditSubscriptionModal({
   onSuccess,
   onError,
 }: EditSubscriptionModalProps) {
+  const { t } = useTranslation();
   const [plans, setPlans] = useState<PlanItem[]>([]);
   const [form, setForm] = useState({
     plan_id: subscription.planId ? String(subscription.planId) : "",
@@ -39,13 +42,13 @@ export function EditSubscriptionModal({
         const list = await api.getPlans();
         if (!cancelled) setPlans(list);
       } catch (err: unknown) {
-        if (!cancelled) onError(err instanceof Error ? err.message : "Failed to load plans");
+        if (!cancelled) onError(translateError(err, "editSubscription.loadPlansFailed", t));
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [onError]);
+  }, [onError, t]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -58,9 +61,9 @@ export function EditSubscriptionModal({
         expiryDate: form.expiryDate,
         status: form.status,
       });
-      onSuccess(`Subscription #${subscription.id} updated.`);
+      onSuccess(t("editSubscription.updated", { id: subscription.id }));
     } catch (err: unknown) {
-      onError(err instanceof Error ? err.message : "Failed to update subscription");
+      onError(translateError(err, "editSubscription.updateFailed", t));
     } finally {
       setSubmitting(false);
     }
@@ -71,12 +74,15 @@ export function EditSubscriptionModal({
       <div className="bg-white rounded-xl w-full max-w-md p-6">
         <div className="flex justify-between items-center mb-6">
           <h3 className="font-bold text-lg">
-            Edit Subscription #{subscription.id} ({subscription.customer})
+            {t("editSubscription.title", {
+              id: subscription.id,
+              customer: subscription.customer,
+            })}
           </h3>
           <IconButton
             variant="tertiary"
             icon={<X />}
-            aria-label="Close"
+            aria-label={t("common.close")}
             onClick={onClose}
           />
         </div>
@@ -84,23 +90,30 @@ export function EditSubscriptionModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <Select
             id="edit-subscription-plan"
-            label="Plan"
+            label={t("customerModal.plan")}
             required
             value={form.plan_id}
             onChange={(e) => setForm({ ...form, plan_id: e.target.value })}
           >
-              <option value="">Select a plan</option>
-              {plans.map((p) => (
-                <option key={p.id} value={String(p.id)}>
-                  {p.name} ({p.duration} days / {p.dataLimit > 0 ? `${p.dataLimit} GB` : "Unlimited"})
-                </option>
-              ))}
+            <option value="">{t("common.selectPlan")}</option>
+            {plans.map((p) => (
+              <option key={p.id} value={String(p.id)}>
+                {t("common.planOption", {
+                  name: p.name,
+                  days: p.duration,
+                  data:
+                    p.dataLimit > 0
+                      ? t("common.gb", { value: p.dataLimit })
+                      : t("common.unlimited"),
+                })}
+              </option>
+            ))}
           </Select>
 
           <div className="grid grid-cols-2 gap-3">
             <Input
               id="edit-subscription-start-date"
-              label="Start Date"
+              label={t("editSubscription.startDate")}
               required
               type="date"
               value={form.startDate}
@@ -108,7 +121,7 @@ export function EditSubscriptionModal({
             />
             <Input
               id="edit-subscription-expiry-date"
-              label="Expiry Date"
+              label={t("editSubscription.expiryDate")}
               required
               type="date"
               value={form.expiryDate}
@@ -118,22 +131,22 @@ export function EditSubscriptionModal({
 
           <Select
             id="edit-subscription-status"
-            label="Status"
+            label={t("common.status")}
             value={form.status}
             onChange={(e) => setForm({ ...form, status: e.target.value })}
           >
-              <option value="active">Active</option>
-              <option value="pending">Pending</option>
-              <option value="expired">Expired</option>
-              <option value="canceled">Revoked</option>
+            <option value="active">{t("status.active")}</option>
+            <option value="pending">{t("status.pending")}</option>
+            <option value="expired">{t("status.expired")}</option>
+            <option value="canceled">{t("status.revoked")}</option>
           </Select>
 
           <div className="flex justify-end gap-2 pt-3">
             <Button type="button" variant="secondary" onClick={onClose}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" variant="primary" loading={submitting}>
-              {submitting ? "Saving..." : "Save Changes"}
+              {submitting ? t("common.saving") : t("common.saveChanges")}
             </Button>
           </div>
         </form>

@@ -6,6 +6,8 @@ import { Input } from "../ui/Input";
 import { Select } from "../ui/Select";
 import { api } from "../../services/api";
 import type { CustomerItem, PlanItem, ServerItem } from "../../types";
+import { useTranslation } from "../../i18n/useTranslation";
+import { translateError } from "../../i18n/errorMessages";
 
 interface CustomerModalProps {
   mode: "new" | "renew";
@@ -35,10 +37,18 @@ export function CustomerModal({
   onSuccess,
   onError,
 }: CustomerModalProps) {
+  const { t } = useTranslation();
   const [form, setForm] = useState(EMPTY_FORM);
   const [plans, setPlans] = useState<PlanItem[]>([]);
   const [servers, setServers] = useState<ServerItem[]>([]);
   const [submitting, setSubmitting] = useState(false);
+
+  const methodOptions = [
+    { value: "Cash", label: t("payments.method.cash") },
+    { value: "Bank Transfer", label: t("payments.method.bankTransfer") },
+    { value: "KBZPay", label: t("payments.method.kbzPay") },
+    { value: "WavePay", label: t("payments.method.wavePay") },
+  ];
 
   useEffect(() => {
     let cancelled = false;
@@ -61,14 +71,14 @@ export function CustomerModal({
         }
       } catch (err: unknown) {
         if (!cancelled) {
-          onError(err instanceof Error ? err.message : "Failed to load plans and servers");
+          onError(translateError(err, "customerModal.loadFailed", t));
         }
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [mode, onError]);
+  }, [mode, onError, t]);
 
   // Picking a plan pre-fills the amount with the plan price (still editable)
   function handlePlanChange(planId: string) {
@@ -93,9 +103,7 @@ export function CustomerModal({
 
       if (mode === "renew" && renewTarget) {
         await api.renewCustomer(renewTarget.customer_id, payment);
-        onSuccess(
-          `Renewal for ${renewTarget.full_name} recorded. Confirm the payment in Payments to extend the key.`
-        );
+        onSuccess(t("customerModal.renewalRecorded", { name: renewTarget.full_name }));
       } else {
         await api.createCustomer({
           full_name: form.full_name,
@@ -103,17 +111,15 @@ export function CustomerModal({
           server_id: Number(form.server_id),
           ...payment,
         });
-        onSuccess(
-          `${form.full_name} created. Confirm the payment in Payments to create the access key.`
-        );
+        onSuccess(t("customerModal.created", { name: form.full_name }));
       }
     } catch (err: unknown) {
       onError(
-        err instanceof Error
-          ? err.message
-          : mode === "renew"
-          ? "Failed to create renewal"
-          : "Failed to create customer"
+        translateError(
+          err,
+          mode === "renew" ? "customerModal.renewFailed" : "customerModal.createFailed",
+          t,
+        )
       );
     } finally {
       setSubmitting(false);
@@ -125,12 +131,14 @@ export function CustomerModal({
       <div className="bg-white rounded-xl w-full max-w-md p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center mb-6">
           <h3 className="font-bold text-lg">
-            {mode === "renew" && renewTarget ? `Renew: ${renewTarget.full_name}` : "Add Customer"}
+            {mode === "renew" && renewTarget
+              ? t("customerModal.renewTitle", { name: renewTarget.full_name })
+              : t("customerModal.addTitle")}
           </h3>
           <IconButton
             variant="tertiary"
             icon={<X />}
-            aria-label="Close"
+            aria-label={t("common.close")}
             onClick={onClose}
           />
         </div>
@@ -139,14 +147,14 @@ export function CustomerModal({
           {mode === "new" &&
             (
               [
-                ["full_name", "Full Name"],
-                ["phone_number", "Phone Number"],
+                ["full_name", "customerModal.fullName"],
+                ["phone_number", "customerModal.phoneNumber"],
               ] as const
-            ).map(([field, label]) => (
+            ).map(([field, labelKey]) => (
               <Input
                 key={field}
                 id={`customer-${field}`}
-                label={label}
+                label={t(labelKey)}
                 required
                 type="text"
                 value={form[field]}
@@ -157,21 +165,24 @@ export function CustomerModal({
           {mode === "new" && (
             <Select
               id="customer-server"
-              label="Server"
+              label={t("customerModal.server")}
               required
               value={form.server_id}
               onChange={(e) => setForm({ ...form, server_id: e.target.value })}
             >
-              <option value="">Select a server</option>
+              <option value="">{t("common.selectServer")}</option>
               {servers.map((sv) => (
                 <option key={sv.id} value={String(sv.id)}>
-                  {sv.name}
-                  {sv.simulated ? " (simulated)" : ""}
-                  {sv.status === "Unreachable"
-                    ? ": unreachable"
-                    : sv.remainingGB != null
-                    ? `: ${sv.remainingGB} GB left`
-                    : ""}
+                  {sv.simulated
+                    ? t("customerModal.serverSimulated", { name: sv.name })
+                    : sv.status === "Unreachable"
+                      ? t("customerModal.serverUnreachable", { name: sv.name })
+                      : sv.remainingGB != null
+                        ? t("customerModal.serverRemaining", {
+                            name: sv.name,
+                            gb: sv.remainingGB,
+                          })
+                        : sv.name}
                 </option>
               ))}
             </Select>
@@ -179,16 +190,23 @@ export function CustomerModal({
 
           <Select
             id="customer-plan"
-            label="Plan"
+            label={t("customerModal.plan")}
             required
             value={form.plan_id}
             onChange={(e) => handlePlanChange(e.target.value)}
           >
-            <option value="">Select a plan</option>
+            <option value="">{t("common.selectPlan")}</option>
             {plans.map((p) => (
               <option key={p.id} value={String(p.id)}>
-                {p.name}: {Number(p.price).toLocaleString()} MMK / {p.duration} days /{" "}
-                {p.dataLimit > 0 ? `${p.dataLimit} GB` : "Unlimited"}
+                {t("common.planOptionPrice", {
+                  name: p.name,
+                  price: Number(p.price).toLocaleString(),
+                  days: p.duration,
+                  data:
+                    p.dataLimit > 0
+                      ? t("common.gb", { value: p.dataLimit })
+                      : t("common.unlimited"),
+                })}
               </option>
             ))}
           </Select>
@@ -196,7 +214,7 @@ export function CustomerModal({
           <div className="grid grid-cols-2 gap-3">
             <Input
               id="customer-amount"
-              label="Amount (MMK)"
+              label={t("customerModal.amount")}
               required
               type="number"
               min="1"
@@ -205,29 +223,34 @@ export function CustomerModal({
             />
             <Select
               id="customer-method"
-              label="Method"
+              label={t("customerModal.method")}
               value={form.method}
               onChange={(e) => setForm({ ...form, method: e.target.value })}
             >
-              {["Cash", "Bank Transfer", "KBZPay", "WavePay"].map((m) => (
-                <option key={m} value={m}>
-                  {m}
+              {methodOptions.map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label}
                 </option>
               ))}
             </Select>
           </div>
 
           <p className="text-xs text-gray-500">
-            The payment is saved as Pending. The access key is created
-            {mode === "renew" ? " (or extended)" : ""} when you confirm it in Payments.
+            {mode === "renew"
+              ? t("customerModal.pendingNote.renew")
+              : t("customerModal.pendingNote.new")}
           </p>
 
           <div className="flex justify-end gap-2 pt-3">
             <Button type="button" variant="secondary" onClick={onClose}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" variant="primary" loading={submitting}>
-              {submitting ? "Saving..." : mode === "renew" ? "Save Renewal" : "Save Customer"}
+              {submitting
+                ? t("common.saving")
+                : mode === "renew"
+                  ? t("customerModal.saveRenewal")
+                  : t("customerModal.saveCustomer")}
             </Button>
           </div>
         </form>
