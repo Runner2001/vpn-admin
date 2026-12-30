@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { Inbox, Search } from "lucide-react";
 import type { MessageContact, MessageConversation, MessagingProvider } from "../../types/messaging";
-import { formatDate, timeAgo } from "../../utils/format";
 import { PROVIDER_LABELS } from "../../services/messaging";
 import { Input } from "../ui/Input";
 import { Select } from "../ui/Select";
 import { ProviderIcon } from "./ProviderIcon";
+import { useTranslation } from "../../i18n/useTranslation";
 
 type ListTab = "all" | "unread" | "open" | "resolved";
 
@@ -17,33 +17,12 @@ interface ConversationListProps {
   globalSearch?: string;
 }
 
-const PROVIDER_FILTERS: Array<{ value: "all" | MessagingProvider; label: string }> = [
-  { value: "all", label: "All" },
-  { value: "telegram", label: "Telegram" },
-  { value: "messenger", label: "Messenger" },
-  { value: "tiktok", label: "TikTok" },
+const PROVIDER_FILTER_VALUES: Array<"all" | MessagingProvider> = [
+  "all",
+  "telegram",
+  "messenger",
+  "tiktok",
 ];
-
-const TABS: Array<{ value: ListTab; label: string }> = [
-  { value: "all", label: "All" },
-  { value: "unread", label: "Unread" },
-  { value: "open", label: "Open" },
-  { value: "resolved", label: "Resolved" },
-];
-
-function conversationTime(iso?: string): string {
-  if (!iso) return "";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  const now = new Date();
-  if (date.toDateString() === now.toDateString()) {
-    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  }
-  if (date.getFullYear() === now.getFullYear()) {
-    return date.toLocaleDateString([], { month: "short", day: "numeric" });
-  }
-  return formatDate(iso);
-}
 
 export function ConversationList({
   conversations,
@@ -52,10 +31,34 @@ export function ConversationList({
   onSelect,
   globalSearch = "",
 }: ConversationListProps) {
+  const { t, language, formatDate, timeAgo } = useTranslation();
   const [tab, setTab] = useState<ListTab>("all");
   const [providerFilter, setProviderFilter] = useState<"all" | MessagingProvider>("all");
   const [search, setSearch] = useState("");
   const effectiveSearch = search.trim() || globalSearch.trim();
+
+  const locale = language === "my" ? "my-MM" : "en-GB";
+
+  function conversationTime(iso?: string): string {
+    if (!iso) return "";
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return "";
+    const now = new Date();
+    if (date.toDateString() === now.toDateString()) {
+      return date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+    }
+    if (date.getFullYear() === now.getFullYear()) {
+      return date.toLocaleDateString(locale, { month: "short", day: "numeric" });
+    }
+    return formatDate(iso);
+  }
+
+  const TABS_META: Array<{ value: ListTab; label: string }> = [
+    { value: "all", label: t("conversationList.tab.all") },
+    { value: "unread", label: t("conversationList.tab.unread") },
+    { value: "open", label: t("conversationList.tab.open") },
+    { value: "resolved", label: t("conversationList.tab.resolved") },
+  ];
 
   const counts = useMemo(
     () => ({
@@ -95,24 +98,26 @@ export function ConversationList({
     <div className="flex h-full min-h-0 flex-col">
       <div className="border-b p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="font-semibold text-slate-800">Conversations</h3>
-          <span className="text-xs text-slate-400">{counts.all} total</span>
+          <h3 className="font-semibold text-slate-800">{t("conversationList.title")}</h3>
+          <span className="text-xs text-slate-400">
+            {t("conversationList.total", { count: counts.all })}
+          </span>
         </div>
 
         <div className="relative">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <Input
-            aria-label="Search conversations"
+            aria-label={t("conversationList.searchLabel")}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search conversations..."
+            placeholder={t("conversationList.searchPlaceholder")}
             containerClassName="w-full"
             className="pl-9"
           />
         </div>
 
         <div className="flex gap-1 overflow-x-auto pb-1">
-          {TABS.map((item) => (
+          {TABS_META.map((item) => (
             <button
               key={item.value}
               onClick={() => setTab(item.value)}
@@ -133,12 +138,12 @@ export function ConversationList({
         <Select
           value={providerFilter}
           onChange={(event) => setProviderFilter(event.target.value as "all" | MessagingProvider)}
-          aria-label="Filter by platform"
+          aria-label={t("conversationList.filterLabel")}
           containerClassName="w-full"
         >
-          {PROVIDER_FILTERS.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label}
+          {PROVIDER_FILTER_VALUES.map((value) => (
+            <option key={value} value={value}>
+              {value === "all" ? t("conversationList.tab.all") : PROVIDER_LABELS[value]}
             </option>
           ))}
         </Select>
@@ -148,16 +153,20 @@ export function ConversationList({
         {filtered.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center text-sm text-slate-400">
             <Inbox size={28} />
-            <p>{conversations.length === 0 ? "No conversations yet." : "No conversations match these filters."}</p>
+            <p>
+              {conversations.length === 0
+                ? t("conversationList.empty")
+                : t("conversationList.noMatch")}
+            </p>
             {conversations.length === 0 && (
-              <p className="text-xs">Connect a channel, then customer messages will appear here automatically.</p>
+              <p className="text-xs">{t("conversationList.connectHint")}</p>
             )}
           </div>
         ) : (
           <ul className="divide-y">
             {filtered.map((conversation) => {
               const contact = contacts.get(conversation.contactId);
-              const name = contact?.displayName || "Unknown contact";
+              const name = contact?.displayName || t("conversationList.unknownContact");
               const username = contact?.username ? `@${contact.username}` : "";
               const unread = Number(conversation.unreadCount || 0);
               const isResolved = String(conversation.status) === "resolved";
@@ -196,7 +205,7 @@ export function ConversationList({
                         {(conversation.conversationKind === "business" ||
                           Boolean(conversation.businessConnectionId)) && (
                           <span className="rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-medium text-sky-700">
-                            Business
+                            {t("messages.businessTag")}
                           </span>
                         )}
                         {username && <span className="truncate">· {username}</span>}
@@ -205,9 +214,9 @@ export function ConversationList({
                       <div className="mt-1 flex items-start justify-between gap-2">
                         <p className={`truncate text-xs ${unread > 0 ? "font-medium text-slate-700" : "text-slate-500"}`}>
                           {conversation.lastMessageDirection === "outgoing" && (
-                            <span className="text-slate-400">You: </span>
+                            <span className="text-slate-400">{t("conversationList.you")}</span>
                           )}
-                          {conversation.lastMessage || "No messages yet"}
+                          {conversation.lastMessage || t("conversationList.noMessages")}
                         </p>
                         <div className="flex shrink-0 items-center gap-1.5">
                           {conversation.category && (
@@ -222,7 +231,7 @@ export function ConversationList({
                           )}
                           {isResolved && (
                             <span className="rounded-full bg-green-100 px-1.5 py-0.5 text-[10px] font-medium text-green-700">
-                              Resolved
+                              {t("status.resolved")}
                             </span>
                           )}
                         </div>

@@ -1,3 +1,5 @@
+import { useTranslation } from "../../i18n/useTranslation";
+
 /**
  * Displays data usage ("12.5 / 100 GB  87.5 GB left") with a threshold progress bar.
  * Colors: red >= 90%, amber >= 70%, blue < 70%.
@@ -11,9 +13,11 @@ export function UsageCell({
   limit?: number | null;
   remaining?: number | null;
 }) {
+  const { t } = useTranslation();
+
   if (used == null) {
     return limit != null ? (
-      <span className="text-gray-600">{limit} GB limit</span>
+      <span className="text-gray-600">{t("shared.limitGB", { limit })}</span>
     ) : (
       <span className="text-gray-400">—</span>
     );
@@ -22,7 +26,7 @@ export function UsageCell({
   if (limit == null) {
     return (
       <span>
-        {used} GB used <span className="text-gray-400">(unlimited)</span>
+        {t("shared.usedGBUnlimited", { used })}
       </span>
     );
   }
@@ -36,7 +40,7 @@ export function UsageCell({
         <span>
           {used} / {limit} GB
         </span>
-        <span className="text-gray-500">{remaining ?? 0} GB left</span>
+        <span className="text-gray-500">{t("shared.gbLeft", { remaining: remaining ?? 0 })}</span>
       </div>
       <div className="h-1.5 bg-gray-100 rounded-full">
         <div className={`h-1.5 rounded-full ${bar}`} style={{ width: `${pct}%` }} />

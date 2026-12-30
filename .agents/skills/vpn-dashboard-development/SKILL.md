@@ -24,9 +24,11 @@ Do not assume a library, file location, command, or framework before verifying i
 ## Implementation rules
 
 - Follow existing project conventions and extend established patterns before introducing new abstractions.
+- Follow `.agents/skills/clean-architecture/SKILL.md` and `docs/architecture/clean-architecture.md` for feature implementation and refactors that touch business logic or data access. Respect dependency direction (Presentation → Application → Domain; Infrastructure implements ports) and do not bypass application use cases from presentation code.
 - Keep components focused and reusable when reuse is real; avoid creating abstractions for one-off trivial markup.
+- Keep visual style changes and architecture refactors scoped and separately reviewable unless they are inseparable for the feature.
 - Keep business/data logic separate from presentation where the existing architecture supports it.
-- Use the approved design tokens and shared components for UI. Do not introduce arbitrary colours, spacing, typography, shadows, or one-off component variants.
+- Load and follow `.agents/skills/vpn-design-system/SKILL.md` for all new or modified UI. Use approved Figma-backed tokens and existing shared components; do not introduce arbitrary colours, spacing, typography, shadows, or one-off component variants.
 - Use the generated token workflow: `src/styles/tokens.css`, `src/styles/tokens.meta.js`, and `src/styles/typography.css` are generated and must not be hand-edited. Run `npm run tokens:check` before UI work. If it fails, follow `docs/design-system/token-sync.md` to refresh the Figma export and run `npm run tokens:sync`; otherwise do not edit generated files.
 - Consume generated tokens through semantic CSS custom properties or the non-breaking Tailwind v3 `ds-*` utility namespace (see `docs/design-system/token-sync.md`). Do not duplicate token values in `tailwind.config.js` or component code, and do not globally redefine Tailwind's default spacing/color scale.
 - Implement loading, empty, error, success, disabled, and permission states where relevant.

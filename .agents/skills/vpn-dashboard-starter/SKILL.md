@@ -22,9 +22,10 @@ Act as the task-orchestration skill for this repository. Establish context, iden
    - Bug investigation or code review.
    - Architecture or infrastructure change.
 5. Read the specialist skills required by the task:
-   - Design or Figma: `.agents/skills/vpn-design-system/SKILL.md`.
-   - Code or implementation: `.agents/skills/vpn-dashboard-development/SKILL.md`.
-   - UI implementation: read both.
+   - Design, Figma, components, or layout: `.agents/skills/vpn-design-system/SKILL.md`.
+   - Code, implementation, bug fixes, or refactoring: `.agents/skills/vpn-dashboard-development/SKILL.md` and `.agents/skills/clean-architecture/SKILL.md`.
+   - UI + business logic feature: read all three (`vpn-design-system`, `vpn-dashboard-development`, and `clean-architecture`).
+   - Design-system audit: read `vpn-design-system` and produce the compliance audit before implementation.
 6. Locate the relevant screen, component, route, data flow, and Figma reference before making changes. For UI work, run `npm run tokens:check` and follow `docs/design-system/token-sync.md` if generated tokens are stale; never hand-edit generated token files.
 7. Summarize the intended outcome, files likely to change, unknowns, risks, and validation steps. For a small, clear task, keep this brief.
 8. Implement in small, reviewable steps and verify the result.
@@ -37,8 +38,11 @@ Act as the task-orchestration skill for this repository. Establish context, iden
 | Define colour and typography tokens | Starter + Design System |
 | Create a Figma button component | Starter + Design System |
 | Implement an approved Figma button in the app | Starter + Design System + Development |
-| Fix a dashboard data-loading bug | Starter + Development |
-| Refactor shared React components | Starter + Development |
+| Implement a new feature (UI + logic) | Starter + Clean Architecture + Design System + Development |
+| Implement or refactor application/backend logic | Starter + Clean Architecture + Development |
+| Audit design-system compliance | Starter + Design System |
+| Fix a dashboard data-loading bug | Starter + Clean Architecture + Development |
+| Refactor shared React components | Starter + Design System + Development |
 | Change a component's visual spec and code | Starter + Design System + Development |
 
 ## Rules

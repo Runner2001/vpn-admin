@@ -3,6 +3,7 @@ import { LogOut, Wifi, X } from "lucide-react";
 import type { AuthUser } from "../../services/api";
 import { NAVIGATION } from "../../utils/navigation";
 import { IconButton } from "../ui/IconButton";
+import { useTranslation } from "../../i18n/useTranslation";
 
 interface SidebarProps {
   open: boolean;
@@ -16,6 +17,8 @@ interface SidebarProps {
  * Collapses into a slide-over drawer below the `lg` breakpoint.
  */
 export function Sidebar({ open, setOpen, user, onLogout }: SidebarProps) {
+  const { t } = useTranslation();
+
   return (
     <>
       {open && (
@@ -37,8 +40,8 @@ export function Sidebar({ open, setOpen, user, onLogout }: SidebarProps) {
               <Wifi size={22} />
             </div>
             <div>
-              <h1 className="font-bold text-lg">VPN Admin</h1>
-              <p className="text-xs text-slate-400">Management System</p>
+              <h1 className="font-bold text-lg">{t("app.title")}</h1>
+              <p className="text-xs text-slate-400">{t("app.subtitle")}</p>
             </div>
           </div>
 
@@ -46,13 +49,13 @@ export function Sidebar({ open, setOpen, user, onLogout }: SidebarProps) {
             variant="tertiary"
             className="lg:hidden !text-white hover:!bg-slate-800"
             icon={<X />}
-            aria-label="Close menu"
+            aria-label={t("header.closeMenu")}
             onClick={() => setOpen(false)}
           />
         </div>
 
         <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-          <p className="text-xs text-slate-500 uppercase px-3 mb-3">Main Menu</p>
+          <p className="text-xs text-slate-500 uppercase px-3 mb-3">{t("nav.mainMenu")}</p>
 
           {NAVIGATION.map((item) => {
             const Icon = item.icon;
@@ -71,7 +74,7 @@ export function Sidebar({ open, setOpen, user, onLogout }: SidebarProps) {
                 }
               >
                 <Icon size={19} />
-                {item.name}
+                {t(item.nameKey)}
               </NavLink>
             );
           })}
@@ -84,8 +87,12 @@ export function Sidebar({ open, setOpen, user, onLogout }: SidebarProps) {
             </div>
 
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">{user?.name || "Administrator"}</p>
-              <p className="text-xs text-slate-400 truncate">{user?.role || "Super Admin"}</p>
+              <p className="text-sm font-medium truncate">
+                {user?.name || t("sidebar.administrator")}
+              </p>
+              <p className="text-xs text-slate-400 truncate">
+                {user?.role || t("sidebar.superAdmin")}
+              </p>
             </div>
 
             <IconButton
@@ -93,8 +100,8 @@ export function Sidebar({ open, setOpen, user, onLogout }: SidebarProps) {
               size="sm"
               className="!text-slate-400 hover:!bg-transparent hover:!text-white"
               icon={<LogOut />}
-              title="Log out"
-              aria-label="Log out"
+              title={t("sidebar.logout")}
+              aria-label={t("sidebar.logout")}
               onClick={onLogout}
             />
           </div>

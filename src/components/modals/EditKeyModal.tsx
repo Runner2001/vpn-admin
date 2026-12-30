@@ -5,6 +5,8 @@ import { IconButton } from "../ui/IconButton";
 import { Input } from "../ui/Input";
 import { api } from "../../services/api";
 import type { AccessKeyItem } from "../../types";
+import { useTranslation } from "../../i18n/useTranslation";
+import { translateError } from "../../i18n/errorMessages";
 
 interface EditKeyModalProps {
   accessKey: AccessKeyItem;
@@ -17,6 +19,7 @@ interface EditKeyModalProps {
  * Modal for renaming an active Outline access key and/or adjusting its data limit (GB).
  */
 export function EditKeyModal({ accessKey, onClose, onSuccess, onError }: EditKeyModalProps) {
+  const { t } = useTranslation();
   const [form, setForm] = useState({
     keyName: accessKey.keyName || accessKey.customer || "",
     dataLimitGB: accessKey.dataLimitGB != null ? String(accessKey.dataLimitGB) : "0",
@@ -32,9 +35,9 @@ export function EditKeyModal({ accessKey, onClose, onSuccess, onError }: EditKey
         keyName: form.keyName.trim(),
         dataLimitGB: Number(form.dataLimitGB || 0),
       });
-      onSuccess(`Access key #${accessKey.id} updated on Outline server.`);
+      onSuccess(t("editKey.updated", { id: accessKey.id }));
     } catch (err: unknown) {
-      onError(err instanceof Error ? err.message : "Failed to update access key");
+      onError(translateError(err, "editKey.updateFailed", t));
     } finally {
       setSubmitting(false);
     }
@@ -45,12 +48,12 @@ export function EditKeyModal({ accessKey, onClose, onSuccess, onError }: EditKey
       <div className="bg-white rounded-xl w-full max-w-md p-6">
         <div className="flex justify-between items-center mb-6">
           <h3 className="font-bold text-lg">
-            Edit Key #{accessKey.id} (Outline #{accessKey.outlineKeyId})
+            {t("editKey.title", { id: accessKey.id, outlineId: accessKey.outlineKeyId })}
           </h3>
           <IconButton
             variant="tertiary"
             icon={<X />}
-            aria-label="Close"
+            aria-label={t("common.close")}
             onClick={onClose}
           />
         </div>
@@ -58,7 +61,7 @@ export function EditKeyModal({ accessKey, onClose, onSuccess, onError }: EditKey
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
             id="edit-key-name"
-            label="Key Name (in Outline)"
+            label={t("editKey.keyName")}
             required
             type="text"
             value={form.keyName}
@@ -67,21 +70,21 @@ export function EditKeyModal({ accessKey, onClose, onSuccess, onError }: EditKey
 
           <Input
             id="edit-key-data-limit"
-            label="Data Limit (GB)"
+            label={t("editKey.dataLimit")}
             type="number"
             min="0"
             step="any"
             value={form.dataLimitGB}
             onChange={(e) => setForm({ ...form, dataLimitGB: e.target.value })}
-            helpText="Set to 0 for unlimited data. Updates the live limit on the Outline server."
+            helpText={t("editKey.dataLimitHelp")}
           />
 
           <div className="flex justify-end gap-2 pt-3">
             <Button type="button" variant="secondary" onClick={onClose}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" variant="primary" loading={submitting}>
-              {submitting ? "Updating..." : "Save Changes"}
+              {submitting ? t("editKey.updating") : t("common.saveChanges")}
             </Button>
           </div>
         </form>

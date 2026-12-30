@@ -29,6 +29,8 @@ import { StatusBadge } from "../ui/StatusBadge";
 import { IconButton } from "../ui/IconButton";
 import { Textarea } from "../ui/Textarea";
 import { ProviderIcon } from "./ProviderIcon";
+import { useTranslation } from "../../i18n/useTranslation";
+import { translateError } from "../../i18n/errorMessages";
 
 interface ChatPanelProps {
   conversation: MessageConversation;
@@ -64,24 +66,22 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function formatMessageTime(iso?: string | null): string {
+function formatMessageTime(iso: string | null | undefined, locale: string): string {
   if (!iso) return "";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  return date.toLocaleString(locale === "my-MM" ? "my-MM" : [], {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
-function statusLabel(conversation: MessageConversation): string {
-  const status = String(conversation.status || "open").toLowerCase();
-  if (status === "resolved") return "Resolved";
-  if (status === "pending") return "Pending";
-  return "Open";
-}
-
-function readFileAsBase64(file: File): Promise<string> {
+function readFileAsBase64(file: File, errorMessage: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Could not read that file."));
+    reader.onerror = () => reject(new Error(errorMessage));
     reader.onload = () => {
       const result = String(reader.result || "");
       const index = result.indexOf(",");
@@ -109,6 +109,8 @@ export function ChatPanel({
   onSend,
   onError,
 }: ChatPanelProps) {
+  const { t, language } = useTranslation();
+  const locale = language === "my" ? "my-MM" : "en-GB";
   const [draft, setDraft] = useState("");
   const [attachment, setAttachment] = useState<StagedAttachment | null>(null);
   const [sending, setSending] = useState(false);
@@ -170,7 +172,7 @@ export function ChatPanel({
     endRef.current?.scrollIntoView({ block: "end" });
   }, [messages.length, conversation.id, summary]);
 
-  const displayName = contact?.displayName || "Unknown contact";
+  const displayName = contact?.displayName || t("chat.unknownContact");
   const username = contact?.username ? `@${contact.username}` : "";
   const initial = (displayName || "?").charAt(0).toUpperCase();
   const isResolved = String(conversation.status) === "resolved";
@@ -179,7 +181,7 @@ export function ChatPanel({
   const aiButtonDisabled = !apiConfigured || !aiConfigured || aiLoading;
   const isBusinessConversation =
     conversation.conversationKind === "business" || Boolean(conversation.businessConnectionId);
-  const businessAccountName = businessConnection?.user?.name || "your Telegram Business account";
+  const businessAccountName = businessConnection?.user?.name || t("chat.businessAccountFallback");
   const businessPermissionMissing = Boolean(
     businessConnection && businessConnection.rights?.can_reply !== true
   );
@@ -193,12 +195,12 @@ export function ChatPanel({
     if (!file) return;
     setLocalError("");
     if (file.size > MAX_ATTACHMENT_BYTES) {
-      reportError("Attachment is too large. Maximum size is 3 MB.");
+      reportError(t("chat.attachmentTooLarge"));
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
     try {
-      const dataBase64 = await readFileAsBase64(file);
+      const dataBase64 = await readFileAsBase64(file, t("chat.readFileFailed"));
       setAttachment({
         fileName: file.name || "attachment",
         mimeType: file.type || "application/octet-stream",
@@ -206,7 +208,7 @@ export function ChatPanel({
         size: file.size,
       });
     } catch (error: unknown) {
-      reportError(error instanceof Error ? error.message : "Could not read that file.");
+      reportError(translateError(error, "chat.readFileFailed", t));
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
@@ -215,11 +217,11 @@ export function ChatPanel({
   async function handleSend() {
     if (sending) return;
     if (!apiConfigured) {
-      reportError("Messaging API is not configured. Set VITE_MESSAGING_API_URL.");
+      reportError(t("chat.apiNotConfigured"));
       return;
     }
     if (!canSend) {
-      reportError(sendDisabledReason || "This channel is not connected.");
+      reportError(sendDisabledReason || t("chat.channelNotConnected"));
       return;
     }
     const text = draft.trim();
@@ -242,7 +244,7 @@ export function ChatPanel({
       setAttachment(null);
       setSuggestionLoaded(false);
     } catch (error: unknown) {
-      reportError(error instanceof Error ? error.message : "Could not send the message.");
+      reportError(translateError(error, "chat.sendFailed", t));
     } finally {
       setSending(false);
     }
@@ -250,11 +252,11 @@ export function ChatPanel({
 
   async function handleSuggestReply() {
     if (!apiConfigured) {
-      reportError("Messaging API is not configured. Set VITE_MESSAGING_API_URL.");
+      reportError(t("chat.apiNotConfigured"));
       return;
     }
     if (!aiConfigured) {
-      reportError("AI is not configured. Add AI_API_KEY in Vercel Environment Variables.");
+      reportError(t("chat.aiNotConfigured"));
       return;
     }
     setAiLoading(true);
@@ -266,7 +268,7 @@ export function ChatPanel({
       setSuggestionLoaded(true);
       textareaRef.current?.focus();
     } catch (error: unknown) {
-      reportError(error instanceof Error ? error.message : "Could not generate a reply suggestion.");
+      reportError(translateError(error, "chat.suggestFailed", t));
     } finally {
       setAiLoading(false);
     }
@@ -274,11 +276,11 @@ export function ChatPanel({
 
   async function handleSummarize() {
     if (!apiConfigured) {
-      reportError("Messaging API is not configured. Set VITE_MESSAGING_API_URL.");
+      reportError(t("chat.apiNotConfigured"));
       return;
     }
     if (!aiConfigured) {
-      reportError("AI is not configured. Add AI_API_KEY in Vercel Environment Variables.");
+      reportError(t("chat.aiNotConfigured"));
       return;
     }
     setSummaryLoading(true);
@@ -288,7 +290,7 @@ export function ChatPanel({
       const result = await messagingApi.summarizeConversation(conversation.id);
       setSummary(result.summary);
     } catch (error: unknown) {
-      reportError(error instanceof Error ? error.message : "Could not summarize this conversation.");
+      reportError(translateError(error, "chat.summarizeFailed", t));
     } finally {
       setSummaryLoading(false);
     }
@@ -316,7 +318,7 @@ export function ChatPanel({
             size="sm"
             className="lg:hidden"
             icon={<ArrowLeft />}
-            aria-label="Back to conversations"
+            aria-label={t("chat.backToConversations")}
             onClick={onBack}
           />
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-800 font-semibold text-white">
@@ -325,14 +327,14 @@ export function ChatPanel({
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h3 className="truncate font-semibold text-slate-800">{displayName}</h3>
-              <StatusBadge status={statusLabel(conversation)} />
+              <StatusBadge status={conversation.status || "open"} />
             </div>
             <div className="flex items-center gap-1.5 text-xs text-slate-500">
               <ProviderIcon provider={conversation.provider} size={13} />
               <span>{PROVIDER_LABELS[conversation.provider]}</span>
               {isBusinessConversation && (
                 <span className="rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-medium text-sky-700">
-                  Business
+                  {t("messages.businessTag")}
                 </span>
               )}
               {username && <span className="truncate">· {username}</span>}
@@ -346,21 +348,25 @@ export function ChatPanel({
             disabled={!apiConfigured || !aiConfigured || summaryLoading}
             title={
               !aiConfigured
-                ? "AI is not configured in Vercel Environment Variables."
-                : "Summarize this conversation (AI)"
+                ? t("chat.summarizeTitleNoAi")
+                : t("chat.summarizeTitle")
             }
             className="flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs text-slate-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <FileText size={14} />
-            <span className="hidden sm:inline">{summaryLoading ? "Summarizing..." : "Summary"}</span>
+            <span className="hidden sm:inline">
+              {summaryLoading ? t("chat.summarizing") : t("chat.summary")}
+            </span>
           </button>
           <button
             onClick={onToggleResolved}
             className="flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs text-slate-600 hover:bg-gray-50"
-            title={isResolved ? "Reopen conversation" : "Mark conversation as resolved"}
+            title={isResolved ? t("chat.reopenTitle") : t("chat.resolveTitle")}
           >
             {isResolved ? <RefreshCw size={14} /> : <Check size={14} />}
-            <span className="hidden sm:inline">{isResolved ? "Reopen" : "Resolve"}</span>
+            <span className="hidden sm:inline">
+              {isResolved ? t("chat.reopen") : t("chat.resolve")}
+            </span>
           </button>
           <IconButton
             variant={infoOpen ? "secondary" : "tertiary"}
@@ -368,8 +374,10 @@ export function ChatPanel({
             icon={<Info />}
             onClick={onInfo}
             aria-expanded={infoOpen}
-            aria-label={infoOpen ? "Hide customer details" : "Show customer details"}
-            title={infoOpen ? "Hide customer details" : "Customer details"}
+            aria-label={
+              infoOpen ? t("chat.hideCustomerDetails") : t("chat.showCustomerDetails")
+            }
+            title={infoOpen ? t("chat.hideCustomerDetails") : t("chat.customerDetails")}
           />
         </div>
       </div>
@@ -395,12 +403,12 @@ export function ChatPanel({
           </span>
           <p>
             {businessConnection && businessConnection.isEnabled === false
-              ? "This Telegram Business connection is disabled. Reconnect the bot in Telegram Business settings and refresh Channels."
+              ? t("chat.businessDisabledBanner")
               : businessPermissionMissing
-              ? 'The bot does not have the "Reply to messages" business permission. Enable it in Telegram Business settings.'
+              ? t("chat.businessPermissionBanner")
               : businessReplyExpired
-              ? `Replying as ${businessAccountName} is paused: Telegram's 24-hour business reply window has expired. Wait for the customer to send a new message.`
-              : `Replying as ${businessAccountName} on behalf of your Telegram account. Telegram allows business replies within 24 hours of the customer's last message.`}
+              ? t("chat.businessExpiredBanner", { name: businessAccountName })
+              : t("chat.businessActiveBanner", { name: businessAccountName })}
           </p>
         </div>
       )}
@@ -409,7 +417,9 @@ export function ChatPanel({
         <div className="flex items-start gap-2 border-b bg-blue-50 px-4 py-3 text-sm text-blue-900">
           <Sparkles size={16} className="mt-0.5 shrink-0 text-blue-600" />
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">AI conversation summary</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">
+              {t("chat.summaryTitle")}
+            </p>
             <p className="mt-1 whitespace-pre-wrap">{summary}</p>
           </div>
           <IconButton
@@ -417,7 +427,7 @@ export function ChatPanel({
             size="sm"
             className="shrink-0"
             icon={<X />}
-            aria-label="Dismiss summary"
+            aria-label={t("chat.dismissSummary")}
             onClick={() => setSummary("")}
           />
         </div>
@@ -426,7 +436,7 @@ export function ChatPanel({
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-gray-50 p-4">
         {messages.length === 0 ? (
           <div className="flex h-full items-center justify-center text-sm text-slate-400">
-            No messages yet. Send the first reply below.
+            {t("chat.noMessages")}
           </div>
         ) : (
           messages.map((message) => {
@@ -450,7 +460,7 @@ export function ChatPanel({
                     {deleted ? (
                       <p className="flex items-center gap-1.5 italic text-slate-400">
                         <ShieldAlert size={13} />
-                        Message deleted in Telegram
+                        {t("chat.messageDeleted")}
                       </p>
                     ) : (
                       <>
@@ -465,7 +475,10 @@ export function ChatPanel({
                               >
                                 {item.type === "image" ? <ImageIcon size={14} /> : <FileText size={14} />}
                                 <span className="truncate">
-                                  {item.fileName || `${item.type || "attachment"} attachment`}
+                                  {item.fileName ||
+                                    t("chat.attachmentFallback", {
+                                      type: item.type || "attachment",
+                                    })}
                                 </span>
                                 {item.fileSize != null && (
                                   <span className="shrink-0 opacity-75">
@@ -481,26 +494,39 @@ export function ChatPanel({
                     )}
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5 px-1 text-[11px] text-slate-400">
-                    <span>{formatMessageTime(message.platformTimestamp || message.createdAt)}</span>
+                    <span>
+                      {formatMessageTime(
+                        message.platformTimestamp || message.createdAt,
+                        locale
+                      )}
+                    </span>
                     {message.edited && !deleted && (
                       <span
-                        title={message.editedAt ? `Edited ${formatMessageTime(message.editedAt)}` : "Edited"}
+                        title={
+                          message.editedAt
+                            ? t("chat.editedAt", {
+                                time: formatMessageTime(message.editedAt, locale),
+                              })
+                            : t("chat.edited")
+                        }
                       >
-                        Edited
+                        {t("chat.edited")}
                       </span>
                     )}
                     {message.automated && (
                       <span className="rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-700">
-                        Auto-reply
+                        {t("chat.autoReply")}
                       </span>
                     )}
                     {outgoing && !deleted && (
                       <span className={failed ? "font-medium text-red-600" : ""}>
                         {failed
-                          ? `Failed${message.errorCode ? ` (${message.errorCode})` : ""}`
+                          ? message.errorCode
+                            ? t("chat.failedWithCode", { code: message.errorCode })
+                            : t("chat.failed")
                           : message.status === "delivered"
-                          ? "Delivered"
-                          : "Sent"}
+                          ? t("chat.delivered")
+                          : t("chat.sent")}
                       </span>
                     )}
                   </div>
@@ -516,14 +542,14 @@ export function ChatPanel({
         <div className="flex items-center justify-between gap-2 border-t bg-blue-50 px-4 py-2 text-xs text-blue-800">
           <span className="flex items-center gap-1.5">
             <Sparkles size={14} />
-            AI suggestion loaded into the draft. Review or edit it before sending — nothing is sent automatically.
+            {t("chat.suggestionNotice")}
           </span>
           <IconButton
             variant="tertiary"
             size="sm"
             className="shrink-0"
             icon={<X />}
-            aria-label="Dismiss AI suggestion notice"
+            aria-label={t("chat.dismissSuggestion")}
             onClick={() => setSuggestionLoaded(false)}
           />
         </div>
@@ -541,19 +567,17 @@ export function ChatPanel({
         {quickOpen && (
           <div className="absolute bottom-full left-3 z-20 mb-2 max-h-64 w-80 max-w-[calc(100%-1.5rem)] overflow-y-auto rounded-xl border bg-white shadow-lg">
             <div className="flex items-center justify-between border-b px-3 py-2">
-              <p className="text-xs font-semibold text-slate-700">Quick replies</p>
+              <p className="text-xs font-semibold text-slate-700">{t("chat.quickReplies")}</p>
               <IconButton
                 variant="tertiary"
                 size="sm"
                 icon={<X />}
-                aria-label="Close quick replies"
+                aria-label={t("chat.closeQuickReplies")}
                 onClick={() => setQuickOpen(false)}
               />
             </div>
             {enabledQuickReplies.length === 0 ? (
-              <p className="p-3 text-xs text-slate-500">
-                No enabled quick replies yet. Add your own in the Quick Replies manager.
-              </p>
+              <p className="p-3 text-xs text-slate-500">{t("chat.noQuickReplies")}</p>
             ) : (
               <div className="divide-y">
                 {enabledQuickReplies.map((reply) => (
@@ -575,7 +599,7 @@ export function ChatPanel({
         {menuOpen && (
           <div
             role="menu"
-            aria-label="Message actions"
+            aria-label={t("chat.messageActions")}
             className="absolute bottom-full right-3 z-20 mb-2 w-56 overflow-hidden rounded-xl border bg-white p-1.5 shadow-lg"
           >
             <button
@@ -587,7 +611,7 @@ export function ChatPanel({
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-slate-700 hover:bg-gray-50"
             >
               <FileText size={16} className="text-slate-500" />
-              Quick replies
+              {t("chat.quickReplies")}
             </button>
             <button
               role="menuitem"
@@ -596,11 +620,11 @@ export function ChatPanel({
                 fileInputRef.current?.click();
               }}
               disabled={!apiConfigured}
-              title="Attach a file (Telegram supports images and documents up to 3 MB)"
+              title={t("chat.attachFileTitle")}
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-slate-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Paperclip size={16} className="text-slate-500" />
-              Attach file
+              {t("chat.attachFile")}
             </button>
             <button
               role="menuitem"
@@ -611,13 +635,13 @@ export function ChatPanel({
               disabled={aiButtonDisabled}
               title={
                 !aiConfigured
-                  ? "AI is not configured. Add AI_API_KEY in Vercel Environment Variables."
-                  : "Generate an editable AI reply suggestion"
+                  ? t("chat.aiNotConfigured")
+                  : t("chat.aiSuggestionTitle")
               }
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-slate-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Sparkles size={16} className="text-slate-500" />
-              {aiLoading ? "Thinking..." : "AI reply suggestion"}
+              {aiLoading ? t("chat.thinking") : t("chat.aiSuggestion")}
             </button>
           </div>
         )}
@@ -634,7 +658,7 @@ export function ChatPanel({
               size="sm"
               className="shrink-0"
               icon={<X />}
-              aria-label="Remove attachment"
+              aria-label={t("chat.removeAttachment")}
               onClick={() => setAttachment(null)}
             />
           </div>
@@ -647,8 +671,8 @@ export function ChatPanel({
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={handleKeyDown}
             rows={1}
-            aria-label="Message"
-            placeholder="Message..."
+            aria-label={t("chat.messageLabel")}
+            placeholder={t("chat.messagePlaceholder")}
             disabled={!apiConfigured}
             size="sm"
             containerClassName="min-w-0 flex-1"
@@ -665,8 +689,8 @@ export function ChatPanel({
                 setQuickOpen(false);
                 setMenuOpen((open) => !open);
               }}
-              title="Message actions"
-              aria-label="Message actions"
+              title={t("chat.messageActions")}
+              aria-label={t("chat.messageActions")}
               aria-expanded={menuOpen}
               aria-haspopup="menu"
             />
@@ -683,15 +707,15 @@ export function ChatPanel({
               icon={<ArrowUp />}
               loading={sending}
               disabled={!apiConfigured || !canSend || (!draft.trim() && !attachment)}
-              title="Send message"
-              aria-label="Send message"
+              title={t("chat.sendMessage")}
+              aria-label={t("chat.sendMessage")}
               onClick={() => void handleSend()}
             />
           </div>
         </div>
         <p className="mt-2 flex items-center gap-1 text-[11px] text-slate-400">
           <Bot size={12} />
-          AI drafts are never sent automatically. Press Enter to send, Shift+Enter for a new line.
+          {t("chat.aiFooter")}
         </p>
       </div>
     </div>

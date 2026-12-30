@@ -11,6 +11,8 @@ import { AlertBanner } from "../ui/AlertBanner";
 import { IconButton } from "../ui/IconButton";
 import { Input } from "../ui/Input";
 import { Textarea } from "../ui/Textarea";
+import { useTranslation } from "../../i18n/useTranslation";
+import { translateError } from "../../i18n/errorMessages";
 
 interface QuickRepliesModalProps {
   quickReplies: QuickReply[];
@@ -32,6 +34,7 @@ export function QuickRepliesModal({
   onNotice,
   onError,
 }: QuickRepliesModalProps) {
+  const { t } = useTranslation();
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -56,25 +59,25 @@ export function QuickRepliesModal({
     const category = form.category.trim();
     const content = form.content.trim();
     if (!title || !category || !content) {
-      setLocalError("Title, category, and content are required.");
+      setLocalError(t("quickReplies.error.required"));
       return;
     }
     setSaving(true);
     try {
       if (editingId) {
         await updateQuickReply(editingId, { title, category, content, enabled: form.enabled });
-        const message = `Quick reply "${title}" updated.`;
+        const message = t("quickReplies.notice.updated", { title });
         setLocalNotice(message);
         onNotice(message);
       } else {
         await createQuickReply({ title, category, content, enabled: form.enabled });
-        const message = `Quick reply "${title}" created.`;
+        const message = t("quickReplies.notice.created", { title });
         setLocalNotice(message);
         onNotice(message);
       }
       resetForm();
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Could not save the quick reply.";
+      const message = translateError(error, "quickReplies.error.save", t);
       setLocalError(message);
       onError(message);
     } finally {
@@ -83,16 +86,16 @@ export function QuickRepliesModal({
   }
 
   async function handleDelete(reply: QuickReply) {
-    if (!window.confirm(`Delete quick reply "${reply.title}"?`)) return;
+    if (!window.confirm(t("quickReplies.confirmDelete", { title: reply.title }))) return;
     clearFeedback();
     try {
       await deleteQuickReply(reply.id);
       if (editingId === reply.id) resetForm();
-      const message = `Quick reply "${reply.title}" deleted.`;
+      const message = t("quickReplies.notice.deleted", { title: reply.title });
       setLocalNotice(message);
       onNotice(message);
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Could not delete the quick reply.";
+      const message = translateError(error, "quickReplies.error.delete", t);
       setLocalError(message);
       onError(message);
     }
@@ -103,7 +106,7 @@ export function QuickRepliesModal({
     try {
       await updateQuickReply(reply.id, { enabled: !reply.enabled });
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Could not update the quick reply.";
+      const message = translateError(error, "quickReplies.error.update", t);
       setLocalError(message);
       onError(message);
     }
@@ -114,15 +117,13 @@ export function QuickRepliesModal({
       <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-white p-6">
         <div className="mb-5 flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-bold text-slate-800">Quick Replies</h3>
-            <p className="text-xs text-slate-500">
-              Create your own reusable answers for common VPN questions.
-            </p>
+            <h3 className="text-lg font-bold text-slate-800">{t("quickReplies.title")}</h3>
+            <p className="text-xs text-slate-500">{t("quickReplies.subtitle")}</p>
           </div>
           <IconButton
             variant="tertiary"
             icon={<X />}
-            aria-label="Close quick replies"
+            aria-label={t("quickReplies.close")}
             onClick={onClose}
           />
         </div>
@@ -135,14 +136,14 @@ export function QuickRepliesModal({
         <div className="grid gap-5 md:grid-cols-2">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-semibold text-slate-700">Saved replies</h4>
-              <span className="text-xs text-slate-400">{quickReplies.length} total</span>
+              <h4 className="text-sm font-semibold text-slate-700">{t("quickReplies.saved")}</h4>
+              <span className="text-xs text-slate-400">
+                {t("quickReplies.total", { count: quickReplies.length })}
+              </span>
             </div>
             {quickReplies.length === 0 ? (
               <div className="rounded-lg border bg-gray-50 p-4 text-xs text-slate-500">
-                No quick replies yet. Suggested categories are{" "}
-                {QUICK_REPLY_CATEGORIES.join(", ")}. No prices or business policies are pre-filled; add your
-                verified details yourself.
+                {t("quickReplies.empty", { categories: QUICK_REPLY_CATEGORIES.join(", ") })}
               </div>
             ) : (
               <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
@@ -162,7 +163,7 @@ export function QuickRepliesModal({
                               : "bg-gray-100 text-gray-500"
                           }`}
                         >
-                          {reply.enabled ? "Enabled" : "Disabled"}
+                          {reply.enabled ? t("common.enabled") : t("common.disabled")}
                         </button>
                         <IconButton
                           variant="tertiary"
@@ -178,16 +179,16 @@ export function QuickRepliesModal({
                               enabled: reply.enabled !== false,
                             });
                           }}
-                          title="Edit quick reply"
-                          aria-label={`Edit ${reply.title}`}
+                          title={t("quickReplies.editTitle")}
+                          aria-label={t("quickReplies.editAria", { title: reply.title })}
                         />
                         <IconButton
                           variant="tertiary"
                           size="sm"
                           icon={<Trash2 />}
                           onClick={() => void handleDelete(reply)}
-                          title="Delete quick reply"
-                          aria-label={`Delete ${reply.title}`}
+                          title={t("quickReplies.deleteTitle")}
+                          aria-label={t("quickReplies.deleteAria", { title: reply.title })}
                         />
                       </div>
                     </div>
@@ -203,17 +204,17 @@ export function QuickRepliesModal({
           <form onSubmit={handleSubmit} className="space-y-3 rounded-lg border p-4">
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-semibold text-slate-700">
-                {editingId ? "Edit quick reply" : "New quick reply"}
+                {editingId ? t("quickReplies.editTitle") : t("quickReplies.new")}
               </h4>
               {editingId && (
                 <button type="button" onClick={resetForm} className="text-xs text-slate-500 hover:underline">
-                  Cancel edit
+                  {t("quickReplies.cancelEdit")}
                 </button>
               )}
             </div>
             <Input
               id="qr-title"
-              label="Title"
+              label={t("quickReplies.label.title")}
               value={form.title}
               onChange={(event) => setForm({ ...form, title: event.target.value })}
               required
@@ -221,7 +222,7 @@ export function QuickRepliesModal({
             <div>
               <Input
                 id="qr-category"
-                label="Category"
+                label={t("quickReplies.label.category")}
                 list="quick-reply-category-options"
                 value={form.category}
                 onChange={(event) => setForm({ ...form, category: event.target.value })}
@@ -235,7 +236,7 @@ export function QuickRepliesModal({
             </div>
             <Textarea
               id="qr-content"
-              label="Content"
+              label={t("quickReplies.label.content")}
               value={form.content}
               onChange={(event) => setForm({ ...form, content: event.target.value })}
               required
@@ -247,7 +248,7 @@ export function QuickRepliesModal({
                 checked={form.enabled}
                 onChange={(event) => setForm({ ...form, enabled: event.target.checked })}
               />
-              Enabled
+              {t("common.enabled")}
             </label>
             <button
               type="submit"
@@ -255,14 +256,18 @@ export function QuickRepliesModal({
               className="flex items-center gap-2 rounded-lg bg-[var(--color-action-primary-default)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-action-primary-hover)] disabled:opacity-50"
             >
               <Plus size={16} />
-              {saving ? "Saving..." : editingId ? "Update Quick Reply" : "Save Quick Reply"}
+              {saving
+                ? t("common.saving")
+                : editingId
+                ? t("quickReplies.update")
+                : t("quickReplies.save")}
             </button>
           </form>
         </div>
 
         <div className="mt-5 flex justify-end">
           <button onClick={onClose} className="rounded-lg border px-4 py-2 text-sm">
-            Close
+            {t("common.close")}
           </button>
         </div>
       </div>

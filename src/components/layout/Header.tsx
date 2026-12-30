@@ -1,6 +1,8 @@
 import { Bell, Menu, Search } from "lucide-react";
 import { IconButton } from "../ui/IconButton";
 import { Input } from "../ui/Input";
+import { LanguageSwitcher } from "../../i18n/LanguageSwitcher";
+import { useTranslation } from "../../i18n/useTranslation";
 
 interface HeaderProps {
   title: string;
@@ -13,40 +15,44 @@ interface HeaderProps {
  * Top bar with mobile drawer toggle, current page title, and global search input.
  */
 export function Header({ title, search, setSearch, setOpen }: HeaderProps) {
+  const { t } = useTranslation();
+
   return (
-    <header className="bg-white border-b border-gray-200 h-20 px-5 lg:px-8 flex items-center justify-between">
-      <div className="flex items-center gap-4">
+    <header className="bg-white border-b border-gray-200 min-h-20 px-5 lg:px-8 py-3 flex items-center justify-between gap-3">
+      <div className="flex items-center gap-4 min-w-0">
         <IconButton
           variant="tertiary"
-          className="lg:hidden"
+          className="lg:hidden shrink-0"
           icon={<Menu />}
-          aria-label="Open menu"
+          aria-label={t("header.openMenu")}
           onClick={() => setOpen(true)}
         />
 
-        <div>
-          <h2 className="font-bold text-xl text-slate-800">{title}</h2>
-          <p className="text-xs text-gray-500">VPN Admin / {title}</p>
+        <div className="min-w-0">
+          <h2 className="font-bold text-xl text-slate-800 truncate">{title}</h2>
+          <p className="text-xs text-gray-500 truncate">{t("app.breadcrumb", { title })}</p>
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         <div className="hidden md:flex items-center bg-gray-100 px-3 py-2 rounded-lg">
           <Search size={17} className="text-gray-400" />
           <Input
-            aria-label="Search"
+            aria-label={t("header.search")}
             type="text"
-            placeholder="Search..."
+            placeholder={t("common.searchEllipsis")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             containerClassName="ml-2 w-44"
           />
         </div>
 
+        <LanguageSwitcher />
+
         <IconButton
           variant="tertiary"
           className="relative"
-          aria-label="Notifications"
+          aria-label={t("header.notifications")}
           icon={
             <span className="relative inline-flex">
               <Bell size={16} />

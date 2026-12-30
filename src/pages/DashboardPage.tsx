@@ -3,13 +3,15 @@ import { Link } from "react-router-dom";
 import { Calendar, Clock, CreditCard, TrendingUp, Users } from "lucide-react";
 import { api, type AuthUser } from "../services/api";
 import type { DashboardDateRange, DashboardResponse, ServerMonitoringData } from "../types";
-import { formatDate } from "../utils/format";
 import { StatCard } from "../components/ui/StatCard";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { LoadingCard } from "../components/ui/LoadingCard";
 import { ServerConnectionAlert } from "../components/ui/ServerConnectionAlert";
 import { Input } from "../components/ui/Input";
 import { Select } from "../components/ui/Select";
+import { useTranslation } from "../i18n/useTranslation";
+import { translateError } from "../i18n/errorMessages";
+import { translatePaymentMethod, translateVpnServiceState } from "../i18n/labels";
 
 interface DashboardPageProps {
   user: AuthUser;
@@ -113,6 +115,7 @@ function getDefaultDates() {
  * expiring-soon alerts, recent activity, and live Outline server health.
  */
 export default function DashboardPage({ user, onError, onAuthError }: DashboardPageProps) {
+  const { t, tPlural, formatDate } = useTranslation();
   const [{ todayStr, currentYear, monthStartStr }] = useState(getDefaultDates);
 
   const [preset, setPreset] = useState<DatePreset>("this_month");
@@ -149,7 +152,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
             ? (err as { status?: number }).status
             : undefined;
         if (status === 401) onAuthError();
-        else onError(err instanceof Error ? err.message : "Failed to load dashboard");
+        else onError(translateError(err, "dashboard.loadFailed", t));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -157,9 +160,9 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
     return () => {
       cancelled = true;
     };
-  }, [activeRange, onAuthError, onError, refreshKey]);
+  }, [activeRange, onAuthError, onError, refreshKey, t]);
 
-  if (loading) return <LoadingCard label="Dashboard" />;
+  if (loading) return <LoadingCard label={t("nav.dashboard")} />;
 
   const {
     stats,
@@ -173,28 +176,28 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
   const isQuarter = preset === "q1" || preset === "q2" || preset === "q3" || preset === "q4";
   const rangeLabel =
     !activeRange.startDate && !activeRange.endDate
-      ? "All Time"
+      ? t("dashboard.preset.all")
       : activeRange.startDate === activeRange.endDate
-      ? formatDate(activeRange.startDate)
-      : `${formatDate(activeRange.startDate)} – ${formatDate(activeRange.endDate)}`;
+        ? formatDate(activeRange.startDate)
+        : `${formatDate(activeRange.startDate)} – ${formatDate(activeRange.endDate)}`;
 
   const serviceState = monitoring?.vpnService;
   const serviceDot =
     !serviceState || serviceState === "No server added"
       ? "bg-gray-400"
       : serviceState === "All servers online"
-      ? "bg-green-500"
-      : serviceState === "Partly online"
-      ? "bg-amber-500"
-      : "bg-red-500";
+        ? "bg-green-500"
+        : serviceState === "Partly online"
+          ? "bg-amber-500"
+          : "bg-red-500";
   const serviceText =
     !serviceState || serviceState === "No server added"
       ? "text-gray-500"
       : serviceState === "All servers online"
-      ? "text-green-600"
-      : serviceState === "Partly online"
-      ? "text-amber-600"
-      : "text-red-600";
+        ? "text-green-600"
+        : serviceState === "Partly online"
+          ? "text-amber-600"
+          : "text-red-600";
 
   return (
     <div className="space-y-6">
@@ -207,37 +210,41 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
       <div className="bg-white rounded-xl border border-gray-100 p-4 sm:p-5 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-lg font-semibold text-slate-800">Welcome back, {user.name}</h3>
+            <h3 className="text-lg font-semibold text-slate-800">
+              {t("dashboard.welcomeBack", { name: user.name })}
+            </h3>
             <p className="text-xs text-gray-500 mt-0.5 flex items-center gap-1.5">
               <Calendar size={13} />
-              Showing business metrics for <span className="font-medium text-slate-700">{rangeLabel}</span>
+              <span>
+                {t("dashboard.showingMetrics", { range: rangeLabel })}
+              </span>
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <Select
-              aria-label="Date filter preset"
+              aria-label={t("dashboard.preset.label")}
               value={preset}
               onChange={(e) => setPreset(e.target.value as DatePreset)}
               className="w-auto"
               containerClassName="w-fit"
             >
-              <option value="all">All Time</option>
-              <option value="date">By Date</option>
-              <option value="range">By Date Range</option>
-              <option value="this_month">This Month</option>
-              <option value="last_month">Last Month</option>
-              <option value="q1">First Quarter (Q1)</option>
-              <option value="q2">Second Quarter (Q2)</option>
-              <option value="q3">Third Quarter (Q3)</option>
-              <option value="q4">Fourth Quarter (Q4)</option>
-              <option value="this_year">This Year</option>
-              <option value="last_year">Last Year</option>
+              <option value="all">{t("dashboard.preset.all")}</option>
+              <option value="date">{t("dashboard.preset.date")}</option>
+              <option value="range">{t("dashboard.preset.range")}</option>
+              <option value="this_month">{t("dashboard.preset.thisMonth")}</option>
+              <option value="last_month">{t("dashboard.preset.lastMonth")}</option>
+              <option value="q1">{t("dashboard.preset.q1")}</option>
+              <option value="q2">{t("dashboard.preset.q2")}</option>
+              <option value="q3">{t("dashboard.preset.q3")}</option>
+              <option value="q4">{t("dashboard.preset.q4")}</option>
+              <option value="this_year">{t("dashboard.preset.thisYear")}</option>
+              <option value="last_year">{t("dashboard.preset.lastYear")}</option>
             </Select>
 
             {isQuarter && (
               <Select
-                aria-label="Quarter year"
+                aria-label={t("dashboard.quarterYear")}
                 value={quarterYear}
                 onChange={(e) => setQuarterYear(Number(e.target.value))}
                 className="w-auto"
@@ -254,7 +261,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
             {preset === "date" && (
               <Input
                 type="date"
-                aria-label="Select date"
+                aria-label={t("dashboard.selectDate")}
                 value={singleDate}
                 onChange={(e) => setSingleDate(e.target.value)}
                 className="w-auto"
@@ -266,16 +273,16 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
               <div className="flex flex-wrap items-center gap-2">
                 <Input
                   type="date"
-                  aria-label="Start date"
+                  aria-label={t("dashboard.startDate")}
                   value={customStart}
                   onChange={(e) => setCustomStart(e.target.value)}
                   className="w-auto"
                   containerClassName="w-fit"
                 />
-                <span className="text-xs text-gray-400">to</span>
+                <span className="text-xs text-gray-400">{t("dashboard.rangeTo")}</span>
                 <Input
                   type="date"
-                  aria-label="End date"
+                  aria-label={t("dashboard.endDate")}
                   value={customEnd}
                   onChange={(e) => setCustomEnd(e.target.value)}
                   className="w-auto"
@@ -290,43 +297,53 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
         <StatCard
-          title="Confirmed Revenue"
+          title={t("dashboard.confirmedRevenue")}
           value={`${Number(stats.totalRevenue || 0).toLocaleString()} MMK`}
           icon={TrendingUp}
           color="bg-purple-100 text-purple-600"
-          description={`${stats.confirmedPaymentsCount} confirmed payment${
-            stats.confirmedPaymentsCount === 1 ? "" : "s"
-          } in period`}
+          description={tPlural(
+            "dashboard.confirmedPayments.one",
+            "dashboard.confirmedPayments.other",
+            stats.confirmedPaymentsCount,
+            { count: stats.confirmedPaymentsCount }
+          )}
         />
         <StatCard
-          title="Pending Payments"
+          title={t("dashboard.pendingPayments")}
           value={`${Number(stats.pendingRevenue || 0).toLocaleString()} MMK`}
           icon={CreditCard}
           color="bg-amber-100 text-amber-600"
-          description={`${stats.pendingPaymentsCount} awaiting confirmation`}
+          description={t("dashboard.awaitingConfirmation", {
+            count: stats.pendingPaymentsCount,
+          })}
         />
         <StatCard
-          title="New Customers"
+          title={t("dashboard.newCustomers")}
           value={stats.newCustomers}
           icon={Users}
           color="bg-[var(--color-action-primary-subtle)] text-[var(--color-text-link)]"
-          description={`${stats.totalCustomers} total active customers`}
+          description={t("dashboard.totalActiveCustomers", {
+            count: stats.totalCustomers,
+          })}
         />
         <StatCard
-          title="Active Subscriptions"
+          title={t("dashboard.activeSubscriptions")}
           value={stats.activeSubscriptions}
           icon={Clock}
           color="bg-green-100 text-green-600"
-          description={`${stats.expiringSoon} expiring in 7d · ${stats.expiredSubscriptions} expired`}
+          description={t("dashboard.expiringAndExpired", {
+            expiring: stats.expiringSoon,
+            expired: stats.expiredSubscriptions,
+          })}
         />
       </div>
 
       {/* Revenue Breakdown by Method & Plan */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
-          <h3 className="font-semibold text-slate-800">Revenue by Payment Method</h3>
+          <h3 className="font-semibold text-slate-800">{t("dashboard.revenueByMethod")}</h3>
           {revenueByMethod.length === 0 ? (
-            <p className="text-sm text-gray-400 mt-4">No confirmed payments in this period.</p>
+            <p className="text-sm text-gray-400 mt-4">{t("dashboard.noConfirmedPayments")}</p>
           ) : (
             <div className="mt-4 space-y-3">
               {revenueByMethod.map((item) => {
@@ -338,7 +355,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
                   <div key={item.label}>
                     <div className="flex justify-between text-sm mb-1">
                       <span className="font-medium text-slate-700">
-                        {item.label}{" "}
+                        {translatePaymentMethod(item.label, t)}{" "}
                         <span className="text-xs text-gray-400">({item.count})</span>
                       </span>
                       <span className="font-semibold text-slate-800">
@@ -359,9 +376,9 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
         </div>
 
         <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
-          <h3 className="font-semibold text-slate-800">Revenue by Plan</h3>
+          <h3 className="font-semibold text-slate-800">{t("dashboard.revenueByPlan")}</h3>
           {revenueByPlan.length === 0 ? (
-            <p className="text-sm text-gray-400 mt-4">No plan sales in this period.</p>
+            <p className="text-sm text-gray-400 mt-4">{t("dashboard.noPlanSales")}</p>
           ) : (
             <div className="mt-4 space-y-3">
               {revenueByPlan.map((item) => {
@@ -374,7 +391,9 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
                     <div className="flex justify-between text-sm mb-1">
                       <span className="font-medium text-slate-700">
                         {item.label}{" "}
-                        <span className="text-xs text-gray-400">({item.count} sold)</span>
+                        <span className="text-xs text-gray-400">
+                          {t("dashboard.soldCount", { count: item.count })}
+                        </span>
                       </span>
                       <span className="font-semibold text-slate-800">
                         {item.amount.toLocaleString()} MMK ({pct}%)
@@ -397,27 +416,30 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
       {/* Expiring Soon + Server Status */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
         <div className="xl:col-span-2 bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-slate-800">Expiring Soon (Next 7 Days)</h3>
-            <Link to="/customers" className="text-xs text-[var(--color-text-link)] hover:underline font-medium">
-              Manage Customers
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="font-semibold text-slate-800">{t("dashboard.expiringSoon")}</h3>
+            <Link
+              to="/customers"
+              className="text-xs text-[var(--color-text-link)] hover:underline font-medium whitespace-nowrap"
+            >
+              {t("dashboard.manageCustomers")}
             </Link>
           </div>
           <div className="overflow-x-auto mt-4">
             <table className="w-full text-sm text-left">
               <thead className="text-gray-500 border-b">
                 <tr>
-                  <th className="py-3">Customer</th>
-                  <th>Plan</th>
-                  <th>Expiry</th>
-                  <th>Time Left</th>
+                  <th className="py-3">{t("dashboard.col.customer")}</th>
+                  <th>{t("dashboard.col.plan")}</th>
+                  <th>{t("dashboard.col.expiry")}</th>
+                  <th>{t("dashboard.col.timeLeft")}</th>
                 </tr>
               </thead>
               <tbody>
                 {expiringSubscriptions.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="py-6 text-center text-gray-400">
-                      No subscriptions expiring in the next 7 days
+                      {t("dashboard.noExpiring")}
                     </td>
                   </tr>
                 ) : (
@@ -428,7 +450,11 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
                       <td>{formatDate(item.expiryDate)}</td>
                       <td>
                         <StatusBadge
-                          status={item.daysLeft === 0 ? "Expiring Soon" : `${item.daysLeft}d left`}
+                          status={
+                            item.daysLeft === 0
+                              ? "Expiring Soon"
+                              : t("dashboard.daysLeft", { days: item.daysLeft })
+                          }
                         />
                       </td>
                     </tr>
@@ -440,29 +466,29 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
         </div>
 
         <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
-          <h3 className="font-semibold text-slate-800">Server Status</h3>
+          <h3 className="font-semibold text-slate-800">{t("dashboard.serverStatus")}</h3>
           <div className="flex items-center gap-2 mt-5">
             <span className={`w-3 h-3 rounded-full ${serviceDot}`} />
             <span className={`text-sm font-medium ${serviceText}`}>
-              {serviceState || "Checking..."}
+              {serviceState ? translateVpnServiceState(serviceState, t) : t("dashboard.checking")}
             </span>
           </div>
 
           <div className="mt-6 space-y-5 text-sm">
             <div className="flex justify-between">
-              <span className="text-gray-500">Servers online</span>
+              <span className="text-gray-500">{t("dashboard.serversOnline")}</span>
               <span className="font-medium">{monitoring?.serversOnline || "—"}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500">Active keys</span>
+              <span className="text-gray-500">{t("dashboard.activeKeys")}</span>
               <span className="font-medium">{monitoring?.activeKeys || "—"}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500">Data used</span>
+              <span className="text-gray-500">{t("dashboard.dataUsed")}</span>
               <span className="font-medium">{monitoring?.dataUsed || "—"}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500">Last checked</span>
+              <span className="text-gray-500">{t("dashboard.lastChecked")}</span>
               <span className="font-medium">{monitoring?.lastChecked || "—"}</span>
             </div>
           </div>
@@ -472,34 +498,37 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
       {/* Recent Payments & Subscriptions in Period */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-slate-800">Recent Payments in Period</h3>
-            <Link to="/payments" className="text-xs text-[var(--color-text-link)] hover:underline font-medium">
-              View All
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="font-semibold text-slate-800">{t("dashboard.recentPayments")}</h3>
+            <Link
+              to="/payments"
+              className="text-xs text-[var(--color-text-link)] hover:underline font-medium whitespace-nowrap"
+            >
+              {t("dashboard.viewAll")}
             </Link>
           </div>
           <div className="overflow-x-auto mt-4">
             <table className="w-full text-sm text-left">
               <thead className="text-gray-500 border-b">
                 <tr>
-                  <th className="py-3">Customer</th>
-                  <th>Method</th>
-                  <th>Amount</th>
-                  <th>Status</th>
+                  <th className="py-3">{t("dashboard.col.customer")}</th>
+                  <th>{t("dashboard.col.method")}</th>
+                  <th>{t("dashboard.col.amount")}</th>
+                  <th>{t("dashboard.col.status")}</th>
                 </tr>
               </thead>
               <tbody>
                 {recentPayments.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="py-6 text-center text-gray-400">
-                      No payments in this period
+                      {t("dashboard.noPayments")}
                     </td>
                   </tr>
                 ) : (
                   recentPayments.map((p) => (
                     <tr key={p.id} className="border-b last:border-0">
                       <td className="py-3.5 font-medium">{p.customer}</td>
-                      <td>{p.method}</td>
+                      <td>{translatePaymentMethod(p.method, t)}</td>
                       <td>{p.amount.toLocaleString()} MMK</td>
                       <td>
                         <StatusBadge status={p.status} />
@@ -513,27 +542,30 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
         </div>
 
         <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-slate-800">Recent Subscriptions in Period</h3>
-            <Link to="/subscriptions" className="text-xs text-[var(--color-text-link)] hover:underline font-medium">
-              View All
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="font-semibold text-slate-800">{t("dashboard.recentSubscriptions")}</h3>
+            <Link
+              to="/subscriptions"
+              className="text-xs text-[var(--color-text-link)] hover:underline font-medium whitespace-nowrap"
+            >
+              {t("dashboard.viewAll")}
             </Link>
           </div>
           <div className="overflow-x-auto mt-4">
             <table className="w-full text-sm text-left">
               <thead className="text-gray-500 border-b">
                 <tr>
-                  <th className="py-3">Customer</th>
-                  <th>Plan</th>
-                  <th>Expiry</th>
-                  <th>Status</th>
+                  <th className="py-3">{t("dashboard.col.customer")}</th>
+                  <th>{t("dashboard.col.plan")}</th>
+                  <th>{t("dashboard.col.expiry")}</th>
+                  <th>{t("dashboard.col.status")}</th>
                 </tr>
               </thead>
               <tbody>
                 {recentSubscriptions.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="py-6 text-center text-gray-400">
-                      No subscriptions in this period
+                      {t("dashboard.noSubscriptions")}
                     </td>
                   </tr>
                 ) : (

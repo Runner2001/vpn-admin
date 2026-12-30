@@ -1,4 +1,5 @@
 import type React from "react";
+import { useTranslation } from "../../i18n/useTranslation";
 
 interface TableProps {
   columns: string[];
@@ -9,7 +10,10 @@ interface TableProps {
 /**
  * Reusable horizontally-scrollable data table.
  */
-export function Table({ columns, rows, emptyText = "No records found" }: TableProps) {
+export function Table({ columns, rows, emptyText }: TableProps) {
+  const { t } = useTranslation();
+  const resolvedEmptyText = emptyText ?? t("common.noRecords");
+
   return (
     <div className="bg-white border border-gray-100 rounded-xl shadow-sm overflow-x-auto">
       <table className="w-full text-sm text-left">
@@ -27,7 +31,7 @@ export function Table({ columns, rows, emptyText = "No records found" }: TablePr
           {rows.length === 0 ? (
             <tr>
               <td colSpan={columns.length} className="text-center py-8 text-gray-400">
-                {emptyText}
+                {resolvedEmptyText}
               </td>
             </tr>
           ) : (

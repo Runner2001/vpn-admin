@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { Package, Pencil, Plus, Trash2 } from "lucide-react";
-import { api } from "../services/api";
+import { api, listPlans } from "../services/api";
 import type { PlanItem } from "../types";
 import { filterBySearch } from "../utils/format";
 import { LoadingCard } from "../components/ui/LoadingCard";
 import { Button } from "../components/ui/Button";
 import { IconButton } from "../components/ui/IconButton";
 import { PlanModal } from "../components/modals/PlanModal";
+import { useTranslation } from "../i18n/useTranslation";
+import { translateError } from "../i18n/errorMessages";
 
 interface PlansPageProps {
   search: string;
@@ -19,6 +21,7 @@ interface PlansPageProps {
  * Displays VPN subscription plans and allows creating, editing, and deleting plans.
  */
 export default function PlansPage({ search, onNotice, onError, onAuthError }: PlansPageProps) {
+  const { t } = useTranslation();
   const [plans, setPlans] = useState<PlanItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -29,7 +32,7 @@ export default function PlansPage({ search, onNotice, onError, onAuthError }: Pl
     let cancelled = false;
     (async () => {
       try {
-        const list = await api.getPlans();
+        const list = await listPlans();
         if (!cancelled) setPlans(list);
       } catch (err: unknown) {
         if (cancelled) return;
@@ -38,7 +41,7 @@ export default function PlansPage({ search, onNotice, onError, onAuthError }: Pl
             ? (err as { status?: number }).status
             : undefined;
         if (status === 401) onAuthError();
-        else onError(err instanceof Error ? err.message : "Failed to load plans");
+        else onError(translateError(err, "plans.loadFailed", t));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -46,30 +49,30 @@ export default function PlansPage({ search, onNotice, onError, onAuthError }: Pl
     return () => {
       cancelled = true;
     };
-  }, [refreshKey, onAuthError, onError]);
+  }, [refreshKey, onAuthError, onError, t]);
 
   async function handleDelete(plan: PlanItem) {
-    if (!window.confirm(`Delete plan "${plan.name}"? This cannot be undone.`)) return;
+    if (!window.confirm(t("plans.confirmDelete", { name: plan.name }))) return;
     onError("");
     onNotice("");
     setDeletingId(plan.id);
     try {
       await api.deletePlan(plan.id);
-      onNotice(`Plan "${plan.name}" deleted.`);
+      onNotice(t("plans.deleted", { name: plan.name }));
       setRefreshKey((k) => k + 1);
     } catch (err: unknown) {
-      onError(err instanceof Error ? err.message : "Failed to delete plan");
+      onError(translateError(err, "plans.deleteFailed", t));
     } finally {
       setDeletingId(null);
     }
   }
 
-  if (loading) return <LoadingCard label="Plans" />;
+  if (loading) return <LoadingCard label={t("nav.plans")} />;
 
   return (
     <div className="space-y-5">
       <div className="flex justify-between items-center">
-        <h3 className="font-semibold text-slate-800">Subscription Plans</h3>
+        <h3 className="font-semibold text-slate-800">{t("plans.title")}</h3>
         <Button
           variant="primary"
           onClick={() => {
@@ -78,7 +81,7 @@ export default function PlansPage({ search, onNotice, onError, onAuthError }: Pl
           }}
           leadingIcon={<Plus size={16} />}
         >
-          Create Plan
+          {t("plans.create")}
         </Button>
       </div>
 
@@ -96,8 +99,8 @@ export default function PlansPage({ search, onNotice, onError, onAuthError }: Pl
                     onError("");
                     setModal({ mode: "edit", plan });
                   }}
-                  title="Edit plan"
-                  aria-label={`Edit ${plan.name}`}
+                  title={t("plans.edit")}
+                  aria-label={t("plans.editNamed", { name: plan.name })}
                 />
                 <IconButton
                   variant="tertiary"
@@ -105,8 +108,8 @@ export default function PlansPage({ search, onNotice, onError, onAuthError }: Pl
                   icon={<Trash2 />}
                   onClick={() => handleDelete(plan)}
                   disabled={deletingId === plan.id}
-                  title="Delete plan"
-                  aria-label={`Delete ${plan.name}`}
+                  title={t("plans.delete")}
+                  aria-label={t("plans.deleteNamed", { name: plan.name })}
                 />
               </div>
             </div>
@@ -114,9 +117,14 @@ export default function PlansPage({ search, onNotice, onError, onAuthError }: Pl
             <h3 className="font-bold text-xl mt-4">{plan.name}</h3>
             <p className="text-3xl font-bold mt-3">{Number(plan.price).toLocaleString()} MMK</p>
             <div className="text-sm text-gray-500 mt-4 space-y-2">
-              <p>Duration: {plan.duration} days</p>
+              <p>{t("plans.durationDays", { days: plan.duration })}</p>
               <p>
-                Data Limit: {Number(plan.dataLimit) > 0 ? `${plan.dataLimit} GB` : "Unlimited"}
+                {t("plans.dataLimitValue", {
+                  data:
+                    Number(plan.dataLimit) > 0
+                      ? t("common.gb", { value: plan.dataLimit })
+                      : t("common.unlimited"),
+                })}
               </p>
             </div>
           </div>

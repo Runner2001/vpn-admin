@@ -1,34 +1,23 @@
+import type { Language } from "../i18n/translations";
+
 /**
  * Formatting, clipboard, and client-side search utilities.
  */
 
 /**
- * Formats a YYYY-MM-DD or ISO timestamp string into "20 Nov 2026".
+ * Formats a YYYY-MM-DD or ISO timestamp string into a locale-aware date.
  * Returns "—" when missing or invalid.
  */
-export function formatDate(value?: string | null): string {
+export function formatDate(value?: string | null, language: Language = "en"): string {
   if (!value) return "—";
   const d = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00`) : new Date(value);
   if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-}
-
-/**
- * Converts an ISO timestamp into a human-friendly relative string ("5 min ago", "3 days ago").
- * Returns "—" when missing or invalid.
- */
-export function timeAgo(value?: string | null): string {
-  if (!value) return "—";
-  const t = new Date(value).getTime();
-  if (Number.isNaN(t)) return "—";
-  const secs = Math.max(0, Math.round((Date.now() - t) / 1000));
-  if (secs < 90) return "just now";
-  const mins = Math.round(secs / 60);
-  if (mins < 60) return `${mins} min ago`;
-  const hours = Math.round(mins / 60);
-  if (hours < 48) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
-  const days = Math.round(hours / 24);
-  return `${days} days ago`;
+  const locale = language === "my" ? "my-MM" : "en-GB";
+  try {
+    return d.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+  } catch {
+    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  }
 }
 
 /**

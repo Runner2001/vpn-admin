@@ -8,6 +8,8 @@ import { StatusBadge } from "../components/ui/StatusBadge";
 import { LoadingCard } from "../components/ui/LoadingCard";
 import { IconButton } from "../components/ui/IconButton";
 import { EditSubscriptionModal } from "../components/modals/EditSubscriptionModal";
+import { useTranslation } from "../i18n/useTranslation";
+import { translateError } from "../i18n/errorMessages";
 
 interface SubscriptionsPageProps {
   search: string;
@@ -25,6 +27,7 @@ export default function SubscriptionsPage({
   onError,
   onAuthError,
 }: SubscriptionsPageProps) {
+  const { t } = useTranslation();
   const [subscriptions, setSubscriptions] = useState<SubscriptionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -44,7 +47,7 @@ export default function SubscriptionsPage({
             ? (err as { status?: number }).status
             : undefined;
         if (status === 401) onAuthError();
-        else onError(err instanceof Error ? err.message : "Failed to load subscriptions");
+        else onError(translateError(err, "subscriptions.loadFailed", t));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -52,31 +55,41 @@ export default function SubscriptionsPage({
     return () => {
       cancelled = true;
     };
-  }, [refreshKey, onAuthError, onError]);
+  }, [refreshKey, onAuthError, onError, t]);
 
   async function handleDelete(s: SubscriptionItem) {
-    if (!window.confirm(`Delete subscription #${s.id} for "${s.customer}"?`)) return;
+    if (!window.confirm(t("subscriptions.confirmDelete", { id: s.id, customer: s.customer }))) {
+      return;
+    }
     onError("");
     onNotice("");
     setDeletingId(s.id);
     try {
       await api.deleteSubscription(s.id);
-      onNotice(`Subscription #${s.id} deleted.`);
+      onNotice(t("subscriptions.deleted", { id: s.id }));
       setRefreshKey((k) => k + 1);
     } catch (err: unknown) {
-      onError(err instanceof Error ? err.message : "Failed to delete subscription");
+      onError(translateError(err, "subscriptions.deleteFailed", t));
     } finally {
       setDeletingId(null);
     }
   }
 
-  if (loading) return <LoadingCard label="Subscriptions" />;
+  if (loading) return <LoadingCard label={t("nav.subscriptions")} />;
 
   return (
     <div className="space-y-5">
-      <h3 className="font-semibold text-slate-800">Subscription Management</h3>
+      <h3 className="font-semibold text-slate-800">{t("subscriptions.title")}</h3>
       <Table
-        columns={["ID", "Customer", "Plan", "Start", "Expiry", "Status", "Action"]}
+        columns={[
+          t("subscriptions.col.id"),
+          t("subscriptions.col.customer"),
+          t("subscriptions.col.plan"),
+          t("subscriptions.col.start"),
+          t("subscriptions.col.expiry"),
+          t("subscriptions.col.status"),
+          t("subscriptions.col.action"),
+        ]}
         rows={filterBySearch(subscriptions, search).map((s) => [
           s.id,
           s.customer,
@@ -93,8 +106,8 @@ export default function SubscriptionsPage({
                 onError("");
                 setEditTarget(s);
               }}
-              title="Edit subscription"
-              aria-label={`Edit subscription #${s.id}`}
+              title={t("subscriptions.edit")}
+              aria-label={t("subscriptions.editNamed", { id: s.id })}
             />
             <IconButton
               variant="tertiary"
@@ -102,8 +115,8 @@ export default function SubscriptionsPage({
               icon={<Trash2 />}
               onClick={() => handleDelete(s)}
               disabled={deletingId === s.id}
-              title="Delete subscription"
-              aria-label={`Delete subscription #${s.id}`}
+              title={t("subscriptions.delete")}
+              aria-label={t("subscriptions.deleteNamed", { id: s.id })}
             />
           </div>,
         ])}

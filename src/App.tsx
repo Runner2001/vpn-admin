@@ -1,7 +1,8 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { api, subscribeAuth, type AuthUser } from "./services/api";
-import { getPageTitle } from "./utils/navigation";
+import { getPageTitleKey } from "./utils/navigation";
+import { useTranslation } from "./i18n/useTranslation";
 import { LoginScreen } from "./components/auth/LoginScreen";
 import { Sidebar } from "./components/layout/Sidebar";
 import { Header } from "./components/layout/Header";
@@ -33,9 +34,10 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [noticeState, setNoticeState] = useState<{ path: string; text: string } | null>(null);
   const [errorState, setErrorState] = useState<{ path: string; text: string } | null>(null);
+  const { t } = useTranslation();
 
   const location = useLocation();
-  const pageTitle = getPageTitle(location.pathname);
+  const pageTitle = t(getPageTitleKey(location.pathname));
 
   const notice = noticeState?.path === location.pathname ? noticeState.text : "";
   const error = errorState?.path === location.pathname ? errorState.text : "";
@@ -74,7 +76,7 @@ export default function App() {
   if (checkingAuth) {
     return (
       <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center text-sm">
-        Checking session...
+        {t("app.checkingSession")}
       </div>
     );
   }

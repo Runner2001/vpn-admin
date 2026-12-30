@@ -20,6 +20,23 @@ import {
   writeBatch,
   type Transaction,
 } from "firebase/firestore";
+import {
+  createCreateCustomerUseCase,
+  createDeleteCustomerUseCase,
+  createListCustomersUseCase,
+  createRenewCustomerUseCase,
+  createUpdateCustomerUseCase,
+} from "../application/customers/useCases";
+import { createListPlansUseCase } from "../application/plans/useCases";
+import { CustomerDomainError } from "../domain/customers/entities";
+import {
+  createFirestoreCustomerCreateRepository,
+  createFirestoreCustomerDeleteRepository,
+  createFirestoreCustomerListRepository,
+  createFirestoreCustomerRenewRepository,
+  createFirestoreCustomerUpdateRepository,
+} from "../infrastructure/firebase/customerRepository";
+import { createFirestorePlanReadRepository } from "../infrastructure/firebase/planRepository";
 import { auth, db } from "../lib/firebase";
 import {
   GB,
@@ -72,6 +89,7 @@ function fail(status: number, message: string): never {
 // Turns Firebase / Outline errors into plain messages the UI can show.
 function translate(err: unknown): Error {
   if (err instanceof ApiError) return err;
+  if (err instanceof CustomerDomainError) return new ApiError(err.message, err.status);
   if (err instanceof OutlineError) return new ApiError(err.message, 502);
 
   const code = typeof err === "object" && err !== null ? (err as { code?: string }).code : undefined;
@@ -125,16 +143,6 @@ const fmtDate = (iso?: string | null): string | null => {
 // For lists that always show a date column
 const dateOrBlank = (iso?: string | null): string => fmtDate(iso) ?? "";
 const titleCase = (v?: string | null) => (v ? String(v).charAt(0).toUpperCase() + String(v).slice(1) : "");
-
-function parsePayment(body: Partial<PaymentInput>): PaymentInput {
-  const plan_id = Number(body.plan_id);
-  const amount = Number(body.amount);
-  const method = body.method ? String(body.method).trim() : "";
-  if (!Number.isInteger(plan_id) || plan_id <= 0) fail(400, "Please select a plan");
-  if (!Number.isFinite(amount) || amount <= 0) fail(400, "Payment amount must be greater than 0");
-  if (!method) fail(400, "Payment method is required");
-  return { plan_id, amount, method };
-}
 
 function parsePlanInput(data: { name: string; price: number; duration: number; dataLimit: number }) {
   const name = String(data?.name || "").trim();
@@ -408,6 +416,217 @@ async function logout() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Composed Clean Architecture use cases                               */
+/* ------------------------------------------------------------------ */
+
+const planReadRepository = createFirestorePlanReadRepository(() => listDocs("plans"));
+export const listPlans = guarded(createListPlansUseCase(planReadRepository));
+
+const customerUpdateRepository = createFirestoreCustomerUpdateRepository({
+  async existsById(id) {
+    return Boolean(await getRow("customers", id));
+  },
+  async findIdsByPhone(phoneNumber) {
+    const rows = await queryRows("customers", "phoneNumber", phoneNumber);
+    return rows.map((row) => row.id);
+  },
+  async commitUpdateWithAuditLog(cid, data) {
+    const batch = writeBatch(db);
+    batch.update(doc(db, "customers", String(cid)), {
+      fullName: data.fullName,
+      phoneNumber: data.phoneNumber,
+      status: data.status,
+      updatedAt: nowIso(),
+    });
+    batch.set(
+      doc(collection(db, "adminLogs")),
+      logAction("update_customer", "customer", cid, `Updated customer "${data.fullName}"`)
+    );
+    await batch.commit();
+    invalidate();
+  },
+});
+export const updateCustomer = guarded(createUpdateCustomerUseCase(customerUpdateRepository));
+
+const customerDeleteRepository = createFirestoreCustomerDeleteRepository({
+  async findTargetById(id) {
+    const existing = await getRow("customers", id);
+    return existing ? { id, fullName: String(existing.fullName ?? "") } : null;
+  },
+  async loadDependencies(id) {
+    const [keys, subs, payments] = await Promise.all([
+      queryRows("accessKeys", "customerId", id),
+      queryRows("subscriptions", "customerId", id),
+      queryRows("payments", "customerId", id),
+    ]);
+    return {
+      activeKeyCount: keys.filter((k) => !k.revokedAt).length,
+      keyIds: keys.map((k) => k.id),
+      subscriptionIds: subs.map((s) => s.id),
+      paymentIds: payments.map((p) => p.id),
+    };
+  },
+  async commitDeleteCascadeWithAuditLog(target, deps) {
+    const batch = writeBatch(db);
+    batch.delete(doc(db, "customers", String(target.id)));
+    for (const sid of deps.subscriptionIds) batch.delete(doc(db, "subscriptions", String(sid)));
+    for (const pid of deps.paymentIds) batch.delete(doc(db, "payments", String(pid)));
+    for (const kid of deps.keyIds) batch.delete(doc(db, "accessKeys", String(kid)));
+    batch.set(
+      doc(collection(db, "adminLogs")),
+      logAction("delete_customer", "customer", target.id, `Deleted customer "${target.fullName}"`)
+    );
+    await batch.commit();
+    invalidate();
+  },
+});
+export const deleteCustomer = guarded(createDeleteCustomerUseCase(customerDeleteRepository));
+
+const customerListRepository = createFirestoreCustomerListRepository(async () => {
+  const [customers, subs, keys, plans, servers] = await Promise.all([
+    listDocs("customers"),
+    listDocs("subscriptions"),
+    listDocs("accessKeys"),
+    listDocs("plans"),
+    listDocs("servers"),
+  ]);
+
+  const rows = customers.map((c) => {
+    const sub = latestBy(subs.filter((s) => s.customerId === c.id));
+    const key = sub ? latestBy(keys.filter((k) => k.subscriptionId === sub.id && !k.revokedAt)) : null;
+    const serverId: number | null = key?.serverId ?? sub?.serverId ?? null;
+    return {
+      key,
+      serverId,
+      row: {
+        customer_id: c.id,
+        full_name: String(c.fullName),
+        phone_number: String(c.phoneNumber),
+        status: String(c.status),
+        plan_name: sub ? ((plans.find((p) => p.id === sub.planId)?.name ?? null) as string | null) : null,
+        expires_at: sub ? fmtDate(sub.expiryDate) : null,
+        server_id: serverId,
+        server_name: serverId != null ? ((servers.find((s) => s.id === serverId)?.name ?? null) as string | null) : null,
+      },
+    };
+  });
+
+  // Usage comes from each customer's own Outline server.
+  const usage = await usageByServer(
+    rows.filter((r) => r.key && r.serverId != null).map((r) => r.serverId as number),
+    servers
+  );
+
+  return rows.map((r) => ({
+    ...r.row,
+    ...summarizeUsage(
+      r.serverId != null ? usage[r.serverId] : undefined,
+      r.key?.outlineKeyId,
+      r.key?.usageBaselineBytes
+    ),
+  }));
+});
+export const listCustomers = guarded(createListCustomersUseCase(customerListRepository));
+
+const customerCreateRepository = createFirestoreCustomerCreateRepository({
+  async loadPrechecks(data) {
+    const [plan, server, samePhone] = await Promise.all([
+      getRow("plans", data.payment.plan_id),
+      getRow("servers", data.serverId),
+      queryRows("customers", "phoneNumber", data.phoneNumber),
+    ]);
+    return {
+      plan: plan ? { id: plan.id, duration: Number(plan.duration) } : null,
+      serverFound: Boolean(server),
+      serverActive: server?.active !== false,
+      phoneExists: samePhone.length > 0,
+    };
+  },
+  async commitPendingCustomerBundle(data, planDurationDays) {
+    const created = nowIso();
+    const result = await runTransaction(db, async (tx) => {
+      const ids = await allocate(tx, ["customers", "subscriptions", "payments"]);
+      tx.set(doc(db, "customers", String(ids.customers)), {
+        fullName: data.fullName,
+        phoneNumber: data.phoneNumber,
+        status: "Inactive", // becomes Active when the first payment is confirmed
+        createdAt: created,
+      });
+      // Placeholder dates; they are reset when the payment is confirmed.
+      tx.set(doc(db, "subscriptions", String(ids.subscriptions)), {
+        customerId: ids.customers,
+        planId: data.payment.plan_id,
+        serverId: data.serverId,
+        startDate: created,
+        expiryDate: new Date(Date.now() + planDurationDays * DAY_MS).toISOString(),
+        status: "pending",
+        createdAt: created,
+      });
+      tx.set(doc(db, "payments", String(ids.payments)), {
+        customerId: ids.customers,
+        subscriptionId: ids.subscriptions,
+        planId: data.payment.plan_id,
+        type: "New",
+        amount: data.payment.amount,
+        method: data.payment.method,
+        status: "pending",
+        createdAt: created,
+      });
+      return ids;
+    });
+
+    invalidate();
+    return {
+      customer: {
+        customer_id: result.customers,
+        full_name: data.fullName,
+        phone_number: data.phoneNumber,
+        status: "Inactive",
+      },
+      subscription_id: result.subscriptions,
+      payment: { payment_id: result.payments, payment_status: "pending" },
+    };
+  },
+});
+export const createCustomer = guarded(createCreateCustomerUseCase(customerCreateRepository));
+
+const customerRenewRepository = createFirestoreCustomerRenewRepository({
+  async loadPrechecks(customerId, planId) {
+    const [plan, subs, payments] = await Promise.all([
+      getRow("plans", planId),
+      queryRows("subscriptions", "customerId", customerId),
+      queryRows("payments", "customerId", customerId),
+    ]);
+    const sub = latestBy(subs);
+    return {
+      planFound: Boolean(plan),
+      latestSubscriptionId: sub ? sub.id : null,
+      hasPendingPayment: payments.some((p) => p.status === "pending" || p.status === "processing"),
+    };
+  },
+  async commitRenewalPayment(customerId, subscriptionId, payment) {
+    const paymentId = await runTransaction(db, async (tx) => {
+      const ids = await allocate(tx, ["payments"]);
+      tx.set(doc(db, "payments", String(ids.payments)), {
+        customerId,
+        subscriptionId,
+        planId: payment.plan_id,
+        type: "Renewal",
+        amount: payment.amount,
+        method: payment.method,
+        status: "pending",
+        createdAt: nowIso(),
+      });
+      return ids.payments;
+    });
+
+    invalidate();
+    return paymentId;
+  },
+});
+export const renewCustomer = guarded(createRenewCustomerUseCase(customerRenewRepository));
+
+/* ------------------------------------------------------------------ */
 /* The API                                                             */
 /* ------------------------------------------------------------------ */
 
@@ -547,223 +766,19 @@ export const api = {
 
   /* ---------- customers ---------- */
 
-  getCustomers: guarded(async (search: string = "") => {
-    const [customers, subs, keys, plans, servers] = await Promise.all([
-      listDocs("customers"),
-      listDocs("subscriptions"),
-      listDocs("accessKeys"),
-      listDocs("plans"),
-      listDocs("servers"),
-    ]);
-
-    const q = search.trim().toLowerCase();
-    const matches = (c: Row) =>
-      !q ||
-      [c.id, c.fullName, c.phoneNumber, c.status].some((v) => String(v ?? "").toLowerCase().includes(q));
-
-    const rows = customers
-      .filter(matches)
-      .sort((a, b) => b.id - a.id)
-      .map((c) => {
-        const sub = latestBy(subs.filter((s) => s.customerId === c.id));
-        const key = sub ? latestBy(keys.filter((k) => k.subscriptionId === sub.id && !k.revokedAt)) : null;
-        const serverId: number | null = key?.serverId ?? sub?.serverId ?? null;
-        return {
-          key,
-          serverId,
-          row: {
-            customer_id: c.id,
-            full_name: String(c.fullName),
-            phone_number: String(c.phoneNumber),
-            status: String(c.status),
-            plan_name: sub ? ((plans.find((p) => p.id === sub.planId)?.name ?? null) as string | null) : null,
-            expires_at: sub ? fmtDate(sub.expiryDate) : null,
-            server_id: serverId,
-            server_name: serverId != null ? ((servers.find((s) => s.id === serverId)?.name ?? null) as string | null) : null,
-          },
-        };
-      });
-
-    // Usage comes from each customer's own Outline server.
-    const usage = await usageByServer(
-      rows.filter((r) => r.key && r.serverId != null).map((r) => r.serverId as number),
-      servers
-    );
-
-    return rows.map((r) => ({
-      ...r.row,
-      ...summarizeUsage(
-        r.serverId != null ? usage[r.serverId] : undefined,
-        r.key?.outlineKeyId,
-        r.key?.usageBaselineBytes
-      ),
-    }));
-  }),
+  getCustomers: listCustomers,
 
   // New customer: customer + subscription + pending payment in one step.
   // Outline is not touched here; the key is created when the payment is confirmed.
-  createCustomer: guarded(
-    async (p: PaymentInput & { full_name: string; phone_number: string; server_id: number }) => {
-      const fullName = String(p.full_name || "").trim();
-      const phone = String(p.phone_number || "").trim();
-      if (!fullName || !phone) fail(400, "Full name and phone number are required");
-      const pay = parsePayment(p);
-
-      const serverId = Number(p.server_id);
-      if (!Number.isInteger(serverId) || serverId <= 0) fail(400, "Please select a server");
-
-      const [plan, server, samePhone] = await Promise.all([
-        getRow("plans", pay.plan_id),
-        getRow("servers", serverId),
-        queryRows("customers", "phoneNumber", phone),
-      ]);
-      if (!plan) fail(400, "Plan not found");
-      if (!server || server.active === false) fail(400, "Server not found or disabled");
-      if (samePhone.length) {
-        fail(409, "A customer with this phone number already exists. Use Renew on that customer instead.");
-      }
-
-      const created = nowIso();
-      const result = await runTransaction(db, async (tx) => {
-        const ids = await allocate(tx, ["customers", "subscriptions", "payments"]);
-        tx.set(doc(db, "customers", String(ids.customers)), {
-          fullName,
-          phoneNumber: phone,
-          status: "Inactive", // becomes Active when the first payment is confirmed
-          createdAt: created,
-        });
-        // Placeholder dates; they are reset when the payment is confirmed.
-        tx.set(doc(db, "subscriptions", String(ids.subscriptions)), {
-          customerId: ids.customers,
-          planId: plan.id,
-          serverId,
-          startDate: created,
-          expiryDate: new Date(Date.now() + Number(plan.duration) * DAY_MS).toISOString(),
-          status: "pending",
-          createdAt: created,
-        });
-        tx.set(doc(db, "payments", String(ids.payments)), {
-          customerId: ids.customers,
-          subscriptionId: ids.subscriptions,
-          planId: plan.id,
-          type: "New",
-          amount: pay.amount,
-          method: pay.method,
-          status: "pending",
-          createdAt: created,
-        });
-        return ids;
-      });
-
-      invalidate();
-      return {
-        customer: { customer_id: result.customers, full_name: fullName, phone_number: phone, status: "Inactive" },
-        subscription_id: result.subscriptions,
-        payment: { payment_id: result.payments, payment_status: "pending" },
-      };
-    }
-  ),
+  createCustomer,
 
   // Rebuy: existing customer, new plan + pending payment. The current subscription keeps running
   // until the payment is confirmed.
-  renewCustomer: guarded(async (customerId: string | number, data: PaymentInput) => {
-    const id = Number(customerId);
-    if (!Number.isInteger(id)) fail(400, "Invalid customer id");
-    const pay = parsePayment(data || {});
+  renewCustomer,
 
-    const [plan, subs, payments] = await Promise.all([
-      getRow("plans", pay.plan_id),
-      queryRows("subscriptions", "customerId", id),
-      queryRows("payments", "customerId", id),
-    ]);
-    if (!plan) fail(400, "Plan not found");
-    const sub = latestBy(subs);
-    if (!sub) fail(404, "Customer has no subscription yet");
-    if (payments.some((p) => p.status === "pending" || p.status === "processing")) {
-      fail(409, "This customer already has a pending payment. Confirm it first.");
-    }
+  updateCustomer,
 
-    const paymentId = await runTransaction(db, async (tx) => {
-      const ids = await allocate(tx, ["payments"]);
-      tx.set(doc(db, "payments", String(ids.payments)), {
-        customerId: id,
-        subscriptionId: sub.id,
-        planId: plan.id,
-        type: "Renewal",
-        amount: pay.amount,
-        method: pay.method,
-        status: "pending",
-        createdAt: nowIso(),
-      });
-      return ids.payments;
-    });
-
-    invalidate();
-    return { payment: { payment_id: paymentId, payment_status: "pending" } };
-  }),
-
-  updateCustomer: guarded(
-    async (customerId: string | number, data: { full_name: string; phone_number: string; status: string }) => {
-      const cid = Number(customerId);
-      if (!Number.isInteger(cid) || cid <= 0) fail(400, "Invalid customer id");
-      const existing = await getRow("customers", cid);
-      if (!existing) fail(404, "Customer not found");
-
-      const fullName = String(data?.full_name || "").trim();
-      const phone = String(data?.phone_number || "").trim();
-      const status = data?.status === "Active" ? "Active" : "Inactive";
-      if (!fullName || !phone) fail(400, "Full name and phone number are required");
-
-      const samePhone = await queryRows("customers", "phoneNumber", phone);
-      if (samePhone.some((c) => c.id !== cid)) {
-        fail(409, "Another customer already uses this phone number.");
-      }
-
-      const batch = writeBatch(db);
-      batch.update(doc(db, "customers", String(cid)), {
-        fullName,
-        phoneNumber: phone,
-        status,
-        updatedAt: nowIso(),
-      });
-      batch.set(
-        doc(collection(db, "adminLogs")),
-        logAction("update_customer", "customer", cid, `Updated customer "${fullName}"`)
-      );
-      await batch.commit();
-      invalidate();
-      return { customer_id: cid, full_name: fullName, phone_number: phone, status };
-    }
-  ),
-
-  deleteCustomer: guarded(async (customerId: string | number) => {
-    const cid = Number(customerId);
-    if (!Number.isInteger(cid) || cid <= 0) fail(400, "Invalid customer id");
-    const existing = await getRow("customers", cid);
-    if (!existing) fail(404, "Customer not found");
-
-    const [keys, subs, payments] = await Promise.all([
-      queryRows("accessKeys", "customerId", cid),
-      queryRows("subscriptions", "customerId", cid),
-      queryRows("payments", "customerId", cid),
-    ]);
-    if (keys.some((k) => !k.revokedAt)) {
-      fail(409, "Revoke or delete this customer's active access key first before deleting.");
-    }
-
-    const batch = writeBatch(db);
-    batch.delete(doc(db, "customers", String(cid)));
-    for (const s of subs) batch.delete(doc(db, "subscriptions", String(s.id)));
-    for (const p of payments) batch.delete(doc(db, "payments", String(p.id)));
-    for (const k of keys) batch.delete(doc(db, "accessKeys", String(k.id)));
-    batch.set(
-      doc(collection(db, "adminLogs")),
-      logAction("delete_customer", "customer", cid, `Deleted customer "${existing.fullName}"`)
-    );
-    await batch.commit();
-    invalidate();
-    return { customer_id: cid };
-  }),
+  deleteCustomer,
 
   /* ---------- subscriptions ---------- */
 
@@ -855,18 +870,7 @@ export const api = {
 
   /* ---------- plans ---------- */
 
-  getPlans: guarded(async () => {
-    const plans = await listDocs("plans");
-    return [...plans]
-      .sort((a, b) => a.id - b.id)
-      .map((p) => ({
-        id: p.id,
-        name: String(p.name),
-        price: Number(p.price),
-        duration: Number(p.duration),
-        dataLimit: Number(p.dataLimit || 0), // 0 = unlimited
-      }));
-  }),
+  getPlans: listPlans,
 
   createPlan: guarded(async (data: { name: string; price: number; duration: number; dataLimit: number }) => {
     const parsed = parsePlanInput(data);

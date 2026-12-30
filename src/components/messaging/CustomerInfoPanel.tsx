@@ -11,13 +11,15 @@ import {
   PROVIDER_LABELS,
   searchLinkableCustomers,
 } from "../../services/messaging";
-import { formatDate } from "../../utils/format";
 import { StatusBadge } from "../ui/StatusBadge";
 import { IconButton } from "../ui/IconButton";
 import { Input } from "../ui/Input";
 import { Select } from "../ui/Select";
 import { Textarea } from "../ui/Textarea";
 import { ProviderIcon } from "./ProviderIcon";
+import { useTranslation } from "../../i18n/useTranslation";
+import { translateError } from "../../i18n/errorMessages";
+import { translateStatus } from "../../i18n/labels";
 
 interface CustomerInfoPanelProps {
   conversation: MessageConversation;
@@ -31,13 +33,6 @@ interface CustomerInfoPanelProps {
   onClose?: () => void;
 }
 
-function conversationStatusLabel(status: string): string {
-  const value = String(status || "open").toLowerCase();
-  if (value === "resolved") return "Resolved";
-  if (value === "pending") return "Pending";
-  return "Open";
-}
-
 export function CustomerInfoPanel({
   conversation,
   contact,
@@ -49,6 +44,7 @@ export function CustomerInfoPanel({
   onError,
   onClose,
 }: CustomerInfoPanelProps) {
+  const { t, formatDate } = useTranslation();
   const [notes, setNotes] = useState(conversation.notes || "");
   const [savingNotes, setSavingNotes] = useState(false);
   const [savingCategory, setSavingCategory] = useState(false);
@@ -76,7 +72,7 @@ export function CustomerInfoPanel({
       } catch (error: unknown) {
         if (!cancelled) {
           setResults([]);
-          onError(error instanceof Error ? error.message : "Could not search customers.");
+          onError(translateError(error, "customerInfo.error.search", t));
         }
       } finally {
         if (!cancelled) setSearching(false);
@@ -86,7 +82,7 @@ export function CustomerInfoPanel({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [pickerOpen, searchText, onError]);
+  }, [pickerOpen, searchText, onError, t]);
 
   async function handleCategoryChange(category: string) {
     setSavingCategory(true);
@@ -94,7 +90,7 @@ export function CustomerInfoPanel({
     try {
       await onUpdateMetadata({ category });
     } catch (error: unknown) {
-      onError(error instanceof Error ? error.message : "Could not update category.");
+      onError(translateError(error, "customerInfo.error.category", t));
     } finally {
       setSavingCategory(false);
     }
@@ -105,9 +101,9 @@ export function CustomerInfoPanel({
     onError("");
     try {
       await onUpdateMetadata({ notes });
-      onNotice("Internal notes saved.");
+      onNotice(t("customerInfo.notice.notesSaved"));
     } catch (error: unknown) {
-      onError(error instanceof Error ? error.message : "Could not save notes.");
+      onError(translateError(error, "customerInfo.error.notes", t));
     } finally {
       setSavingNotes(false);
     }
@@ -118,31 +114,35 @@ export function CustomerInfoPanel({
     onError("");
     try {
       await onLinkCustomer(customerId);
-      onNotice(customerId == null ? "Conversation unlinked from VPN customer." : "Conversation linked to VPN customer.");
+      onNotice(
+        customerId == null
+          ? t("customerInfo.notice.unlinked")
+          : t("customerInfo.notice.linked")
+      );
       setPickerOpen(false);
       setSearchText("");
       setResults([]);
     } catch (error: unknown) {
-      onError(error instanceof Error ? error.message : "Could not update the customer link.");
+      onError(translateError(error, "customerInfo.error.link", t));
     } finally {
       setLinking(false);
     }
   }
 
-  const displayName = contact?.displayName || "Unknown contact";
-  const username = contact?.username ? `@${contact.username}` : "No username";
+  const displayName = contact?.displayName || t("customerInfo.unknownContact");
+  const username = contact?.username ? `@${contact.username}` : t("customerInfo.noUsername");
   const notesChanged = notes !== (conversation.notes || "");
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between border-b px-4 py-3">
-        <h3 className="font-semibold text-slate-800">Customer details</h3>
+        <h3 className="font-semibold text-slate-800">{t("customerInfo.title")}</h3>
         {onClose && (
           <IconButton
             variant="tertiary"
             size="sm"
             icon={<X />}
-            aria-label="Close customer details"
+            aria-label={t("customerInfo.close")}
             onClick={onClose}
           />
         )}
@@ -162,38 +162,40 @@ export function CustomerInfoPanel({
 
           <dl className="space-y-2 rounded-lg border bg-gray-50 p-3 text-xs">
             <div className="flex justify-between gap-3">
-              <dt className="text-slate-500">Platform</dt>
+              <dt className="text-slate-500">{t("customerInfo.platform")}</dt>
               <dd className="flex items-center gap-1.5 font-medium text-slate-700">
                 <ProviderIcon provider={conversation.provider} size={13} />
                 {PROVIDER_LABELS[conversation.provider]}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-slate-500">Platform user ID</dt>
+              <dt className="text-slate-500">{t("customerInfo.platformUserId")}</dt>
               <dd className="truncate font-mono text-slate-700" title={contact?.externalUserId || ""}>
                 {contact?.externalUserId || "—"}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-slate-500">First seen</dt>
+              <dt className="text-slate-500">{t("customerInfo.firstSeen")}</dt>
               <dd className="text-slate-700">{formatDate(contact?.firstSeenAt)}</dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-slate-500">Last seen</dt>
+              <dt className="text-slate-500">{t("customerInfo.lastSeen")}</dt>
               <dd className="text-slate-700">{formatDate(contact?.lastSeenAt)}</dd>
             </div>
           </dl>
         </section>
 
         <section className="space-y-2">
-          <label className="block text-sm font-medium text-slate-700">Conversation status</label>
-          <StatusBadge status={conversationStatusLabel(conversation.status)} />
+          <label className="block text-sm font-medium text-slate-700">
+            {t("customerInfo.conversationStatus")}
+          </label>
+          <StatusBadge status={conversation.status || "open"} />
         </section>
 
         <section className="space-y-2">
           <Select
             id="conversation-category"
-            label="Category"
+            label={t("customerInfo.category")}
             value={conversation.category || "New Inquiry"}
             onChange={(event) => void handleCategoryChange(event.target.value)}
             disabled={savingCategory}
@@ -211,11 +213,11 @@ export function CustomerInfoPanel({
         <section className="space-y-2">
           <Textarea
             id="conversation-notes"
-            label="Internal notes"
+            label={t("customerInfo.internalNotes")}
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
             rows={4}
-            placeholder="Private notes for the operator (not sent to the customer)..."
+            placeholder={t("customerInfo.notesPlaceholder")}
             className="resize-y"
           />
           <button
@@ -223,13 +225,15 @@ export function CustomerInfoPanel({
             disabled={!notesChanged || savingNotes}
             className="rounded-lg bg-[var(--color-action-primary-default)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--color-action-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {savingNotes ? "Saving..." : "Save notes"}
+            {savingNotes ? t("customerInfo.saving") : t("customerInfo.saveNotes")}
           </button>
         </section>
 
         <section className="space-y-2 border-t pt-4">
           <div className="flex items-center justify-between">
-            <h4 className="text-sm font-semibold text-slate-800">Linked VPN customer</h4>
+            <h4 className="text-sm font-semibold text-slate-800">
+              {t("customerInfo.linkedCustomer")}
+            </h4>
             <Link2 size={15} className="text-slate-400" />
           </div>
 
@@ -237,7 +241,7 @@ export function CustomerInfoPanel({
             <div className="space-y-3">
               {linkedLoading ? (
                 <p className="rounded-lg border bg-gray-50 p-3 text-xs text-slate-500">
-                  Loading linked customer...
+                  {t("customerInfo.loadingLinked")}
                 </p>
               ) : linkedDetail ? (
                 <div className="space-y-2 rounded-lg border p-3 text-xs">
@@ -246,25 +250,25 @@ export function CustomerInfoPanel({
                     <span className="text-slate-400">#{linkedDetail.customerId}</span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-500">Customer status</span>
+                    <span className="text-slate-500">{t("customerInfo.customerStatus")}</span>
                     <StatusBadge status={linkedDetail.customerStatus} />
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-500">Subscription</span>
+                    <span className="text-slate-500">{t("customerInfo.subscription")}</span>
                     <StatusBadge status={linkedDetail.subscriptionStatus} />
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-500">Plan</span>
+                    <span className="text-slate-500">{t("customerInfo.plan")}</span>
                     <span className="font-medium text-slate-700">{linkedDetail.planName || "—"}</span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-500">Expires</span>
+                    <span className="text-slate-500">{t("customerInfo.expires")}</span>
                     <span className="font-medium text-slate-700">{formatDate(linkedDetail.expiryDate)}</span>
                   </div>
                 </div>
               ) : (
                 <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-                  Linked customer record was not found. It may have been deleted.
+                  {t("customerInfo.linkedNotFound")}
                 </p>
               )}
               <button
@@ -273,41 +277,37 @@ export function CustomerInfoPanel({
                 className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs text-slate-600 hover:bg-gray-50 disabled:opacity-50"
               >
                 <Unlink size={13} />
-                {linking ? "Unlinking..." : "Unlink customer"}
+                {linking ? t("customerInfo.unlinking") : t("customerInfo.unlink")}
               </button>
-              <p className="text-[11px] text-slate-400">
-                VPN access keys and ss:// links are never shown here or sent to AI/customers from this panel.
-              </p>
+              <p className="text-[11px] text-slate-400">{t("customerInfo.keysNote")}</p>
             </div>
           ) : (
             <div className="space-y-2">
-              <p className="text-xs text-slate-500">
-                This social identity is not linked to a VPN customer record.
-              </p>
+              <p className="text-xs text-slate-500">{t("customerInfo.notLinked")}</p>
               <button
                 onClick={() => setPickerOpen((open) => !open)}
                 className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-[var(--color-text-link)] hover:bg-[var(--color-action-primary-subtle)]"
               >
                 <Link2 size={13} />
-                {pickerOpen ? "Cancel linking" : "Link existing customer"}
+                {pickerOpen ? t("customerInfo.cancelLinking") : t("customerInfo.linkExisting")}
               </button>
               {pickerOpen && (
                 <div className="space-y-2 rounded-lg border p-3">
                   <div className="relative">
                     <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <Input
-                      aria-label="Search VPN customers"
+                      aria-label={t("customerInfo.searchCustomersLabel")}
                       value={searchText}
                       onChange={(event) => setSearchText(event.target.value)}
-                      placeholder="Search name, phone, ID..."
+                      placeholder={t("customerInfo.searchPlaceholder")}
                       containerClassName="w-full"
                       className="pl-8"
                     />
                   </div>
                   {searching ? (
-                    <p className="text-xs text-slate-400">Searching...</p>
+                    <p className="text-xs text-slate-400">{t("customerInfo.searching")}</p>
                   ) : results.length === 0 ? (
-                    <p className="text-xs text-slate-400">No matching VPN customers.</p>
+                    <p className="text-xs text-slate-400">{t("customerInfo.noMatches")}</p>
                   ) : (
                     <div className="max-h-52 space-y-1 overflow-y-auto">
                       {results.map((customer) => (
@@ -323,15 +323,13 @@ export function CustomerInfoPanel({
                           </div>
                           <div className="mt-0.5 flex items-center justify-between gap-2 text-[11px] text-slate-400">
                             <span>{customer.phone_number}</span>
-                            <span>{customer.status}</span>
+                            <span>{translateStatus(customer.status, t)}</span>
                           </div>
                         </button>
                       ))}
                     </div>
                   )}
-                  <p className="text-[11px] text-slate-400">
-                    Link manually only. Similar display names are never merged automatically.
-                  </p>
+                  <p className="text-[11px] text-slate-400">{t("customerInfo.manualOnlyNote")}</p>
                 </div>
               )}
             </div>

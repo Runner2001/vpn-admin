@@ -1,7 +1,9 @@
 // User-facing error translation for FAQ writes. Bulk imports use one atomic
 // batch, so any write failure means nothing in the batch was saved.
 
-export function describeFaqWriteError(error: unknown): string {
+import { translate, type Language } from "../../i18n/translations.ts";
+
+export function describeFaqWriteError(error: unknown, language: Language = "en"): string {
   const record =
     error && typeof error === "object"
       ? (error as { code?: unknown; message?: unknown })
@@ -10,20 +12,20 @@ export function describeFaqWriteError(error: unknown): string {
   const message = typeof record.message === "string" ? record.message : "";
 
   if (code.includes("permission-denied")) {
-    return "Permission denied: this account cannot write to messageFaqs. No FAQs were saved.";
+    return translate(language, "faq.writeError.permission");
   }
   if (code.includes("unauthenticated")) {
-    return "Your session has expired. Sign in again. No FAQs were saved.";
+    return translate(language, "faq.writeError.auth");
   }
   if (code.includes("unavailable") || code.includes("deadline-exceeded")) {
-    return "Firestore is temporarily unavailable. No FAQs were saved. Try again.";
+    return translate(language, "faq.writeError.unavailable");
   }
   if (code.includes("invalid-argument")) {
-    return "One or more FAQs contain invalid data. No FAQs were saved.";
+    return translate(language, "faq.writeError.invalid");
   }
   if (message) {
     const trimmed = message.replace(/[.\s]+$/, "");
-    return `Could not save FAQs: ${trimmed}. No FAQs were saved.`;
+    return translate(language, "faq.writeError.genericWithDetail", { detail: trimmed });
   }
-  return "Could not save FAQs. No FAQs were saved.";
+  return translate(language, "faq.writeError.generic");
 }

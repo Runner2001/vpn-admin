@@ -10,6 +10,8 @@ import { LoadingCard } from "../components/ui/LoadingCard";
 import { Button } from "../components/ui/Button";
 import { IconButton } from "../components/ui/IconButton";
 import { EditKeyModal } from "../components/modals/EditKeyModal";
+import { useTranslation } from "../i18n/useTranslation";
+import { translateError } from "../i18n/errorMessages";
 
 interface AccessKeysPageProps {
   search: string;
@@ -27,6 +29,7 @@ export default function AccessKeysPage({
   onError,
   onAuthError,
 }: AccessKeysPageProps) {
+  const { t } = useTranslation();
   const [accessKeys, setAccessKeys] = useState<AccessKeyItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -48,7 +51,7 @@ export default function AccessKeysPage({
             ? (err as { status?: number }).status
             : undefined;
         if (status === 401) onAuthError();
-        else onError(err instanceof Error ? err.message : "Failed to load access keys");
+        else onError(translateError(err, "accessKeys.loadFailed", t));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -56,7 +59,7 @@ export default function AccessKeysPage({
     return () => {
       cancelled = true;
     };
-  }, [refreshKey, onAuthError, onError]);
+  }, [refreshKey, onAuthError, onError, t]);
 
   async function handleCopy(url: string, id: string) {
     const ok = await copyToClipboard(url);
@@ -81,7 +84,7 @@ export default function AccessKeysPage({
       setCopiedId(ok ? `usage-${k.id}` : "failed");
       setTimeout(() => setCopiedId(""), 2000);
     } catch (err: unknown) {
-      onError(err instanceof Error ? err.message : "Failed to create usage link");
+      onError(translateError(err, "accessKeys.createUsageFailed", t));
     } finally {
       setCreatingUsageId(null);
     }
@@ -92,19 +95,15 @@ export default function AccessKeysPage({
     onNotice("");
     try {
       await api.revokeKey(keyId);
-      onNotice(`Access key #${keyId} revoked.`);
+      onNotice(t("accessKeys.revoked", { id: keyId }));
       setRefreshKey((k) => k + 1);
     } catch (err: unknown) {
-      onError(err instanceof Error ? err.message : "Failed to revoke key");
+      onError(translateError(err, "accessKeys.revokeFailed", t));
     }
   }
 
   async function handleDelete(k: AccessKeyItem) {
-    if (
-      !window.confirm(
-        `Delete access key #${k.id} (${k.customer})? If active, it will also be removed from the Outline server.`
-      )
-    ) {
+    if (!window.confirm(t("accessKeys.confirmDelete", { id: k.id, customer: k.customer }))) {
       return;
     }
     onError("");
@@ -112,31 +111,31 @@ export default function AccessKeysPage({
     setDeletingId(k.id);
     try {
       await api.deleteKey(k.id);
-      onNotice(`Access key #${k.id} deleted.`);
+      onNotice(t("accessKeys.deleted", { id: k.id }));
       setRefreshKey((k) => k + 1);
     } catch (err: unknown) {
-      onError(err instanceof Error ? err.message : "Failed to delete key");
+      onError(translateError(err, "accessKeys.deleteFailed", t));
     } finally {
       setDeletingId(null);
     }
   }
 
-  if (loading) return <LoadingCard label="Access Keys" />;
+  if (loading) return <LoadingCard label={t("nav.accessKeys")} />;
 
   return (
     <div className="space-y-5">
-      <h3 className="font-semibold text-slate-800">Outline Access Keys</h3>
+      <h3 className="font-semibold text-slate-800">{t("accessKeys.title")}</h3>
       <Table
         columns={[
-          "ID",
-          "Customer",
-          "Server",
-          "Outline Key ID",
-          "Data",
-          "Access Link",
-          "Usage Link",
-          "Status",
-          "Action",
+          t("accessKeys.col.id"),
+          t("accessKeys.col.customer"),
+          t("accessKeys.col.server"),
+          t("accessKeys.col.outlineKeyId"),
+          t("accessKeys.col.data"),
+          t("accessKeys.col.accessLink"),
+          t("accessKeys.col.usageLink"),
+          t("accessKeys.col.status"),
+          t("accessKeys.col.action"),
         ]}
         rows={filterBySearch(accessKeys, search).map((k) => [
           k.id,
@@ -156,7 +155,7 @@ export default function AccessKeysPage({
               className="text-[var(--color-text-link)] font-medium hover:underline inline-flex items-center gap-1"
             >
               <Copy size={14} />
-              {copiedId === `key-${k.id}` ? "Copied!" : "Copy link"}
+              {copiedId === `key-${k.id}` ? t("accessKeys.copied") : t("accessKeys.copyLink")}
             </button>
           ) : (
             "—"
@@ -169,10 +168,10 @@ export default function AccessKeysPage({
               className="text-[var(--color-text-link)] font-medium hover:underline disabled:opacity-50"
             >
               {creatingUsageId === k.id
-                ? "Creating..."
+                ? t("accessKeys.creating")
                 : copiedId === `usage-${k.id}`
-                  ? "Copied!"
-                  : "Copy link"}
+                  ? t("accessKeys.copied")
+                  : t("accessKeys.copyLink")}
             </button>
           ) : (
             "—"
@@ -189,15 +188,15 @@ export default function AccessKeysPage({
                     onError("");
                     setEditTarget(k);
                   }}
-                  title="Edit key"
-                  aria-label={`Edit key #${k.id}`}
+                  title={t("accessKeys.edit")}
+                  aria-label={t("accessKeys.editNamed", { id: k.id })}
                 />
                 <Button
                   variant="danger"
                   size="sm"
                   onClick={() => handleRevoke(k.id)}
                 >
-                  Revoke
+                  {t("accessKeys.revoke")}
                 </Button>
               </>
             )}
@@ -207,8 +206,8 @@ export default function AccessKeysPage({
               icon={<Trash2 />}
               onClick={() => handleDelete(k)}
               disabled={deletingId === k.id}
-              title="Delete key"
-              aria-label={`Delete key #${k.id}`}
+              title={t("accessKeys.delete")}
+              aria-label={t("accessKeys.deleteNamed", { id: k.id })}
             />
           </div>,
         ])}

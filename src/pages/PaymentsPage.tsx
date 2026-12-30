@@ -10,6 +10,9 @@ import { Button } from "../components/ui/Button";
 import { IconButton } from "../components/ui/IconButton";
 import { KeyDeliveryModal } from "../components/modals/KeyDeliveryModal";
 import { EditPaymentModal } from "../components/modals/EditPaymentModal";
+import { useTranslation } from "../i18n/useTranslation";
+import { translateError } from "../i18n/errorMessages";
+import { translatePaymentMethod } from "../i18n/labels";
 
 interface PaymentsPageProps {
   search: string;
@@ -29,6 +32,7 @@ export default function PaymentsPage({
   onError,
   onAuthError,
 }: PaymentsPageProps) {
+  const { t } = useTranslation();
   const [payments, setPayments] = useState<PaymentItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -50,7 +54,7 @@ export default function PaymentsPage({
             ? (err as { status?: number }).status
             : undefined;
         if (status === 401) onAuthError();
-        else onError(err instanceof Error ? err.message : "Failed to load payments");
+        else onError(translateError(err, "payments.loadFailed", t));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -58,7 +62,7 @@ export default function PaymentsPage({
     return () => {
       cancelled = true;
     };
-  }, [refreshKey, onAuthError, onError]);
+  }, [refreshKey, onAuthError, onError, t]);
 
   async function handleConfirm(paymentId: string | number) {
     onError("");
@@ -80,7 +84,7 @@ export default function PaymentsPage({
       });
       setRefreshKey((k) => k + 1);
     } catch (err: unknown) {
-      onError(err instanceof Error ? err.message : "Failed to confirm payment");
+      onError(translateError(err, "payments.confirmFailed", t));
     } finally {
       setConfirmingId(null);
     }
@@ -89,7 +93,11 @@ export default function PaymentsPage({
   async function handleDelete(p: PaymentItem) {
     if (
       !window.confirm(
-        `Delete payment #${p.id} (${p.customer} · ${Number(p.amount).toLocaleString()} MMK)?`
+        t("payments.confirmDelete", {
+          id: p.id,
+          customer: p.customer,
+          amount: Number(p.amount).toLocaleString(),
+        })
       )
     ) {
       return;
@@ -99,31 +107,31 @@ export default function PaymentsPage({
     setDeletingId(p.id);
     try {
       await api.deletePayment(p.id);
-      onNotice(`Payment #${p.id} deleted.`);
+      onNotice(t("payments.deleted", { id: p.id }));
       setRefreshKey((k) => k + 1);
     } catch (err: unknown) {
-      onError(err instanceof Error ? err.message : "Failed to delete payment");
+      onError(translateError(err, "payments.deleteFailed", t));
     } finally {
       setDeletingId(null);
     }
   }
 
-  if (loading) return <LoadingCard label="Payments" />;
+  if (loading) return <LoadingCard label={t("nav.payments")} />;
 
   return (
     <div className="space-y-5">
-      <h3 className="font-semibold text-slate-800">Payment Management</h3>
+      <h3 className="font-semibold text-slate-800">{t("payments.title")}</h3>
       <Table
         columns={[
-          "Payment ID",
-          "Customer",
-          "Plan",
-          "Type",
-          "Amount",
-          "Method",
-          "Date",
-          "Status",
-          "Action",
+          t("payments.col.id"),
+          t("payments.col.customer"),
+          t("payments.col.plan"),
+          t("payments.col.type"),
+          t("payments.col.amount"),
+          t("payments.col.method"),
+          t("payments.col.date"),
+          t("payments.col.status"),
+          t("payments.col.action"),
         ]}
         rows={filterBySearch(payments, search).map((p) => [
           p.id,
@@ -131,7 +139,7 @@ export default function PaymentsPage({
           p.plan || "—",
           p.type || "—",
           `${Number(p.amount).toLocaleString()} MMK`,
-          p.method,
+          translatePaymentMethod(p.method, t),
           p.date,
           <StatusBadge key={p.id} status={p.status} />,
           <div key={`act-${p.id}`} className="flex items-center gap-3">
@@ -142,7 +150,7 @@ export default function PaymentsPage({
                 loading={confirmingId === p.id}
                 onClick={() => handleConfirm(p.id)}
               >
-                {confirmingId === p.id ? "Confirming..." : "Confirm"}
+                {confirmingId === p.id ? t("payments.confirming") : t("payments.confirm")}
               </Button>
             )}
             <IconButton
@@ -153,8 +161,8 @@ export default function PaymentsPage({
                 onError("");
                 setEditTarget(p);
               }}
-              title="Edit payment"
-              aria-label={`Edit payment #${p.id}`}
+              title={t("payments.edit")}
+              aria-label={t("payments.editNamed", { id: p.id })}
             />
             <IconButton
               variant="tertiary"
@@ -162,8 +170,8 @@ export default function PaymentsPage({
               icon={<Trash2 />}
               onClick={() => handleDelete(p)}
               disabled={deletingId === p.id}
-              title="Delete payment"
-              aria-label={`Delete payment #${p.id}`}
+              title={t("payments.delete")}
+              aria-label={t("payments.deleteNamed", { id: p.id })}
             />
           </div>,
         ])}

@@ -45,6 +45,8 @@ import { CustomerInfoPanel } from "../components/messaging/CustomerInfoPanel";
 import { ChannelSettingsModal } from "../components/messaging/ChannelSettingsModal";
 import { QuickRepliesModal } from "../components/messaging/QuickRepliesModal";
 import { AutomationSettingsModal } from "../components/messaging/AutomationSettingsModal";
+import { useTranslation } from "../i18n/useTranslation";
+import { translateErrorMessage, translateError } from "../i18n/errorMessages";
 
 interface MessagesPageProps {
   search: string;
@@ -60,6 +62,7 @@ function handleApiAuthError(error: unknown, onAuthError: () => void) {
 }
 
 export default function MessagesPage({ search, onNotice, onError, onAuthError }: MessagesPageProps) {
+  const { t, tPlural } = useTranslation();
   const [conversations, setConversations] = useState<MessageConversation[]>([]);
   const [contacts, setContacts] = useState<MessageContact[]>([]);
   const [channels, setChannels] = useState<ChannelsResponse["channels"]>([]);
@@ -115,9 +118,7 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
   const refreshChannelsInfo = useCallback(async () => {
     if (!isMessagingApiConfigured) {
       setChannelsInfo(null);
-      setChannelsError(
-        "Messaging API is not configured. Set VITE_MESSAGING_API_URL to your Vercel deployment URL."
-      );
+      setChannelsError(t("messages.error.apiMissing"));
       return;
     }
     setChannelsLoading(true);
@@ -126,14 +127,13 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
       const info = await messagingApi.getChannels();
       setChannelsInfo(info);
     } catch (error: unknown) {
-      const message =
-        error instanceof Error ? error.message : "Could not load channel status.";
+      const message = translateError(error, "messages.error.channelStatus", t);
       setChannelsError(message);
       handleApiAuthError(error, onAuthError);
     } finally {
       setChannelsLoading(false);
     }
-  }, [onAuthError]);
+  }, [onAuthError, t]);
 
   // Firestore realtime listeners.
   useEffect(() => {
@@ -145,32 +145,61 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
         },
         (error) => {
           setLoadingConversations(false);
-          onError(`Could not load conversations: ${error.message}`);
+          onError(
+            t("messages.error.conversations", {
+              detail: translateErrorMessage(error.message, t),
+            })
+          );
         }
       ),
       subscribeContacts(
         (rows) => setContacts(rows),
-        (error) => onError(`Could not load contacts: ${error.message}`)
+        (error) =>
+          onError(
+            t("messages.error.contacts", {
+              detail: translateErrorMessage(error.message, t),
+            })
+          )
       ),
       subscribeChannels(
         (rows) => setChannels(rows),
-        (error) => onError(`Could not load channels: ${error.message}`)
+        (error) =>
+          onError(
+            t("messages.error.channels", {
+              detail: translateErrorMessage(error.message, t),
+            })
+          )
       ),
       subscribeQuickReplies(
         (rows) => setQuickReplies(rows),
-        (error) => onError(`Could not load quick replies: ${error.message}`)
+        (error) =>
+          onError(
+            t("messages.error.quickReplies", {
+              detail: translateErrorMessage(error.message, t),
+            })
+          )
       ),
       subscribeFaqs(
         (rows) => setFaqs(rows),
-        (error) => onError(`Could not load FAQs: ${error.message}`)
+        (error) =>
+          onError(
+            t("messages.error.faqs", {
+              detail: translateErrorMessage(error.message, t),
+            })
+          )
       ),
       subscribeMessagingSettings(
         (value) => setSettings(value),
-        (error) => onError(`Could not load messaging settings: ${error.message}`)
+        (error) =>
+          onError(
+            t("messages.error.settings", {
+              detail: translateErrorMessage(error.message, t),
+            })
+          )
       ),
     ];
     return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
-  }, [onError]);
+  }, [onError, t]);
 
   // Channel status and AI configuration come from the authenticated Vercel API.
   useEffect(() => {
@@ -184,9 +213,14 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
     return subscribeMessages(
       selectedId,
       (rows) => setMessages(rows),
-      (error) => onError(`Could not load messages: ${error.message}`)
+      (error) =>
+        onError(
+          t("messages.error.messages", {
+            detail: translateErrorMessage(error.message, t),
+          })
+        )
     );
-  }, [selectedId, onError]);
+  }, [selectedId, onError, t]);
 
   // Mark a conversation read once when it is opened with unread messages.
   useEffect(() => {
@@ -199,9 +233,9 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
     markedReadRef.current.add(selectedConversation.id);
     void markConversationRead(selectedConversation.id).catch((error: unknown) => {
       markedReadRef.current.delete(selectedConversation.id);
-      onError(error instanceof Error ? error.message : "Could not mark the conversation as read.");
+      onError(translateError(error, "messages.error.markRead", t));
     });
-  }, [selectedConversation, onError]);
+  }, [selectedConversation, onError, t]);
 
   // Load linked VPN customer details (safe fields only; never access keys).
   useEffect(() => {
@@ -220,7 +254,7 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
       })
       .catch((error: unknown) => {
         if (!cancelled) {
-          setLinkedError(error instanceof Error ? error.message : "Could not load the linked customer.");
+          setLinkedError(translateError(error, "messages.error.linkedCustomer", t));
         }
       })
       .finally(() => {
@@ -229,7 +263,7 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
     return () => {
       cancelled = true;
     };
-  }, [selectedContact?.linkedCustomerId]);
+  }, [selectedContact?.linkedCustomerId, t]);
 
   function selectConversation(conversationId: string) {
     setSelectedId(conversationId);
@@ -263,9 +297,9 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
     const next = String(selectedConversation.status) === "resolved" ? "open" : "resolved";
     try {
       await updateConversationMetadata(selectedConversation.id, { status: next });
-      onNotice(next === "resolved" ? "Conversation marked as resolved." : "Conversation reopened.");
+      onNotice(next === "resolved" ? t("messages.notice.resolved") : t("messages.notice.reopened"));
     } catch (error: unknown) {
-      onError(error instanceof Error ? error.message : "Could not update the conversation status.");
+      onError(translateError(error, "messages.error.statusUpdate", t));
     }
   }
 
@@ -311,17 +345,17 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
   const sendDisabledReason = selectedConversation
     ? !canSend
       ? !activeChannel
-        ? "This channel is not connected. Reconnect it in Channels before replying."
+        ? t("messages.sendDisabled.channel")
         : selectedBusinessConnection?.isEnabled === false
-        ? "This Telegram Business connection is disabled. Reconnect the bot in Telegram Business settings."
+        ? t("messages.sendDisabled.businessDisabled")
         : businessConnectionBlocked
-        ? 'The bot is missing the "Reply to messages" business permission.'
-        : "Telegram's 24-hour business reply window has expired. Wait for the customer to send a new message."
+        ? t("messages.sendDisabled.businessPermission")
+        : t("messages.sendDisabled.businessWindow")
       : null
     : null;
 
   if (loadingConversations) {
-    return <LoadingCard label="Messages" />;
+    return <LoadingCard label={t("messages.loading")} />;
   }
 
   const infoPanel = selectedConversation ? (
@@ -344,21 +378,23 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
   return (
     <div className="space-y-4">
       {!isMessagingApiConfigured && (
-        <AlertBanner
-          type="error"
-          message="Messaging API is not configured. Set VITE_MESSAGING_API_URL to your Vercel deployment URL so replies, channel connections and AI features can work. Existing conversations can still be viewed."
-        />
+        <AlertBanner type="error" message={t("messages.apiNotConfiguredBanner")} />
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
           <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 shadow-sm">
             <Inbox size={15} className="text-[var(--color-text-link)]" />
-            {conversations.length} conversation{conversations.length === 1 ? "" : "s"}
+            {tPlural(
+              "messages.conversationCount.one",
+              "messages.conversationCount.other",
+              conversations.length,
+              { count: conversations.length }
+            )}
           </span>
           {totalUnread > 0 && (
             <span className="flex items-center gap-1.5 rounded-full bg-[var(--color-action-primary-default)] px-3 py-1.5 text-xs font-medium text-white">
-              {totalUnread} unread
+              {t("messages.unreadCount", { count: totalUnread })}
             </span>
           )}
           {channels
@@ -383,29 +419,29 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
             className="flex items-center gap-1.5 rounded-lg border bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-gray-50"
           >
             <Plug size={14} />
-            Channels
+            {t("messages.channels")}
           </button>
           <button
             onClick={() => setQuickRepliesOpen(true)}
             className="flex items-center gap-1.5 rounded-lg border bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-gray-50"
           >
             <Zap size={14} />
-            Quick Replies
+            {t("messages.quickReplies")}
           </button>
           <button
             onClick={() => setAutomationOpen(true)}
             className="flex items-center gap-1.5 rounded-lg border bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-gray-50"
           >
             <Settings2 size={14} />
-            AI &amp; Automation
+            {t("messages.aiAutomation")}
           </button>
           <IconButton
             variant="secondary"
             size="sm"
             icon={<RefreshCw className={channelsLoading ? "animate-spin" : ""} />}
             onClick={() => void refreshChannelsInfo()}
-            title="Refresh channel status"
-            aria-label="Refresh channel status"
+            title={t("messages.refreshChannels")}
+            aria-label={t("messages.refreshChannels")}
           />
         </div>
       </div>
@@ -456,10 +492,9 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-action-primary-subtle)] text-[var(--color-text-link)]">
                 <MessagesSquare size={26} />
               </div>
-              <h3 className="font-semibold text-slate-800">Select a conversation</h3>
+              <h3 className="font-semibold text-slate-800">{t("messages.selectConversation")}</h3>
               <p className="max-w-sm text-sm text-slate-500">
-                Choose a conversation from the list to read customer messages and reply. Connect
-                Telegram in Channels to start receiving customer chats.
+                {t("messages.selectConversationDesc")}
               </p>
             </div>
           )}
@@ -526,8 +561,7 @@ export default function MessagesPage({ search, onNotice, onError, onAuthError }:
       )}
       <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
         <Sparkles size={12} />
-        AI drafts require operator approval. Automated replies stay off until enabled in AI &amp;
-        Automation.
+        {t("messages.aiDraftsNote")}
       </div>
     </div>
   );

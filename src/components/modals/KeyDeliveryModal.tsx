@@ -5,6 +5,7 @@ import { IconButton } from "../ui/IconButton";
 import { Input } from "../ui/Input";
 import type { KeyDelivery } from "../../types";
 import { copyToClipboard } from "../../utils/format";
+import { useTranslation } from "../../i18n/useTranslation";
 
 /**
  * Modal shown immediately after confirming a payment, displaying the customer's
@@ -17,6 +18,7 @@ export function KeyDeliveryModal({
   delivery: KeyDelivery;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [copyState, setCopyState] = useState<"" | "copied" | "failed">("");
 
   async function handleCopy() {
@@ -39,34 +41,36 @@ export function KeyDeliveryModal({
         <div className="flex justify-between items-center mb-4">
           <h3 className="font-bold text-lg">
             {delivery.type === "Renewal"
-              ? "Renewal confirmed"
-              : "Payment confirmed: access key created"}
+              ? t("keyDelivery.renewalConfirmed")
+              : t("keyDelivery.paymentConfirmed")}
           </h3>
           <IconButton
             variant="tertiary"
             icon={<X />}
-            aria-label="Close"
+            aria-label={t("common.close")}
             onClick={onClose}
           />
         </div>
 
         <p className="text-sm text-slate-600 mb-1">
-          Customer: <span className="font-medium">{delivery.customer || "—"}</span>
+          {t("keyDelivery.customer")}:{" "}
+          <span className="font-medium">{delivery.customer || "—"}</span>
         </p>
         {delivery.server && (
           <p className="text-sm text-slate-600 mb-1">
-            Server: <span className="font-medium">{delivery.server}</span>
+            {t("keyDelivery.server")}: <span className="font-medium">{delivery.server}</span>
           </p>
         )}
         {delivery.expiresAt && (
           <p className="text-sm text-slate-600 mb-4">
-            Active until: <span className="font-medium">{delivery.expiresAt}</span>
+            {t("keyDelivery.activeUntil")}:{" "}
+            <span className="font-medium">{delivery.expiresAt}</span>
           </p>
         )}
 
         {delivery.simulated && (
           <div className="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm">
-            Outline is not connected, so this is a simulated link and will not work.
+            {t("keyDelivery.simulatedWarning")}
           </div>
         )}
 
@@ -75,7 +79,7 @@ export function KeyDeliveryModal({
             <div className="flex gap-2">
               <Input
                 id="key-delivery-access-link"
-                label="Access link to send to the customer"
+                label={t("keyDelivery.accessLink")}
                 readOnly
                 value={delivery.accessUrl}
                 onFocus={(e) => e.currentTarget.select()}
@@ -87,26 +91,20 @@ export function KeyDeliveryModal({
                 className="shrink-0"
                 leadingIcon={<Copy size={16} />}
               >
-                {copyState === "copied" ? "Copied!" : "Copy"}
+                {copyState === "copied" ? t("common.copied") : t("common.copy")}
               </Button>
             </div>
             {copyState === "failed" && (
-              <p className="text-xs text-red-600 mt-2">
-                Could not copy automatically. Click the box and press Ctrl+C.
-              </p>
+              <p className="text-xs text-red-600 mt-2">{t("keyDelivery.copyFailed")}</p>
             )}
             <p className="text-xs text-slate-500 mt-3">
-              The customer pastes this link into the Outline app (Add server) to connect.
               {delivery.type === "Renewal"
-                ? " This is the same link they already use, so only resend it if they lost it."
-                : ""}{" "}
-              You can copy it again later from the Access Keys page.
+                ? t("keyDelivery.help.renewal")
+                : t("keyDelivery.help.new")}
             </p>
           </>
         ) : (
-          <p className="text-sm text-slate-600">
-            No access link is stored for this key. Open it in Outline Manager instead.
-          </p>
+          <p className="text-sm text-slate-600">{t("keyDelivery.noAccessLink")}</p>
         )}
 
         {delivery.usageUrl && (
@@ -114,25 +112,23 @@ export function KeyDeliveryModal({
             <div className="flex gap-2">
               <Input
                 id="key-delivery-usage-link"
-                label="Public usage link"
+                label={t("keyDelivery.publicUsageLink")}
                 readOnly
                 value={delivery.usageUrl}
                 onFocus={(e) => e.currentTarget.select()}
                 containerClassName="min-w-0 flex-1"
               />
               <Button variant="secondary" onClick={handleCopyUsage} className="shrink-0">
-                Copy
+                {t("common.copy")}
               </Button>
             </div>
-            <p className="text-xs text-slate-500 mt-2">
-              This link shows usage and connected devices without an account or password.
-            </p>
+            <p className="text-xs text-slate-500 mt-2">{t("keyDelivery.usageLinkHelp")}</p>
           </div>
         )}
 
         <div className="flex justify-end gap-2 pt-5">
           <Button variant="secondary" onClick={onClose}>
-            Close
+            {t("common.close")}
           </Button>
         </div>
       </div>

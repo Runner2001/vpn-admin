@@ -12,6 +12,9 @@ import {
 } from "../../domain/faq/library";
 import { faqMatchKeys, validateFaqImportDraft } from "../../domain/faq/rules";
 import type { AiStatus } from "../../domain/messaging/entities";
+import type { TranslationKey } from "../../i18n/translations";
+import { useTranslation } from "../../i18n/useTranslation";
+import { translateError } from "../../i18n/errorMessages";
 import { bulkCreateFaqs, generateFaqDraft } from "../../services/messaging";
 
 export interface PendingFaq extends FaqImportInput {
@@ -30,6 +33,13 @@ export interface UseFaqImportParams {
   onError: (message: string) => void;
   onImported: (message: string) => void;
 }
+
+const VALIDATION_ERROR_KEYS: Record<string, TranslationKey> = {
+  "English question is required.": "faq.validation.questionEn",
+  "Myanmar question is required.": "faq.validation.questionMy",
+  "English answer is required.": "faq.validation.answerEn",
+  "Myanmar answer is required.": "faq.validation.answerMy",
+};
 
 function starterDraft(item: StarterFaq): PendingFaq {
   return {
@@ -66,6 +76,7 @@ export function useFaqImport({
   onError,
   onImported,
 }: UseFaqImportParams) {
+  const { t, language } = useTranslation();
   const [pending, setPending] = useState<PendingFaq[]>(makeStarterPending);
   const [saving, setSaving] = useState(false);
   const [aiBusyId, setAiBusyId] = useState<string | null>(null);
@@ -86,19 +97,21 @@ export function useFaqImport({
   }, [existingFaqs]);
 
   const duplicateMap = useMemo(() => {
-    const map = new Map<string, string>();
+    const map = new Map<string, TranslationKey>();
     const pendingSeen = new Set<string>();
     for (const item of pending) {
       const keys = faqMatchKeys(item);
-      let reason = "";
+      let reason: TranslationKey | null = null;
       if (keys.some((key) => existingKeys.has(key))) {
-        reason = "Already exists in Business FAQs — skipped";
+        reason = "faq.duplicateExisting";
       } else if (keys.some((key) => pendingSeen.has(key))) {
-        reason = "Duplicate of another pending FAQ — skipped";
+        reason = "faq.duplicatePending";
       } else if (item.include) {
         for (const key of keys) pendingSeen.add(key);
       }
-      map.set(item.localId, reason);
+      if (reason) {
+        map.set(item.localId, reason);
+      }
     }
     return map;
   }, [pending, existingKeys]);
@@ -132,16 +145,12 @@ export function useFaqImport({
   }
 
   function handleResetLibrary() {
-    if (
-      !window.confirm(
-        "Reset the pending list to the 14 starter FAQs? Unsaved edits and AI drafts will be discarded. Nothing already saved in Business FAQs is affected."
-      )
-    ) {
+    if (!window.confirm(t("faq.confirmReset"))) {
       return;
     }
     clearFeedback();
     setPending(makeStarterPending());
-    setLocalInfo("Pending list reset to the starter library. Nothing was saved.");
+    setLocalInfo(t("faq.info.reset"));
   }
 
   function handleRemove(localId: string) {
@@ -171,8 +180,7 @@ export function useFaqImport({
 
   async function handleRegenerate(item: PendingFaq) {
     if (!aiConfigured) {
-      const message =
-        "AI is not configured. Add AI_API_KEY in Vercel Environment Variables to regenerate FAQ text.";
+      const message = t("faq.error.aiNotConfiguredRegenerate");
       setLocalError(message);
       onError(message);
       return;
@@ -201,12 +209,9 @@ export function useFaqImport({
         manualOnly: Boolean(faq.manualOnly || item.manualOnly || item.starter?.manualOnly),
         aiGenerated: true,
       });
-      setLocalInfo(
-        `Draft regenerated with ${model}. Review and edit before saving — nothing has been saved yet.`
-      );
+      setLocalInfo(t("faq.info.regenerated", { model }));
     } catch (error: unknown) {
-      const message =
-        error instanceof Error ? error.message : "Could not regenerate the FAQ draft.";
+      const message = translateError(error, "faq.error.regenerate", t);
       setLocalError(message);
       onError(message);
     } finally {
@@ -217,14 +222,13 @@ export function useFaqImport({
   async function handleGenerateNew() {
     const topic = aiTopic.trim();
     if (!topic) {
-      const message = "Enter a topic or question for the new FAQ.";
+      const message = t("faq.error.enterTopic");
       setLocalError(message);
       onError(message);
       return;
     }
     if (!aiConfigured) {
-      const message =
-        "AI is not configured. Add AI_API_KEY in Vercel Environment Variables to generate FAQ drafts.";
+      const message = t("faq.error.aiNotConfiguredGenerate");
       setLocalError(message);
       onError(message);
       return;
@@ -252,12 +256,9 @@ export function useFaqImport({
       };
       setPending((items) => [...items, newItem]);
       setAiTopic("");
-      setLocalInfo(
-        `New FAQ draft generated with ${model}. Review and edit it below before saving — nothing has been saved yet.`
-      );
+      setLocalInfo(t("faq.info.generated", { model }));
     } catch (error: unknown) {
-      const message =
-        error instanceof Error ? error.message : "Could not generate the FAQ draft.";
+      const message = translateError(error, "faq.error.generate", t);
       setLocalError(message);
       onError(message);
     } finally {
@@ -270,8 +271,8 @@ export function useFaqImport({
     if (!selectedItems.length) {
       const message =
         pending.length && duplicateCount === pending.length
-          ? "No FAQs were saved: every pending entry already exists in Business FAQs."
-          : "Select at least one FAQ to save.";
+          ? t("faq.error.noFaqsAllExist")
+          : t("faq.error.selectAtLeastOne");
       setLocalError(message);
       onError(message);
       return;
@@ -279,7 +280,11 @@ export function useFaqImport({
     for (const item of selectedItems) {
       const validationError = validateFaqImportDraft(item);
       if (validationError) {
-        const message = `FAQ ${item.number}: ${validationError}`;
+        const validationKey = VALIDATION_ERROR_KEYS[validationError];
+        const message = t("faq.error.validationPrefix", {
+          number: item.number,
+          validation: validationKey ? t(validationKey) : validationError,
+        });
         setLocalError(message);
         onError(message);
         return;
@@ -301,22 +306,40 @@ export function useFaqImport({
         }))
       );
       if (result.saved > 0) {
-        const skippedNote = result.skippedDuplicates.length
-          ? ` ${result.skippedDuplicates.length} duplicate${result.skippedDuplicates.length === 1 ? "" : "s"} skipped.`
-          : "";
-        const message = `Saved ${result.saved} FAQ${result.saved === 1 ? "" : "s"} as disabled drafts in messageFaqs.${skippedNote} Enable each FAQ in Business FAQs to approve it.`;
+        const skippedCount = result.skippedDuplicates.length;
+        const skippedNote =
+          skippedCount > 0
+            ? t(
+                skippedCount === 1
+                  ? "faq.skippedDuplicates.one"
+                  : "faq.skippedDuplicates.other",
+                { count: skippedCount }
+              )
+            : "";
+        const message =
+          result.saved === 1
+            ? t("faq.notice.saved.one", { skipped: skippedNote })
+            : t("faq.notice.saved.other", {
+                saved: result.saved,
+                skipped: skippedNote,
+              });
         setPending(makeStarterPending());
         onImported(message);
         return;
       }
-      const skippedNote = result.skippedDuplicates.length
-        ? ` ${result.skippedDuplicates.length} duplicate${result.skippedDuplicates.length === 1 ? "" : "s"} were skipped.`
-        : "";
-      setLocalInfo(
-        `No new FAQs were saved: every selected entry already exists in messageFaqs.${skippedNote}`
-      );
+      const skippedCount = result.skippedDuplicates.length;
+      const skippedNote =
+        skippedCount > 0
+          ? t(
+              skippedCount === 1
+                ? "faq.skippedDuplicatesWere.one"
+                : "faq.skippedDuplicatesWere.other",
+              { count: skippedCount }
+            )
+          : "";
+      setLocalInfo(t("faq.info.noneSaved", { skipped: skippedNote }));
     } catch (error: unknown) {
-      const message = describeFaqWriteError(error);
+      const message = describeFaqWriteError(error, language);
       setLocalError(message);
       onError(message);
     } finally {

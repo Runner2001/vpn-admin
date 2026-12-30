@@ -1,3 +1,6 @@
+import { useTranslation } from "../../i18n/useTranslation";
+import { translateStatus } from "../../i18n/labels";
+
 const STATUS_STYLES: Record<string, string> = {
   Active: "bg-green-100 text-green-700",
   Confirmed: "bg-green-100 text-green-700",
@@ -22,15 +25,23 @@ const STATUS_STYLES: Record<string, string> = {
 
 /**
  * Color-coded status pill used across tables and server cards.
+ * Displays a localized label when the status is a known canonical UI status;
+ * the underlying canonical value is never altered.
  */
 export function StatusBadge({ status }: { status: string }) {
+  const { t } = useTranslation();
+  const canonicalKey =
+    Object.keys(STATUS_STYLES).find(
+      (key) => key.toLowerCase() === status.trim().toLowerCase(),
+    ) ?? status;
+
   return (
     <span
       className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ${
-        STATUS_STYLES[status] || "bg-gray-100 text-gray-600"
+        STATUS_STYLES[canonicalKey] || "bg-gray-100 text-gray-600"
       }`}
     >
-      {status}
+      {translateStatus(status, t)}
     </span>
   );
 }
