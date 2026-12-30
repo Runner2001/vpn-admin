@@ -246,3 +246,23 @@ Commit this slice, then continue **Part 3** with `createCustomer` or `renewCusto
 ### Next action
 
 Commit **Part 3** (all 5 Customers use cases migrated), then start **Part 4** (Plans write use cases & Subscriptions).
+
+## Follow-up - GitHub branch workflow (2026-12-30)
+
+### What changed
+
+- Created remote `development` and `staging` branches from `main`.
+- Set the promotion flow to topic branches (`feature/*`, `refactor/*`, `ui/*`) → `development` → `staging` (UAT) → `main`.
+- Protected `main`: pull requests are required, administrators are included, and force pushes and branch deletion are disabled. No approval count or required status checks were configured.
+- Deleted the six remote branches whose pull requests had already merged: `feature/customer-refactor`, `feature/telegram-business-inbox`, `runner2001-responsive-button-sizing`, `runner2001-add-ui-field-components`, `runner2001-replace-blue-styles-with-tokens`, and `runner2001-customer-usage-portal`.
+- Kept `feature/i18n-myanmar-english` and `refactor/component-structure`; neither had a merged pull request. `staging` and `development` remain unprotected as requested.
+
+### Checks run
+
+- GitHub API branch listing confirmed `main` is protected, `staging` and `development` exist, and the six selected branches are removed.
+- GitHub API protection read confirmed PR-required rules and disabled force pushes/deletions on `main`.
+- No application tests were run; no application code changed.
+
+### Next action
+
+Create new topic branches from `development`; merge to `staging` for UAT, then promote to `main`.
