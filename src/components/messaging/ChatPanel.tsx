@@ -27,7 +27,7 @@ import type {
 import { messagingApi, PROVIDER_LABELS } from "../../services/messaging";
 import { StatusBadge } from "../ui/StatusBadge";
 import { IconButton } from "../ui/IconButton";
-import { Textarea } from "../ui/Textarea";
+import { Input } from "../ui/Input";
 import { ProviderIcon } from "./ProviderIcon";
 import { useTranslation } from "../../i18n/useTranslation";
 import { translateError } from "../../i18n/errorMessages";
@@ -122,7 +122,7 @@ export function ChatPanel({
   const [quickOpen, setQuickOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const composerRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -136,14 +136,6 @@ export function ChatPanel({
     setQuickOpen(false);
     setMenuOpen(false);
   }, [conversation.id]);
-
-  // Auto-grow the composer textarea up to max-h-32.
-  useEffect(() => {
-    const el = textareaRef.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
-  }, [draft]);
 
   // Close composer popovers on outside click or Escape.
   useEffect(() => {
@@ -266,7 +258,7 @@ export function ChatPanel({
       const result = await messagingApi.suggestReply(conversation.id);
       setDraft(result.suggestion);
       setSuggestionLoaded(true);
-      textareaRef.current?.focus();
+      inputRef.current?.focus();
     } catch (error: unknown) {
       reportError(translateError(error, "chat.suggestFailed", t));
     } finally {
@@ -296,17 +288,18 @@ export function ChatPanel({
     }
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter" && !event.nativeEvent.isComposing) {
       event.preventDefault();
       void handleSend();
     }
   }
 
   function applyQuickReply(reply: QuickReply) {
-    setDraft((previous) => (previous.trim() ? `${previous.trimEnd()}\n${reply.content}` : reply.content));
+    const content = reply.content.replace(/\s*\n\s*/g, " ");
+    setDraft((previous) => (previous.trim() ? `${previous.trimEnd()} ${content}` : content));
     setQuickOpen(false);
-    textareaRef.current?.focus();
+    inputRef.current?.focus();
   }
 
   return (
@@ -664,19 +657,26 @@ export function ChatPanel({
           </div>
         )}
 
-        <div className="flex items-center gap-2 rounded-full border border-gray-300 bg-white py-2 pl-4 pr-2 transition-colors focus-within:border-[var(--color-action-primary-border)] focus-within:ring-2 focus-within:ring-[var(--color-focus-ring)]">
-          <Textarea
-            ref={textareaRef}
+        <div
+          className="flex cursor-text items-center gap-2 rounded-ds-6 border border-gray-300 bg-white py-2 pl-4 pr-2 transition-colors focus-within:border-[var(--color-action-primary-border)] focus-within:ring-2 focus-within:ring-[var(--color-focus-ring)]"
+          onClick={(event) => {
+            if (!(event.target instanceof Element) || !event.target.closest("button")) {
+              inputRef.current?.focus();
+            }
+          }}
+        >
+          <Input
+            ref={inputRef}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={handleKeyDown}
-            rows={1}
+            type="text"
             aria-label={t("chat.messageLabel")}
             placeholder={t("chat.messagePlaceholder")}
             disabled={!apiConfigured}
             size="sm"
             containerClassName="min-w-0 flex-1"
-            className="max-h-32 min-w-0 flex-1 resize-none overflow-y-auto"
+            className="!h-auto !min-h-0 !rounded-none !border-0 !bg-transparent !px-0 !py-0 !shadow-none focus:!border-0 focus:!shadow-none"
           />
 
           <div className="flex shrink-0 items-center gap-2">

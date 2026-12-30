@@ -19,20 +19,21 @@ export function KeyDeliveryModal({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const [copyState, setCopyState] = useState<"" | "copied" | "failed">("");
+  const [accessCopyState, setAccessCopyState] = useState<"" | "copied" | "failed">("");
+  const [usageCopyState, setUsageCopyState] = useState<"" | "copied" | "failed">("");
 
   async function handleCopy() {
     if (!delivery.accessUrl) return;
     const ok = await copyToClipboard(delivery.accessUrl);
-    setCopyState(ok ? "copied" : "failed");
-    setTimeout(() => setCopyState(""), 2000);
+    setAccessCopyState(ok ? "copied" : "failed");
+    setTimeout(() => setAccessCopyState(""), 2000);
   }
 
   async function handleCopyUsage() {
     if (!delivery.usageUrl) return;
     const ok = await copyToClipboard(delivery.usageUrl);
-    setCopyState(ok ? "copied" : "failed");
-    setTimeout(() => setCopyState(""), 2000);
+    setUsageCopyState(ok ? "copied" : "failed");
+    setTimeout(() => setUsageCopyState(""), 2000);
   }
 
   return (
@@ -76,7 +77,7 @@ export function KeyDeliveryModal({
 
         {delivery.accessUrl ? (
           <>
-            <div className="flex gap-2">
+            <div className="flex gap-2 items-end">
               <Input
                 id="key-delivery-access-link"
                 label={t("keyDelivery.accessLink")}
@@ -91,10 +92,10 @@ export function KeyDeliveryModal({
                 className="shrink-0"
                 leadingIcon={<Copy size={16} />}
               >
-                {copyState === "copied" ? t("common.copied") : t("common.copy")}
+                {accessCopyState === "copied" ? t("common.copied") : t("common.copy")}
               </Button>
             </div>
-            {copyState === "failed" && (
+            {accessCopyState === "failed" && (
               <p className="text-xs text-red-600 mt-2">{t("keyDelivery.copyFailed")}</p>
             )}
             <p className="text-xs text-slate-500 mt-3">
@@ -109,7 +110,7 @@ export function KeyDeliveryModal({
 
         {delivery.usageUrl && (
           <div className="mt-5 border-t pt-4">
-            <div className="flex gap-2">
+            <div className="flex gap-2 items-end">
               <Input
                 id="key-delivery-usage-link"
                 label={t("keyDelivery.publicUsageLink")}
@@ -118,10 +119,18 @@ export function KeyDeliveryModal({
                 onFocus={(e) => e.currentTarget.select()}
                 containerClassName="min-w-0 flex-1"
               />
-              <Button variant="secondary" onClick={handleCopyUsage} className="shrink-0">
-                {t("common.copy")}
+              <Button
+                variant="primary"
+                onClick={handleCopyUsage}
+                className="shrink-0"
+                leadingIcon={<Copy size={16} />}
+              >
+                {usageCopyState === "copied" ? t("common.copied") : t("common.copy")}
               </Button>
             </div>
+            {usageCopyState === "failed" && (
+              <p className="text-xs text-red-600 mt-2">{t("keyDelivery.copyFailed")}</p>
+            )}
             <p className="text-xs text-slate-500 mt-2">{t("keyDelivery.usageLinkHelp")}</p>
           </div>
         )}
