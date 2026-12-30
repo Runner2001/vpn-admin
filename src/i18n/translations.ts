@@ -1327,7 +1327,7 @@ const dictionary = {
   "automation.aEn": { en: "Approved answer (English)", my: "အတည်ပြုအဖြေ (English)" },
   "automation.aMy": { en: "Approved answer (Myanmar)", my: "အတည်ပြုအဖြေ (မြန်မာ)" },
   "automation.category": { en: "Category", my: "အမျိုးအစား" },
-  "automation.keywordTriggers": { en: "Keyword triggers (optional)", my: "သော့ချက်စကားလုံးအစပျိုးများ (ရွေးချယ်နိုင်သည်)" },
+  "automation.keywordTriggers": { en: "Keyword triggers (optional)", my: "သော့ချက်စကားလုံးများ (ရွေးချယ်နိုင်သည်)" },
   "automation.keywordPlaceholder": { en: "price, cost, plan", my: "စျေးနှုန်း, ကုန်ကျစရိတ်, အစီအစဉ်" },
   "automation.manualOnlyCheckbox": {
     en: "Manual only — never auto-reply from keyword automation",

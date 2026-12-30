@@ -1,5 +1,24 @@
 # Handoff - 2026-12-29 Native Form Fields
 
+## Follow-up - Current working tree review (2026-12-30)
+
+- `src/components/messaging/ChatPanel.tsx` now uses the shared single-line `Input`; clicking the composer surface focuses it, Enter submits, and quick-reply line breaks are flattened to spaces. The composer radius uses the `rounded-ds-6` token utility.
+- `src/components/layout/Header.tsx` uses the conversation-list search label and placeholder, with the search icon positioned inside the input.
+- `src/i18n/LanguageSwitcher.tsx` changes the switcher control height to 26px.
+- `src/components/ui/Field.tsx` removes its default export; current `Field` imports use named exports.
+- `src/components/modals/KeyDeliveryModal.tsx` is covered by the Key delivery URL copy feedback follow-up below.
+- Checks attempted during this work (`npm run tokens:check`, `npm run build`, and `npm run lint`) exited with `SecItemCopyMatching failed -50` before reporting project results. `git diff --check` passed. No tests were run.
+- Next action: retry token check, build, and lint after resolving the local keychain error; manually verify composer focus/submission and the header search at supported widths.
+
+## Follow-up - Key delivery URL copy feedback (2026-12-30)
+
+- Updated `src/components/modals/KeyDeliveryModal.tsx` so the usage URL copy button matches the access URL button's primary style, copy icon, and copied label.
+- Access and usage URLs now use independent copy feedback states; failure feedback is also scoped to the URL that failed.
+- Preserved the pre-existing `items-end` alignment edits in both URL rows.
+- Checks: `npm run tokens:check` was attempted but stopped with `SecItemCopyMatching failed -50` from the local security keychain. No build, lint, or tests were run.
+- Figma was not accessed; this reuses the existing button styling in the same component without introducing a design change.
+- Next action: retry token check if the local keychain error is resolved.
+
 ## Follow-up - Main branch field-control conflict resolution (2026-12-30)
 
 - Completed the in-progress rebase of `main` onto `b5bafb5` (`origin/main`).

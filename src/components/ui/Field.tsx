@@ -60,5 +60,3 @@ export function Field({
     </div>
   );
 }
-
-export default Field;
