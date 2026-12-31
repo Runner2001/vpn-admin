@@ -2,7 +2,7 @@
 
 Use one row per shared component. Add confirmed entries only after checking the Figma component and code implementation.
 
-**Current state:** `Button` and `IconButton` are implemented in code and in active use across authentication, layout, modal, messaging, and page actions; they share variant and state styles from `src/components/ui/buttonStyles.ts`. The remaining rows are planning candidates from the Step 8 component-foundations scope and the app audit; they are not approved or implemented components.
+**Current state:** `Button`, `IconButton`, and `Modal` are implemented in code. `Button` and `IconButton` are in active use across authentication, layout, modal, messaging, and page actions; they share variant and state styles from `src/components/ui/buttonStyles.ts`. `Modal` is implemented and migrated into `EditKeyModal` only; the remaining modal migrations await owner approval. The remaining rows are planning candidates from the Step 8 component-foundations scope and the app audit; they are not approved or implemented components.
 
 | Component | Figma link | Status | Code component | Notes |
 |---|---|---|---|---|
@@ -11,13 +11,13 @@ Use one row per shared component. Add confirmed entries only after checking the 
 | Text field | `128:357` in the approved Figma component sheet | Implemented in code; Figma status is Draft | `src/components/ui/Input.tsx` | Shares `Field` label/help/error anatomy and `fieldStyles.ts` native-control state styles. Native input props and refs are forwarded. Default `responsive` uses 40px/16px below 1200px and 32px/14px from 1200px upward; fixed `sm` 32px/14px, `md` 40px/16px, and `lg` 48px/16px. Horizontal padding is 12px (`lg` 16px). |
 | Textarea | `128:575` in the approved Figma component sheet | Implemented in code; Figma status is Draft | `src/components/ui/Textarea.tsx` | Shares `Field` and native textarea props/refs. Minimum height is 80px for `sm`, 96px for `md`, and 112px for `lg`; default responsive mode uses 96px below 1200px and 80px from 1200px upward. |
 | Select | `128:484` in the approved Figma component sheet | Implemented in code; Figma status is Draft | `src/components/ui/Select.tsx` | Native select props and refs are forwarded, with the shared 40/32px responsive control height, 12px horizontal padding, 4px radius, 1px strong border, label/help/error anatomy, and semantic states. |
+| Modal | `154:557` in `04 — Components` (Figma not opened in this task; values taken from the task specification) | Implemented in code; migrated into `EditKeyModal` only; remaining modal migrations pending owner approval; Figma status not independently verified | `src/components/ui/Modal.tsx` | Props: `open`, `onClose`, `title`, `size` (`sm` 400px / `md` 600px default / `lg` 800px), `children`, optional `footer`, optional `busy`. Below 600px every size is a full-width bottom sheet with top corners rounded only. Portal dialog with `role="dialog"`, `aria-modal="true"`, `aria-labelledby`; overlay `--color-background-overlay`; panel `--color-background-surface`, 1px `--color-border-default`, 8px radius, no shadow; muted header with bottom border, 16px padding/gap; Title Small in the app language with `--color-text-primary`; shared tertiary `IconButton` close with translated label; body 16px padding, scrolls only, plain text Body Small in `--color-text-secondary`; footer 16px padding, 8px gap, right-aligned, no divider. Caps panel height with `dvh` (100dvh mobile, viewport minus overlay padding at 600px+), adds bottom safe-area padding via `env(safe-area-inset-bottom)`, locks background scroll, moves/traps/restores focus, closes on Escape/close unless `busy`, ignores overlay clicks, and leaves native controls unblocked. **Known conflict:** generated `size/container/modal/*` tokens are 448/512/672/768px and do not match the 400/600/800px task specification; implementation uses the task-specified widths pending an owner/token decision. |
 | Checkbox | TBD | Not started | TBD | Step 8 candidate |
 | Radio button | TBD | Not started | TBD | Step 8 candidate |
 | Tabs | TBD | Not started | TBD | Step 8 candidate |
 | Badge / status | TBD | Not started | TBD | |
 | Card | TBD | Not started | TBD | Step 8 candidate |
 | Data table | TBD | Not started | TBD | |
-| Dialog | TBD | Not started | TBD | Step 8 candidate |
 | Toast / notification | TBD | Not started | TBD | Step 8 candidate |
 | Empty state | TBD | Not started | TBD | Step 8 candidate |
 | Loading skeleton | TBD | Not started | TBD | Step 8 candidate |
