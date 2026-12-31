@@ -37,7 +37,7 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
             aria-pressed={isActive}
             onClick={() => setLanguage(code)}
             className={[
-              "inline-flex h-8 min-w-8 items-center justify-center rounded-[3px] px-2.5 text-xs whitespace-nowrap transition-colors",
+              "inline-flex h-[26px] min-w-8 items-center justify-center rounded-[3px] px-2.5 text-xs whitespace-nowrap transition-colors",
               "focus:outline-none focus-visible:[box-shadow:0_0_0_1px_var(--color-background-surface),0_0_0_3px_var(--color-focus-ring)]",
               LANGUAGE_TYPOGRAPHY[code],
               isActive

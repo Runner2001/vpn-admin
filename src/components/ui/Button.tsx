@@ -1,6 +1,6 @@
-import { useSyncExternalStore } from "react";
 import type React from "react";
 import { Loader2 } from "lucide-react";
+import { useTranslation } from "../../i18n/useTranslation";
 import {
   BUTTON_BASE_CLASSES,
   BUTTON_ICON_CLASSES,
@@ -55,26 +55,6 @@ const TYPOGRAPHY_CLASSES: Record<ButtonSize, { english: string; myanmar: string 
   },
 };
 
-function subscribeToDocumentLanguage(onChange: () => void) {
-  if (typeof MutationObserver === "undefined" || typeof document === "undefined") {
-    return () => {};
-  }
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["lang"],
-  });
-  return () => observer.disconnect();
-}
-
-function getDocumentLanguage() {
-  return typeof document === "undefined" ? "en" : document.documentElement.lang || "en";
-}
-
-function getServerLanguage() {
-  return "en";
-}
-
 function isMyanmarLanguage(lang: string | undefined) {
   return Boolean(lang && lang.trim().toLowerCase().startsWith("my"));
 }
@@ -92,7 +72,7 @@ function ButtonIcon({ children }: { children: React.ReactNode }) {
  * (`Button/Primary`, `Secondary`, `Tertiary`, `Danger`).
  *
  * Labels use the generated English/Button and English/Button Large text styles,
- * or their Myanmar counterparts when `lang` (or the document language) is `my`.
+ * or their Myanmar counterparts when `lang` (or the app language context) is `my`.
  * Optional leading/trailing icons render at 16px in the button text color.
  * The default `responsive` size uses md below 1200px and sm at 1200px and
  * above; `sm`, `md`, and `lg` remain available as fixed sizes.
@@ -111,12 +91,8 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
-  const documentLanguage = useSyncExternalStore(
-    subscribeToDocumentLanguage,
-    getDocumentLanguage,
-    getServerLanguage,
-  );
-  const isMyanmar = isMyanmarLanguage(lang ?? documentLanguage);
+  const { language } = useTranslation();
+  const isMyanmar = isMyanmarLanguage(lang ?? language);
   const typography = TYPOGRAPHY_CLASSES[size];
   const sizeClasses = SIZE_CLASSES[size];
   const isDisabled = Boolean(disabled || loading);
@@ -140,7 +116,7 @@ export function Button({
         sizeClasses.height,
         sizeClasses.pl,
         trailingIcon ? sizeClasses.prWithTrailingIcon : sizeClasses.pr,
-        isMyanmar ? typography.myanmar : typography.english,
+        isMyanmar ? "" : typography.english,
         BUTTON_VARIANT_CLASSES[variant],
         className,
       ]
@@ -149,7 +125,8 @@ export function Button({
       {...props}
     >
       {resolvedLeadingIcon ? <ButtonIcon>{resolvedLeadingIcon}</ButtonIcon> : null}
-      {children}
+      {/* Trim must live on the label span; text-box does not trim the flex button box. */}
+      <span className={isMyanmar ? typography.myanmar : undefined}>{children}</span>
       {trailingIcon ? <ButtonIcon>{trailingIcon}</ButtonIcon> : null}
     </button>
   );

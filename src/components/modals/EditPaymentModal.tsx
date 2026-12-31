@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import React, { useEffect, useId, useState } from "react";
 import { Button } from "../ui/Button";
-import { IconButton } from "../ui/IconButton";
 import { Input } from "../ui/Input";
+import { Modal } from "../ui/Modal";
 import { Select } from "../ui/Select";
 import { api } from "../../services/api";
 import type { PaymentItem, PlanItem } from "../../types";
@@ -26,6 +25,7 @@ export function EditPaymentModal({
   onError,
 }: EditPaymentModalProps) {
   const { t } = useTranslation();
+  const formId = useId();
   const [plans, setPlans] = useState<PlanItem[]>([]);
   const [form, setForm] = useState({
     plan_id: payment.planId ? String(payment.planId) : "",
@@ -79,95 +79,87 @@ export function EditPaymentModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl w-full max-w-md p-6">
-        <div className="flex justify-between items-center mb-6">
-          <h3 className="font-bold text-lg">
-            {t("editPayment.title", { id: payment.id, customer: payment.customer })}
-          </h3>
-          <IconButton
-            variant="tertiary"
-            icon={<X />}
-            aria-label={t("common.close")}
-            onClick={onClose}
-          />
-        </div>
+    <Modal
+      open
+      onClose={onClose}
+      title={t("editPayment.title", { id: payment.id, customer: payment.customer })}
+      busy={submitting}
+      footer={
+        <>
+          <Button type="button" variant="secondary" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button type="submit" form={formId} variant="primary" loading={submitting}>
+            {submitting ? t("common.saving") : t("common.saveChanges")}
+          </Button>
+        </>
+      }
+    >
+      <form id={formId} onSubmit={handleSubmit} className="space-y-ds-4">
+        <Select
+          id="edit-payment-plan"
+          label={t("customerModal.plan")}
+          value={form.plan_id}
+          onChange={(e) => setForm({ ...form, plan_id: e.target.value })}
+        >
+          <option value="">{t("editPayment.keepCurrent")}</option>
+          {plans.map((p) => (
+            <option key={p.id} value={String(p.id)}>
+              {t("editPayment.planOption", {
+                name: p.name,
+                price: Number(p.price).toLocaleString(),
+              })}
+            </option>
+          ))}
+        </Select>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-2 gap-ds-3">
+          <Input
+            id="edit-payment-amount"
+            label={t("customerModal.amount")}
+            required
+            type="number"
+            min="1"
+            value={form.amount}
+            onChange={(e) => setForm({ ...form, amount: e.target.value })}
+          />
           <Select
-            id="edit-payment-plan"
-            label={t("customerModal.plan")}
-            value={form.plan_id}
-            onChange={(e) => setForm({ ...form, plan_id: e.target.value })}
+            id="edit-payment-method"
+            label={t("customerModal.method")}
+            value={form.method}
+            onChange={(e) => setForm({ ...form, method: e.target.value })}
           >
-            <option value="">{t("editPayment.keepCurrent")}</option>
-            {plans.map((p) => (
-              <option key={p.id} value={String(p.id)}>
-                {t("editPayment.planOption", {
-                  name: p.name,
-                  price: Number(p.price).toLocaleString(),
-                })}
+            {methodOptions.map((m) => (
+              <option key={m.value} value={m.value}>
+                {m.label}
               </option>
             ))}
           </Select>
+        </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Input
-              id="edit-payment-amount"
-              label={t("customerModal.amount")}
-              required
-              type="number"
-              min="1"
-              value={form.amount}
-              onChange={(e) => setForm({ ...form, amount: e.target.value })}
-            />
-            <Select
-              id="edit-payment-method"
-              label={t("customerModal.method")}
-              value={form.method}
-              onChange={(e) => setForm({ ...form, method: e.target.value })}
-            >
-              {methodOptions.map((m) => (
-                <option key={m.value} value={m.value}>
-                  {m.label}
-                </option>
-              ))}
-            </Select>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <Select
-              id="edit-payment-type"
-              label={t("editPayment.type")}
-              value={form.type}
-              onChange={(e) => setForm({ ...form, type: e.target.value })}
-            >
-              <option value="New">{t("editPayment.typeNew")}</option>
-              <option value="Renewal">{t("editPayment.typeRenewal")}</option>
-            </Select>
-            <Select
-              id="edit-payment-status"
-              label={t("common.status")}
-              value={form.status}
-              onChange={(e) => setForm({ ...form, status: e.target.value })}
-            >
-              <option value="pending">{t("status.pending")}</option>
-              <option value="verified">{t("status.confirmed")}</option>
-              <option value="failed">{t("status.failed")}</option>
-              <option value="refunded">{t("status.refunded")}</option>
-            </Select>
-          </div>
-
-          <div className="flex justify-end gap-2 pt-3">
-            <Button type="button" variant="secondary" onClick={onClose}>
-              {t("common.cancel")}
-            </Button>
-            <Button type="submit" variant="primary" loading={submitting}>
-              {submitting ? t("common.saving") : t("common.saveChanges")}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="grid grid-cols-2 gap-ds-3">
+          <Select
+            id="edit-payment-type"
+            label={t("editPayment.type")}
+            value={form.type}
+            onChange={(e) => setForm({ ...form, type: e.target.value })}
+          >
+            <option value="New">{t("editPayment.typeNew")}</option>
+            <option value="Renewal">{t("editPayment.typeRenewal")}</option>
+          </Select>
+          <Select
+            id="edit-payment-status"
+            label={t("common.status")}
+            value={form.status}
+            onChange={(e) => setForm({ ...form, status: e.target.value })}
+          >
+            <option value="pending">{t("status.pending")}</option>
+            <option value="verified">{t("status.confirmed")}</option>
+            <option value="failed">{t("status.failed")}</option>
+            <option value="refunded">{t("status.refunded")}</option>
+          </Select>
+        </div>
+      </form>
+    </Modal>
   );
 }

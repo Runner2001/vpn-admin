@@ -34,16 +34,17 @@ export function Header({ title, search, setSearch, setOpen }: HeaderProps) {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-        <div className="hidden md:flex items-center bg-gray-100 px-3 py-2 rounded-lg">
-          <Search size={17} className="text-gray-400" />
+      <div className="flex items-center gap-2 shrink-0">
+
+        <div className="hidden ds-medium:flex relative">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <Input
-            aria-label={t("header.search")}
-            type="text"
-            placeholder={t("common.searchEllipsis")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            containerClassName="ml-2 w-44"
+              aria-label={t("conversationList.searchLabel")}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={t("common.search")}
+              containerClassName="w-full"
+              className="pl-9"
           />
         </div>
 

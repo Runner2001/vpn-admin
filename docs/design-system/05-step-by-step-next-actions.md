@@ -26,11 +26,7 @@ The current export has 22 text styles: the nine English scale styles plus Englis
 
 ## Step 3 — Verify vertical trim
 
-The user requested both top and bottom vertical trim. The current export records `leadingTrim: "CAP_HEIGHT"` as descriptive metadata on every text style, but no CSS implementation has been applied or verified. Investigate the actual Figma capability and whether it applies to text styles, text nodes, or only certain rendering contexts.
-
-- If supported, apply it consistently and verify in Figma and browser rendering.
-- If unsupported, document the limitation and propose a code-side equivalent only if it can be validated.
-- Do not report the trim as complete based on a metadata field alone.
+Implemented for Myanmar on 2026-12-31: `npm run tokens:sync` emits `text-box: trim-both cap alphabetic` for the 11 generated `.text-ds-myanmar-*` utilities (English unchanged); native `input`/`select`/`textarea` controls are excluded (`text-box: normal`) because Chromium clips Myanmar glyph ink and Firefox shifts text when trim is applied to native controls. `Button` applies the Myanmar typography and trim to a label `<span>` rather than the flex button. Chrome 159, Brave 159, and Firefox 162 were verified at 390px and 1920px; Safari 27.2 could not be automated because remote automation is disabled. The Figma export records `leadingTrim: "CAP_HEIGHT"` on all 22 styles as metadata only. See `03-typography.md` and the 2026-12-31 changelog entry. Remaining follow-up: verify Safari and decide whether long wrapping Button labels should grow beyond fixed control heights.
 
 ## Step 4 — Review foundations and token collections
 
@@ -120,7 +116,7 @@ On `06 — Documentation`, describe the handoff from Figma to code.
 Current code files:
 - `scripts/figma-export.json` — current machine-generated Figma export input (171 variables, 22 text styles, 1 effect style).
 - `src/styles/tokens.css` — generated CSS custom properties and effect shadow from the Figma export (do not hand-edit).
-- `src/styles/typography.css` — generated separate text-style metadata for the 22 text styles (do not hand-edit).
+- `src/styles/typography.css` — generated separate text-style metadata for the 22 text styles plus the Myanmar-only vertical trim rules (do not hand-edit).
 - `src/styles/tokens.meta.js` — generated Tailwind v3 theme maps and literal breakpoints (do not hand-edit).
 - `tailwind.config.js` — imports the generated theme maps while remaining on Tailwind v3.
 - `src/index.css` — imports generated styles and uses semantic global tokens.

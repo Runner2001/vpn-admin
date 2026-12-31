@@ -14,7 +14,7 @@ The frontend token pipeline is implemented and connected.
 - **File:** `VPN Dashboard — Design System`
 - **File key:** `bmaIkylfvVZOvSIjeLE3Cj`
 - **Current input:** `scripts/figma-export.json`
-- **Last verified:** 2026-12-29; `npm run tokens:check` passes with snapshot hash `e9b018f56fe5`
+- **Last verified:** 2026-12-31; `npm run tokens:check` passes with snapshot hash `756b8a71063a`
 
 | Collection | Mode | Exported variables | Emitted CSS custom properties | Notes |
 |---|---|---:|---:|---|
@@ -32,7 +32,8 @@ The primary color is teal **`#0097A9`** (primitive `teal/600`), used through the
 - 11 English styles using `Roboto`: the nine scale styles (Caption through Display) plus `English/Button` (14px SemiBold) and `English/Button Large` (16px SemiBold).
 - 11 Myanmar styles using `Noto Sans Myanmar`: the nine scale styles, each 1px smaller than the corresponding English scale style, plus `Myanmar/Button` (13px SemiBold) and `Myanmar/Button Large` (15px SemiBold).
 - All use 100% line height and zero letter spacing.
-- The export records `leadingTrim: "CAP_HEIGHT"` as descriptive metadata, but the generated CSS does not apply vertical trim.
+- The export records `leadingTrim: "CAP_HEIGHT"` on all 22 styles as Figma metadata; the generator and CSS do not consume that field. The generated CSS applies `text-box: trim-both cap alphabetic` only to the 11 `.text-ds-myanmar-*` utilities (English unchanged), and restores `text-box: normal` on native `input`, `select`, and `textarea` controls.
+- The refreshed export also sets input control dimension tokens to compact 32px / standard 40px / comfortable 48px in `src/styles/tokens.css`.
 
 **Effect styles** are also outside the variable count. One `Button/Focus` focus-ring style is exported and rendered as a `--shadow-button-focus` custom property in `src/styles/tokens.css`:
 
@@ -138,7 +139,7 @@ If Figma Desktop requires a workspace-assigned plugin ID during import, create a
 ## Validation and drift detection
 
 - **Idempotency:** running `npm run tokens:sync` twice with the same export leaves generated file hashes unchanged.
-- **Drift check:** `npm run tokens:check` exits non-zero with a line diff if any generated file is missing or differs from the generator output. It does not contact Figma; refresh the snapshot first when Figma changes. The current check reports 3 collections, 171 variables (167 CSS custom properties + 4 literal breakpoints), 22 text styles, and hash `e9b018f56fe5`.
+- **Drift check:** `npm run tokens:check` exits non-zero with a line diff if any generated file is missing or differs from the generator output. It does not contact Figma; refresh the snapshot first when Figma changes. The current check reports 3 collections, 171 variables (167 CSS custom properties + 4 literal breakpoints), 22 text styles, and hash `756b8a71063a`.
 - **Inventory validation:** expected collection names/modes/counts, local-only collections, variable membership, resolved types, single mode values, required `codeSyntax.WEB`, alias targets/types/cycles, duplicate CSS names, literal breakpoint values, and dimension classifications are checked by the generator.
 - **Runtime validation:** `npm run build` verifies the Vite/PostCSS/Tailwind v3 pipeline and includes the generated token CSS in the bundle. Value comparisons against the live snapshot are recorded in the historical `token-audit.md` and task summary.
 - **Audit:** remaining application palette utilities and legacy issues are recorded in `token-audit.md`. That dated audit file is historical and describes an earlier snapshot; it is intentionally left unchanged. Tokens are connected; broad component-class migration is intentionally not performed in this task.
@@ -147,7 +148,7 @@ If Figma Desktop requires a workspace-assigned plugin ID during import, create a
 
 - **Manual export step:** live Figma access from this environment requires the explicit local plugin export described above. The Node script cannot fetch the file by itself without Enterprise REST Variables access.
 - **Plugin UI not yet exercised in Figma Desktop:** the checked-in snapshot was captured programmatically through the authenticated Figma page using the same Plugin API; confirm the plugin's download/copy action when first running it. After updating `code.js`/`ui.html`, reload or reimport the plugin in Figma Desktop so it exports the compact shape including `effectStyles` and downloads `figma-export.json`.
-- **Typography vertical trim:** the export records `leadingTrim: "CAP_HEIGHT"` metadata, but the generated CSS does not apply or claim vertical trim. It remains unverified in rendering.
+- **Typography vertical trim:** the export records `leadingTrim: "CAP_HEIGHT"` metadata on all 22 styles; the generated CSS applies `text-box: trim-both cap alphabetic` only to the 11 Myanmar text-style utilities and excludes native `input`/`select`/`textarea` controls with `text-box: normal` (Chromium clipped Myanmar glyph ink and Firefox shifted text when trim was applied to native controls). No padding or translate offsets are used. Chrome 159, Brave 159, and Firefox 162 were verified; Safari 27.2 was not automated because remote automation is disabled. Chromium still computes `line-height: normal` on the native `<select>`, and Firefox computes its own input line height despite the 100% generated class; these browser behaviors were reported rather than worked around.
 - **Hosted fonts:** `index.html` loads Roboto and Noto Sans Myanmar from Google Fonts with the confirmed URL; fonts are not bundled locally. Offline or blocked-network environments need a self-hosted/font-asset decision.
 - **Not all app colors migrated:** many components still use default Tailwind palette utilities. Confirmed matches and unresolved/one-off values are listed in `token-audit.md` and were intentionally preserved to avoid a broad visual redesign. The teal primary migration replaced primary action, link, focus, and primary-badge blue classes across `src/`; informational/status blue remains in `StatusBadge`, `UsageCell`, `MonitoringPage`, `ServerModal`, `FaqBulkImport`, and `ChatPanel` AI notices, and third-party brand sky/indigo remains for Telegram/Messenger identities.
 - **Legacy `src/App.css`:** not imported by any entry point; it references undefined legacy variables (`--accent`, `--border`, etc.). It was preserved untouched and is documented as unresolved in `token-audit.md`.

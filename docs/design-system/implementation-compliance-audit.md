@@ -103,6 +103,6 @@ All routes in `src/App.tsx` are active (10 pages: 9 authenticated lazy-loaded + 
 
 1. **Draft / missing Figma specs:** `Input`, `Select`, and `Textarea` are still `Draft` in Figma; `StatusBadge`, `Table`, `Modal`, `AlertBanner`, `StatCard`, `LoadingCard`, and `LanguageSwitcher` do not yet have approved Figma node links recorded in `component-inventory.md`.
 2. **Dark theme / login backdrop:** `App.tsx` auth-check screen uses `bg-slate-950`; confirm whether it should stay dark or use the approved light canvas token (per "do not introduce a dark theme without approval").
-3. **Typography vertical trim:** Exported as metadata only (`leadingTrim: "CAP_HEIGHT"`); not active in CSS. Do not claim it is applied during visual checks.
+3. **Typography vertical trim:** CSS trim is implemented for the 11 generated Myanmar text-style utilities only (`text-box: trim-both cap alphabetic`), with native `input`/`select`/`textarea` excluded and `Button` labels trimmed on their `<span>`; English styles remain untrimmed. The Figma export's `leadingTrim: "CAP_HEIGHT"` remains metadata only. Chrome 159, Brave 159, and Firefox 162 were verified; Safari 27.2 is unverified because remote automation is disabled.
 4. **Checkbox / File input controls:** No shared design-system components exist yet for checkboxes (9 in messaging) or file inputs (1 in `ChatPanel.tsx`).
 5. **Dual-track coordination:** Keep architecture-only refactors (Clean Architecture Parts 2–8) and visual token migrations (Batches A–E) in separate, reviewable commits.

@@ -4,7 +4,7 @@
  * Regenerate: npm run tokens:sync
  * Check drift: npm run tokens:check
  * Typography metadata exported separately from the 171 Figma Variables.
- * Vertical trim metadata is not applied here; see docs/design-system/03-typography.md.
+ * Vertical trim is applied only to generated Myanmar text-style utilities (native form controls excluded); see docs/design-system/03-typography.md.
  * ========================================================================== */
 :root {
   /* Font families */
@@ -165,4 +165,34 @@
   --typography-myanmar-title-small-font-weight: 500;
   --typography-myanmar-title-small-line-height: 100%;
   --typography-myanmar-title-small-letter-spacing: 0px;
+}
+
+/* Myanmar text styles — vertical trim for text content only (English styles are unchanged) */
+.text-ds-myanmar-body,
+.text-ds-myanmar-body-small,
+.text-ds-myanmar-button,
+.text-ds-myanmar-button-large,
+.text-ds-myanmar-caption,
+.text-ds-myanmar-display,
+.text-ds-myanmar-heading,
+.text-ds-myanmar-heading-large,
+.text-ds-myanmar-heading-small,
+.text-ds-myanmar-title,
+.text-ds-myanmar-title-small {
+  text-box: trim-both cap alphabetic;
+}
+
+/* Native form controls apply text-box trimming inconsistently (Chromium clips Myanmar glyph ink; Firefox shifts the text), so restore normal text boxes there. */
+.text-ds-myanmar-body:is(input, select, textarea),
+.text-ds-myanmar-body-small:is(input, select, textarea),
+.text-ds-myanmar-button:is(input, select, textarea),
+.text-ds-myanmar-button-large:is(input, select, textarea),
+.text-ds-myanmar-caption:is(input, select, textarea),
+.text-ds-myanmar-display:is(input, select, textarea),
+.text-ds-myanmar-heading:is(input, select, textarea),
+.text-ds-myanmar-heading-large:is(input, select, textarea),
+.text-ds-myanmar-heading-small:is(input, select, textarea),
+.text-ds-myanmar-title:is(input, select, textarea),
+.text-ds-myanmar-title-small:is(input, select, textarea) {
+  text-box: normal;
 }
