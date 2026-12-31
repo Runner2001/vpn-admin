@@ -46,7 +46,7 @@ These are project-specific grid decisions informed by responsive-layout principl
 | Control | Compact | Standard | Comfortable |
 |---|---:|---:|---:|
 | Button height | 32px | 40px | 48px |
-| Input height | 40px | 48px | 56px |
+| Input height | 32px | 40px | 48px |
 | Icon button box | 32px | 40px | 48px |
 
 Hit targets:

@@ -986,7 +986,7 @@ function renderTypographyCss(textStyles, source, variableCount) {
   const lines = [
     generatedBanner(source, [
       `Typography metadata exported separately from the ${variableCount} Figma Variables.`,
-      "Vertical trim metadata is not applied here; see docs/design-system/03-typography.md.",
+      "Vertical trim is applied only to generated Myanmar text-style utilities (native form controls excluded); see docs/design-system/03-typography.md.",
     ]),
     ":root {",
     "  /* Font families */",
@@ -1010,6 +1010,22 @@ function renderTypographyCss(textStyles, source, variableCount) {
   }
 
   lines.push("}", "");
+
+  const myanmarStyles = textStyles.filter((style) => style.language === "myanmar");
+  if (myanmarStyles.length > 0) {
+    lines.push(
+      "/* Myanmar text styles — vertical trim for text content only (English styles are unchanged) */",
+      `${myanmarStyles.map((style) => `.text-ds-${style.slug}`).join(",\n")} {`,
+      "  text-box: trim-both cap alphabetic;",
+      "}",
+      "",
+      "/* Native form controls apply text-box trimming inconsistently (Chromium clips Myanmar glyph ink; Firefox shifts the text), so restore normal text boxes there. */",
+      `${myanmarStyles.map((style) => `.text-ds-${style.slug}:is(input, select, textarea)`).join(",\n")} {`,
+      "  text-box: normal;",
+      "}",
+      "",
+    );
+  }
   return lines.join("\n");
 }
 

@@ -1,5 +1,6 @@
 import type { FieldSize } from "./Field";
-import { useSyncExternalStore } from "react";
+import { useContext } from "react";
+import { LanguageContext } from "../../i18n/languageContext";
 
 export function getFieldAriaProps(
   existing: string | undefined,
@@ -35,54 +36,30 @@ export const FIELD_TEXTAREA_SIZE_CLASSES: Record<FieldSize, string> = {
 
 export const FIELD_LABEL_TYPOGRAPHY = {
   english: "font-ds-english text-ds-english-body-small font-normal",
-  myanmar: "font-ds-myanmar text-ds-myanmar-body-small font-normal",
+  myanmar: "font-ds-myanmar text-ds-myanmar-body-small font-ds-regular",
 };
 
 export const FIELD_VALUE_TYPOGRAPHY: Record<FieldSize, { english: string; myanmar: string }> = {
   responsive: {
     english: "font-ds-english text-ds-english-body min-[1200px]:text-ds-english-body-small",
-    myanmar: "font-ds-myanmar text-ds-myanmar-body min-[1200px]:text-ds-myanmar-body-small",
+    myanmar: "font-ds-myanmar text-ds-myanmar-body min-[1200px]:text-ds-myanmar-body-small font-ds-regular",
   },
   sm: {
     english: "font-ds-english text-ds-english-body-small",
-    myanmar: "font-ds-myanmar text-ds-myanmar-body-small",
+    myanmar: "font-ds-myanmar text-ds-myanmar-body-small font-ds-regular",
   },
   md: {
     english: "font-ds-english text-ds-english-body",
-    myanmar: "font-ds-myanmar text-ds-myanmar-body",
+    myanmar: "font-ds-myanmar text-ds-myanmar-body font-ds-regular",
   },
   lg: {
     english: "font-ds-english text-ds-english-body",
-    myanmar: "font-ds-myanmar text-ds-myanmar-body",
+    myanmar: "font-ds-myanmar text-ds-myanmar-body font-ds-regular",
   },
 };
 
-function subscribeToDocumentLanguage(onChange: () => void) {
-  if (typeof MutationObserver === "undefined" || typeof document === "undefined") {
-    return () => {};
-  }
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["lang"],
-  });
-  return () => observer.disconnect();
-}
-
-function getDocumentLanguage() {
-  return typeof document === "undefined" ? "en" : document.documentElement.lang || "en";
-}
-
-function getServerLanguage() {
-  return "en";
-}
-
 export function useFieldLanguage(lang?: string) {
-  const documentLanguage = useSyncExternalStore(
-    subscribeToDocumentLanguage,
-    getDocumentLanguage,
-    getServerLanguage,
-  );
-  const resolvedLanguage = lang ?? documentLanguage;
+  const context = useContext(LanguageContext);
+  const resolvedLanguage = lang ?? context?.language ?? "en";
   return resolvedLanguage.trim().toLowerCase().startsWith("my");
 }
