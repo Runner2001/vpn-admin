@@ -29,8 +29,11 @@ the historical hardcoded-color audit is in `docs/design-system/token-audit.md`.
   `Noto Sans Myanmar` styles (nine scale styles plus `Myanmar/Button` 13px and
   `Myanmar/Button Large` 15px, both 600 SemiBold). Myanmar scale sizes are 1px
   smaller, all use 100% line height and zero letter spacing. The previous
-  `Myanmar Sans Pro` mismatch is resolved in the export. The export carries
-  `leadingTrim: "CAP_HEIGHT"` metadata, but CSS does not apply it.
+  `Myanmar Sans Pro` mismatch is resolved in the export. The export records
+  `leadingTrim: "CAP_HEIGHT"` on all 22 styles as metadata only; CSS does not
+  consume it and instead applies `text-box: trim-both cap alphabetic` only to
+  the 11 generated `.text-ds-myanmar-*` utilities, excluding native form
+  controls (`text-box: normal`).
 - **Effect styles (also separate from the variable count):** 1 `Button/Focus`
   focus-ring style, emitted as `--shadow-button-focus`.
 - **No dark theme:** no dark-mode collection or mode exists in the export;
@@ -98,8 +101,10 @@ silently accepted.
 - `src/styles/typography.css` — separate generated metadata for the 22 text
   styles: font family stacks and per-style font size/weight/line-height/
   letter-spacing custom properties, including the English and Myanmar Button
-  styles. It does not include text styles in the 171-variable count and does not
-  apply vertical trim. Its banner reports the current 171-variable count.
+  styles. It does not include text styles in the 171-variable count. It also
+  emits the Myanmar-only `text-box` trim rules (excluding native
+  `input`/`select`/`textarea` controls); its banner reports the current
+  171-variable count.
 - `src/styles/tokens.meta.js` — generated counts (3 collections, 171 variables,
   167 CSS custom properties, 4 breakpoint values, 22 text styles), ignored
   collections, Tailwind v3 theme maps, and the four literal breakpoint values
@@ -178,7 +183,9 @@ The unused v4 `@tailwindcss/vite` package was removed from
   `--color-background-surface` + 3px `--color-focus-ring` ring on focus-visible
   and on enabled, non-loading `:active`. Labels use the generated
   `English/Button` / `English/Button Large` text styles (600 weight) or the
-  Myanmar equivalents when `lang` or the document language starts with `my`.
+  Myanmar equivalents when `lang` or the app language context is `my`. For
+  Myanmar, a `<span>` wraps the label and carries the typography and vertical
+  trim; the flex `<button>` itself is not trimmed.
   Variant, base, icon-wrapper, and state classes are shared with `IconButton`
   through `src/components/ui/buttonStyles.ts`.
 - `src/components/ui/IconButton.tsx` is the shared icon-only action component.
@@ -213,7 +220,7 @@ The unused v4 `@tailwindcss/vite` package was removed from
 - `npm run tokens:check` passes with the checked-in snapshot: 3 collections
   (Primitives — Color: 44, Semantic — Color: 55, Dimensions: 72), 171 variables
   (167 CSS custom properties + 4 literal breakpoints), 22 text styles, snapshot
-  hash `e9b018f56fe5`.
+  hash `756b8a71063a`.
 - Generator behavior verified in earlier implementation: idempotent repeated
   sync, drift detection with non-zero exit and line diff, and negative
   validation for duplicate CSS names, unresolved aliases, and unsupported
@@ -229,8 +236,15 @@ The unused v4 `@tailwindcss/vite` package was removed from
 - **Plugin UI in Figma Desktop:** the plugin's import/download UI should be
   verified on the next export. If Figma requires a workspace-assigned plugin ID,
   replace only the `id` field in `manifest.json`.
-- **Vertical trim:** recorded as `leadingTrim: "CAP_HEIGHT"` metadata in the
-  export but not applied in CSS; rendering remains unverified.
+- **Vertical trim:** the export records `leadingTrim: "CAP_HEIGHT"` metadata on
+  all 22 styles; CSS applies `text-box: trim-both cap alphabetic` to the 11
+  Myanmar text-style utilities only and restores `text-box: normal` on native
+  `input`/`select`/`textarea` controls (Chromium clips Myanmar glyph ink and
+  Firefox shifts text when trim is applied to native controls). No padding or
+  translate offsets are used. Chrome 159, Brave 159, and Firefox 162 verified;
+  Safari 27.2 unverified because remote automation is disabled. Native
+  Chromium `<select>` still computes `line-height: normal`, and Firefox computes
+  its own input line height despite the 100% generated utility.
 - **Button effects:** `Button/Focus` is exported as `--shadow-button-focus`;
   the Button currently mirrors the focus-visible ring with semantic tokens
   rather than consuming the generated shadow property.

@@ -34,9 +34,9 @@ export function Header({ title, search, setSearch, setOpen }: HeaderProps) {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div className="flex items-center gap-2 shrink-0">
 
-        <div className="relative">
+        <div className="hidden ds-medium:flex relative">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <Input
               aria-label={t("conversationList.searchLabel")}

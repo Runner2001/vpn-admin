@@ -9,9 +9,6 @@ This folder contains durable project documentation for people and AI agents.
   - `i18n.md` — English/Myanmar language system: dictionary workflow, persistence, error mapping, and stored-content boundaries.
 - `design-system/`: entry point to the canonical Figma system, token synchronization notes, component inventory, and changelog.
 - `decisions/`: important decisions, context, alternatives, and consequences.
-- `work-summary-2026-12-19-to-2026-12-28.md`: historical wrap-up of all work completed between 2026-12-19 and 2026-12-28; kept unchanged.
-- `handoff.md`: current handoff note for the latest field-control and IconButton component work.
-- `handoff-2026-12-28-docs-reconciliation.md`: handoff note for the documentation reconciliation after PR #4.
-- `handoff-2026-12-29-blue-token-migration.md`: handoff note for the completed blue-to-semantic-token migration and Button/token verification.
+- `handoff.md`: consolidated handoff notes, including the historical work summary and all dated handoffs through 2026-12-31.
 
 Keep repeatable agent procedures in `.agents/skills/`. Keep product facts and project decisions here. Keep approved visual specifications in Figma. End each task with a handoff note in `docs/` (see `AGENTS.md`).

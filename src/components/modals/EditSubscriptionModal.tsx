@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import React, { useEffect, useId, useState } from "react";
 import { Button } from "../ui/Button";
-import { IconButton } from "../ui/IconButton";
 import { Input } from "../ui/Input";
+import { Modal } from "../ui/Modal";
 import { Select } from "../ui/Select";
 import { api } from "../../services/api";
 import type { PlanItem, SubscriptionItem } from "../../types";
@@ -26,6 +25,7 @@ export function EditSubscriptionModal({
   onError,
 }: EditSubscriptionModalProps) {
   const { t } = useTranslation();
+  const formId = useId();
   const [plans, setPlans] = useState<PlanItem[]>([]);
   const [form, setForm] = useState({
     plan_id: subscription.planId ? String(subscription.planId) : "",
@@ -70,87 +70,79 @@ export function EditSubscriptionModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl w-full max-w-md p-6">
-        <div className="flex justify-between items-center mb-6">
-          <h3 className="font-bold text-lg">
-            {t("editSubscription.title", {
-              id: subscription.id,
-              customer: subscription.customer,
-            })}
-          </h3>
-          <IconButton
-            variant="tertiary"
-            icon={<X />}
-            aria-label={t("common.close")}
-            onClick={onClose}
+    <Modal
+      open
+      onClose={onClose}
+      title={t("editSubscription.title", {
+        id: subscription.id,
+        customer: subscription.customer,
+      })}
+      busy={submitting}
+      footer={
+        <>
+          <Button type="button" variant="secondary" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button type="submit" form={formId} variant="primary" loading={submitting}>
+            {submitting ? t("common.saving") : t("common.saveChanges")}
+          </Button>
+        </>
+      }
+    >
+      <form id={formId} onSubmit={handleSubmit} className="space-y-ds-4">
+        <Select
+          id="edit-subscription-plan"
+          label={t("customerModal.plan")}
+          required
+          value={form.plan_id}
+          onChange={(e) => setForm({ ...form, plan_id: e.target.value })}
+        >
+          <option value="">{t("common.selectPlan")}</option>
+          {plans.map((p) => (
+            <option key={p.id} value={String(p.id)}>
+              {t("common.planOption", {
+                name: p.name,
+                days: p.duration,
+                data:
+                  p.dataLimit > 0
+                    ? t("common.gb", { value: p.dataLimit })
+                    : t("common.unlimited"),
+              })}
+            </option>
+          ))}
+        </Select>
+
+        <div className="grid grid-cols-2 gap-ds-3">
+          <Input
+            id="edit-subscription-start-date"
+            label={t("editSubscription.startDate")}
+            required
+            type="date"
+            value={form.startDate}
+            onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+          />
+          <Input
+            id="edit-subscription-expiry-date"
+            label={t("editSubscription.expiryDate")}
+            required
+            type="date"
+            value={form.expiryDate}
+            onChange={(e) => setForm({ ...form, expiryDate: e.target.value })}
           />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Select
-            id="edit-subscription-plan"
-            label={t("customerModal.plan")}
-            required
-            value={form.plan_id}
-            onChange={(e) => setForm({ ...form, plan_id: e.target.value })}
-          >
-            <option value="">{t("common.selectPlan")}</option>
-            {plans.map((p) => (
-              <option key={p.id} value={String(p.id)}>
-                {t("common.planOption", {
-                  name: p.name,
-                  days: p.duration,
-                  data:
-                    p.dataLimit > 0
-                      ? t("common.gb", { value: p.dataLimit })
-                      : t("common.unlimited"),
-                })}
-              </option>
-            ))}
-          </Select>
-
-          <div className="grid grid-cols-2 gap-3">
-            <Input
-              id="edit-subscription-start-date"
-              label={t("editSubscription.startDate")}
-              required
-              type="date"
-              value={form.startDate}
-              onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-            />
-            <Input
-              id="edit-subscription-expiry-date"
-              label={t("editSubscription.expiryDate")}
-              required
-              type="date"
-              value={form.expiryDate}
-              onChange={(e) => setForm({ ...form, expiryDate: e.target.value })}
-            />
-          </div>
-
-          <Select
-            id="edit-subscription-status"
-            label={t("common.status")}
-            value={form.status}
-            onChange={(e) => setForm({ ...form, status: e.target.value })}
-          >
-            <option value="active">{t("status.active")}</option>
-            <option value="pending">{t("status.pending")}</option>
-            <option value="expired">{t("status.expired")}</option>
-            <option value="canceled">{t("status.revoked")}</option>
-          </Select>
-
-          <div className="flex justify-end gap-2 pt-3">
-            <Button type="button" variant="secondary" onClick={onClose}>
-              {t("common.cancel")}
-            </Button>
-            <Button type="submit" variant="primary" loading={submitting}>
-              {submitting ? t("common.saving") : t("common.saveChanges")}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <Select
+          id="edit-subscription-status"
+          label={t("common.status")}
+          value={form.status}
+          onChange={(e) => setForm({ ...form, status: e.target.value })}
+        >
+          <option value="active">{t("status.active")}</option>
+          <option value="pending">{t("status.pending")}</option>
+          <option value="expired">{t("status.expired")}</option>
+          <option value="canceled">{t("status.revoked")}</option>
+        </Select>
+      </form>
+    </Modal>
   );
 }
