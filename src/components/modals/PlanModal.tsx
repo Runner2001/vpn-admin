@@ -1,8 +1,7 @@
-import React, { useState } from "react";
-import { X } from "lucide-react";
+import React, { useId, useState } from "react";
 import { Button } from "../ui/Button";
-import { IconButton } from "../ui/IconButton";
 import { Input } from "../ui/Input";
+import { Modal } from "../ui/Modal";
 import { api } from "../../services/api";
 import type { PlanItem } from "../../types";
 import { useTranslation } from "../../i18n/useTranslation";
@@ -21,6 +20,7 @@ interface PlanModalProps {
  */
 export function PlanModal({ mode, plan, onClose, onSuccess, onError }: PlanModalProps) {
   const { t } = useTranslation();
+  const formId = useId();
   const [form, setForm] = useState({
     name: plan?.name ?? "",
     price: plan != null ? String(plan.price) : "",
@@ -56,78 +56,70 @@ export function PlanModal({ mode, plan, onClose, onSuccess, onError }: PlanModal
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl w-full max-w-md p-6">
-        <div className="flex justify-between items-center mb-6">
-          <h3 className="font-bold text-lg">
-            {mode === "edit" ? t("planModal.editTitle") : t("planModal.createTitle")}
-          </h3>
-          <IconButton
-            variant="tertiary"
-            icon={<X />}
-            aria-label={t("common.close")}
-            onClick={onClose}
+    <Modal
+      open
+      onClose={onClose}
+      title={mode === "edit" ? t("planModal.editTitle") : t("planModal.createTitle")}
+      busy={submitting}
+      footer={
+        <>
+          <Button type="button" variant="secondary" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button type="submit" form={formId} variant="primary" loading={submitting}>
+            {submitting
+              ? t("common.saving")
+              : mode === "edit"
+                ? t("planModal.update")
+                : t("planModal.save")}
+          </Button>
+        </>
+      }
+    >
+      <form id={formId} onSubmit={handleSubmit} className="space-y-ds-4">
+        <Input
+          id="plan-name"
+          label={t("planModal.name")}
+          required
+          type="text"
+          value={form.name}
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+        />
+
+        <div className="grid grid-cols-2 gap-ds-3">
+          <Input
+            id="plan-price"
+            label={t("planModal.price")}
+            required
+            type="number"
+            min="0"
+            value={form.price}
+            onChange={(e) => setForm({ ...form, price: e.target.value })}
+          />
+          <Input
+            id="plan-duration"
+            label={t("planModal.duration")}
+            required
+            type="number"
+            min="1"
+            step="1"
+            value={form.duration}
+            onChange={(e) => setForm({ ...form, duration: e.target.value })}
           />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
-            id="plan-name"
-            label={t("planModal.name")}
-            required
-            type="text"
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-          />
-
-          <div className="grid grid-cols-2 gap-3">
-            <Input
-              id="plan-price"
-              label={t("planModal.price")}
-              required
-              type="number"
-              min="0"
-              value={form.price}
-              onChange={(e) => setForm({ ...form, price: e.target.value })}
-            />
-            <Input
-              id="plan-duration"
-              label={t("planModal.duration")}
-              required
-              type="number"
-              min="1"
-              step="1"
-              value={form.duration}
-              onChange={(e) => setForm({ ...form, duration: e.target.value })}
-            />
-          </div>
-
-          <Input
-            id="plan-data-limit"
-            label={t("planModal.dataLimit")}
-            type="number"
-            min="0"
-            step="1"
-            placeholder={t("planModal.dataLimitPlaceholder")}
-            value={form.dataLimit}
-            onChange={(e) => setForm({ ...form, dataLimit: e.target.value })}
-            helpText={t("planModal.dataLimitHelp")}
-          />
-
-          <div className="flex justify-end gap-2 pt-3">
-            <Button type="button" variant="secondary" onClick={onClose}>
-              {t("common.cancel")}
-            </Button>
-            <Button type="submit" variant="primary" loading={submitting}>
-              {submitting
-                ? t("common.saving")
-                : mode === "edit"
-                  ? t("planModal.update")
-                  : t("planModal.save")}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <Input
+          id="plan-data-limit"
+          label={t("planModal.dataLimit")}
+          type="number"
+          min="0"
+          step="1"
+          placeholder={t("planModal.dataLimitPlaceholder")}
+          value={form.dataLimit}
+          onChange={(e) => setForm({ ...form, dataLimit: e.target.value })}
+          helpText={t("planModal.dataLimitHelp")}
+        />
+      </form>
+    </Modal>
   );
 }
