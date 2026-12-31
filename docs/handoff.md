@@ -285,3 +285,106 @@ Commit **Part 3** (all 5 Customers use cases migrated), then start **Part 4** (P
 ### Next action
 
 Create new topic branches from `development`; merge to `staging` for UAT, then promote to `main`.
+
+## Follow-up - Myanmar vertical trim, context-driven typography, and input sizing (2026-12-31)
+
+### What changed
+
+- Ran `npm run tokens:sync` and `npm run tokens:check` against the refreshed `scripts/figma-export.json`. The export records `leadingTrim: "CAP_HEIGHT"` on all 22 text styles as metadata and updates input control dimensions to compact 32px / standard 40px / comfortable 48px. `src/styles/tokens.css` regenerated; snapshot hash `756b8a71063a`.
+- `scripts/sync-figma-tokens.mjs` now generates a Myanmar-only rule in `src/styles/typography.css` applying `text-box: trim-both cap alphabetic` to all 11 `.text-ds-myanmar-*` utilities. English utilities are unchanged. A higher-specificity rule restores `text-box: normal` on native `input`, `select`, and `textarea` controls.
+- `src/components/ui/Button.tsx` wraps its label in a `<span>` and applies the Myanmar typography/trim classes to that span only; the flex `<button>` itself computes `text-box: none`, while English button typography remains on the button. Button reads `language` from `useTranslation()` / `LanguageContext`; explicit `lang` still overrides context.
+- `src/components/ui/fieldStyles.ts` reads `LanguageContext` in `useFieldLanguage()` instead of observing `document.documentElement.lang`; explicit `lang` still overrides context. Shared `Field`, `Input`, `Select`, and `Textarea` inherit the update.
+- Myanmar field label/value classes include the generated `font-ds-regular` weight utility alongside `font-ds-myanmar` and `text-ds-myanmar-*`; `Button` keeps generated `font-ds-semibold` plus `text-ds-myanmar-button` / `text-ds-myanmar-button-large`.
+- No padding or translate centering offsets were added. Control heights remain unchanged (Button/Input/Select 40px at 390px and 32px at 1920px; Textarea min-height 96px/80px). English style classes/values and raw Messages native buttons were left unchanged.
+
+### Checks run
+
+- `npm run tokens:sync` — passed; 3 collections, 171 variables, 22 text styles, snapshot hash `756b8a71063a`.
+- `npm run tokens:check` — passed with the same counts/hash.
+- `npm run build` — passed; existing large-chunk warning only.
+- `npm run lint` — passed with 0 errors and existing warnings only, after removing the temporary browser harness.
+- `git diff --check` — passed.
+- Browser checks via a temporary Vite harness at 390px and 1920px (harness removed after testing) in headless Chrome 159, Brave 159, and Firefox 162:
+  - Switching English → Myanmar updates `Button` (no icon, leading icon, trailing icon, both icons, long/short wrapping labels), `Input`, `Select`, and `Textarea` in place without reload (marker persisted), and forcing `document.documentElement.lang = "en"` did not revert classes.
+  - All 11 explicit Myanmar text-style paragraphs, field labels/help/error, and Button label spans compute `text-box-trim: trim-both` / `text-box-edge: cap alphabetic`; English styles/controls, explicit `lang="en"`, and flex `<button>` elements compute `none`.
+  - Noto Sans Myanmar loaded at weights 400 and 600 (`document.fonts.check` true and font faces `loaded`).
+  - Wrapped Myanmar paragraphs and field labels/help/error render without glyph clipping or new line overlap. Against a `text-box: normal` comparison, wrapped paragraphs have unchanged line pitch, block boxes ~4.33px shorter at 120px, and ink aligned within 1px in Chromium/Brave and 2px in Firefox; inter-paragraph gaps retain blank rows.
+  - Native `input`/`select`/`textarea` values render pixel-identically to their `text-box: normal` comparison variants after the exclusion rule. Before that rule, Chromium/Brave `<input>` clipped glyph ink and Firefox shifted `<input>`/`<select>` text ~2px.
+
+### Reported rendering observations (not nudged)
+
+- A four-line wrapped Myanmar Button label at a 150px width overflows the fixed 40px/32px Button height (label box 48.28px; white text paints outside the teal button). This is pre-existing fixed-height wrapping behavior retained to keep control heights unchanged; a two-line wrapped label fits.
+- Trimmed Button label glyph ink sits about 1px below the geometric center at both control heights; icon wrappers center exactly. No translate/padding nudge was applied.
+- Native Chromium `<select>` still computes `line-height: normal` despite the generated 100% utility. Firefox computes its own native input line-height (33px/30px) despite the generated 100% utility. No workaround applied.
+- Safari 27.2 could not be verified because Safari's "Allow remote automation" setting is disabled; `safaridriver` failed to start a session.
+
+### Documentation updated
+
+- `docs/design-system/changelog.md` (updated 2026-12-31 entry), `docs/design-system/03-typography.md`, `docs/design-system/token-sync.md`, `docs/design-system/04-layout-and-controls.md`, `docs/design-system/README.md`, `docs/design-system/05-step-by-step-next-actions.md`, `docs/design-system/implementation-compliance-audit.md`, `docs/architecture/i18n.md`, and `docs/architecture/design-token-pipeline.md`.
+
+### Next action
+
+Verify Safari rendering once remote automation is enabled, and decide whether long multi-line Button labels should be allowed to grow beyond fixed control heights. Otherwise the implementation is ready for review/commit.
+
+## Follow-up - Shared Modal component and EditKeyModal migration (2026-12-31)
+
+### What changed
+
+- Created branch `refactor/shared-modal` from the current HEAD (`0da9bec`, `staging`) and preserved the pre-existing uncommitted Myanmar text-trim changes in the working tree; no push, deploy, or commit was made.
+- Added `src/components/ui/Modal.tsx` with `open`, `onClose`, `title`, `size` (`sm` 400px / `md` 600px default / `lg` 800px), `children`, optional `footer`, and optional `busy`.
+- Implemented overlay, panel, muted header, scrolling body, and optional footer with the specified tokens/typography, app-language Title Small, shared tertiary `IconButton` close with translated `aria-label`, 8px radius, 1px border, no shadow, and footer without divider.
+- Implemented the below-600px full-width bottom sheet with top-only rounded corners; panel height caps with `dvh`; only the body scrolls; bottom safe-area padding uses `env(safe-area-inset-bottom)`.
+- Implemented portal rendering, `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, initial focus into the dialog, Tab/Shift+Tab trapping, focus restore on close, Escape/close handling blocked while `busy`, overlay click non-dismissal, and background scroll lock. Native controls receive key events normally.
+- Migrated `src/components/modals/EditKeyModal.tsx` to the shared `Modal` and linked its footer submit button to the body form with `form="id"`. Validation, submit, loading, and error behavior are unchanged.
+- Updated `.agents/skills/vpn-design-system/SKILL.md` (always use shared `Modal`), `docs/design-system/component-inventory.md`, and `docs/design-system/changelog.md`.
+
+### Conflicts / decisions needing owner input
+
+- **Figma access:** The Figma `Modal` component set (`154-557`) could not be opened; implementation follows the values supplied in the task file. Figma parity is not claimed.
+- **Width token conflict:** The task specifies 400/600/800px max widths, but generated `size/container/modal/*` tokens are 448/512/672/768px and there is no 800px token. `Modal` uses the task-specified widths; generated token files were not edited. Owner/design-token reconciliation is required before treating the widths as permanent token-backed values.
+- **Safe area:** Bottom padding uses `env(safe-area-inset-bottom)`; the existing global viewport meta does not set `viewport-fit=cover`, so the inset resolves to 0 on iOS unless that is enabled later. The global viewport meta was not changed in this task.
+- **Overlay padding:** A 16px overlay padding is used at 600px and above (consistent with existing modals), so `lg` at an 800px viewport renders 768px wide (`800px - 2 × 16px`), reaching 800px on wider viewports.
+
+### Checks run
+
+- `npm run tokens:check` - passed (3 collections, 171 variables, 22 text styles, snapshot hash `756b8a71063a`).
+- `npm run build` - passed (existing large-chunk warning only).
+- `npm run lint` - passed, 0 errors and existing warnings only.
+- `npm run test:messaging` - passed, 28/28.
+- Temporary Vite + headless Chrome 159 harness (removed after checks) - 45/45 checks passed: 390/800/1920px in English and Myanmar; all three sizes; bottom-sheet geometry; long-content body-only scroll at 390×500; keyboard open/tab/Shift+Tab/Enter submit/Escape/focus restore; busy blocking Escape and close; overlay click non-dismissal; background scroll lock; native Select key passthrough; EditKeyModal render/cancel/Escape at all three widths.
+- `git diff --check` - passed.
+
+### Next action
+
+Owner review of `Modal` and `EditKeyModal` on branch `refactor/shared-modal`, plus a decision on the 400/600/800px spec vs generated `size/container/modal/*` tokens. After approval, migrate the remaining `src/components/modals/` files one commit each; leave messaging modals for later.
+
+## Follow-up - Remaining modals migrated to shared Modal (2026-12-31)
+
+### What changed
+
+- Migrated all remaining non-messaging modals to `src/components/ui/Modal.tsx`, one commit each on branch `refactor/shared-modal`:
+  - `9379c60` `CustomerModal`
+  - `79013e3` `EditCustomerModal`
+  - `9082a9e` `EditPaymentModal`
+  - `7e1ab48` `EditSubscriptionModal`
+  - `616d150` `ServerModal`
+  - `84d28eb` `PlanModal`
+  - `01c9a47` `KeyDeliveryModal`
+- Each modal now gets the shared overlay, panel, header, close `IconButton`, footer, typography, focus trap/restore, Escape/close blocking while busy, background scroll lock, `dvh` cap, and bottom-sheet layout from `Modal`. Removed duplicated shell markup and local `X`/`IconButton` imports.
+- Form modals keep their existing validation/submit/loading/error behavior; footer submit buttons link to body forms via `form={formId}` using `useId()`. `KeyDeliveryModal` uses the shared footer for its secondary Close button and keeps both copy controls and independent copy feedback states.
+- Updated `docs/design-system/component-inventory.md` and `docs/design-system/changelog.md` to record the rollout; `.agents/skills/vpn-design-system/SKILL.md` already requires the shared `Modal`.
+
+### Checks run
+
+- `npx tsc -b` - passed after each migration.
+- `npm run tokens:check` - passed.
+- `npm run build` - passed.
+- `npm run lint` - passed, 0 errors and existing warnings only.
+- `npm run test:messaging` - passed, 28/28.
+- `git diff --check` - passed.
+
+### Out of scope / remaining
+
+- Messaging modals (`QuickRepliesModal`, `AutomationSettingsModal`, `ChannelSettingsModal`) and `MessagesPage` still use their existing modal shells; they were not migrated in this step.
+- The unresolved 400/600/800px spec vs generated `size/container/modal/*` token conflict and the Figma access caveat from the previous entry still need owner input.
+- No push, deploy, or unrelated changes were made; pre-existing uncommitted Myanmar text-trim changes remain untouched in the working tree.

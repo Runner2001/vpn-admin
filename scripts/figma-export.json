@@ -1412,7 +1412,7 @@
           "type": "FLOAT",
           "web": "var(--size-control-input-compact)",
           "values": {
-            "Value": 40
+            "Value": 32
           }
         },
         {
@@ -1420,7 +1420,7 @@
           "type": "FLOAT",
           "web": "var(--size-control-input-standard)",
           "values": {
-            "Value": 48
+            "Value": 40
           }
         },
         {
@@ -1428,7 +1428,7 @@
           "type": "FLOAT",
           "web": "var(--size-control-input-comfortable)",
           "values": {
-            "Value": 56
+            "Value": 48
           }
         },
         {
