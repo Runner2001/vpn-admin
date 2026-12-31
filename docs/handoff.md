@@ -388,3 +388,361 @@ Owner review of `Modal` and `EditKeyModal` on branch `refactor/shared-modal`, pl
 - Messaging modals (`QuickRepliesModal`, `AutomationSettingsModal`, `ChannelSettingsModal`) and `MessagesPage` still use their existing modal shells; they were not migrated in this step.
 - The unresolved 400/600/800px spec vs generated `size/container/modal/*` token conflict and the Figma access caveat from the previous entry still need owner input.
 - No push, deploy, or unrelated changes were made; pre-existing uncommitted Myanmar text-trim changes remain untouched in the working tree.
+
+---
+
+# Consolidated historical handoff notes
+
+The following sections preserve the complete contents of the earlier standalone handoff and work-summary files.
+
+
+---
+
+## Source: `work-summary-2026-12-19-to-2026-12-28.md`
+
+# Work Summary — 2026-12-19 to 2026-12-28
+
+This document wraps up the work completed over the nine days ending 2026-12-28:
+the committed messaging/automation/architecture work and the working-tree
+design-token synchronization work. It is a historical summary; the durable
+architecture references are linked at the end.
+
+## Commit timeline (since 2026-12-19)
+
+| Commit | Date (local) | Summary | Diff |
+|---|---|---|---:|
+| `3e1a5ee` | 2026-12-21 | Add Telegram Business messaging integration | 45 files, +8060 / -25 |
+| `d4b9ad7` | 2026-12-21 | Merge pull request #3 (`feature/telegram-business-inbox`) | merge commit |
+| `2918fc5` | 2026-12-21 | Fix Vercel backend ES module configuration | 2 files, +6 |
+| `465d1d6` | 2026-12-24 | AI Automation Added to the system | 12 files, +2382 / -112 |
+| `290bc66` | 2026-12-28 | Refactor messaging with clean architecture and add design system docs | 59 files, +3742 / -1848 |
+
+Across these commits: 97 files changed, +12,230 / -25 before the uncommitted
+token-sync work described below.
+
+## 2026-12-21 — Telegram Business messaging integration
+
+Added the social messaging inbox foundation:
+
+- **Frontend inbox:** `MessagesPage` plus `ConversationList`, `ChatPanel`,
+  `CustomerInfoPanel`, `ChannelSettingsModal`, `AutomationSettingsModal`,
+  `QuickRepliesModal`, and `ProviderIcon` components.
+- **Vercel messaging API:** authenticated channel management, conversation
+  history/send, Telegram Business connection refresh, AI suggest-reply and
+  summarize endpoints, and Telegram webhook ingestion.
+- **Telegram adapter:** normalizes ordinary bot chats, Telegram Business
+  Connections, business messages, edits, deletions, and connection
+  enable/disable/update events. Business replies fail closed unless the
+  connection is enabled, `can_reply` is true, and the 24-hour reply window is
+  open.
+- **Messenger/TikTok:** adapters and webhook routes are explicit
+  not-enabled/unimplemented scaffolds; they do not fake ingestion.
+- **Security:** platform tokens encrypted at rest with AES-256-GCM
+  (`TOKEN_ENCRYPTION_KEY`) in `messageChannelSecrets`; webhook routes are
+  provider-verified; messaging endpoints require a Firebase ID token and admin
+  UID allow-list; secrets never enter `VITE_*` variables or React.
+- **Tests:** `vercel/test/telegram-business.test.mjs` covers business
+  connection normalization, business message handling, reply eligibility,
+  dedupe/event IDs, and adapter behavior with stubbed `fetch`.
+
+The follow-up commit `2918fc5` made the Vercel backend package explicitly use
+ES modules and added the corresponding `.gitignore` entry.
+
+## 2026-12-24 — AI automation
+
+Added configurable FAQ keyword automation and AI-assisted drafting:
+
+- **FAQ management UI:** `FaqBulkImport` component and starter FAQ library.
+- **Starter library:** 14 bilingual (English + Myanmar) FAQs with confirmed
+  business facts. FAQ 14 (checkout completed) is `manualOnly` and hard-excluded
+  from keyword auto-replies even if its flag is cleared.
+- **Bulk import:** validates bilingual fields, re-checks duplicates against
+  fresh data, and saves imported FAQs disabled to `messageFaqs` in one atomic
+  Firestore batch.
+- **Automation:** keyword matching replies in Myanmar when the customer writes
+  Myanmar script and a Myanmar answer exists; unknown VPN-app questions route
+  to the setup FAQ or human handover without naming unconfirmed apps; payment
+  claims never receive verified/delivered claims from FAQ 14.
+- **AI FAQ draft endpoint:** `POST /api/messaging/ai/faq-draft` generates an
+  editable English + Myanmar draft using only confirmed facts, redacts secrets
+  from prompts/responses, and never writes to Firestore or sends messages.
+- **Tests:** `vercel/test/faq-library.test.mjs` covers the starter library,
+  manual-only FAQ 14, English/Myanmar matching, payment-claim safety,
+  unknown-app routing, bulk import dedupe/validation/error copy, and AI prompt
+  redaction/safety/parsing.
+
+## 2026-12-28 — Clean architecture refactor and design-system documentation
+
+### Messaging Clean Architecture refactor (`290bc66`)
+
+Split the messaging/FAQ module into explicit layers without changing product
+behavior:
+
+- **Frontend domain:** `src/domain/faq/` (entities, pure validation/dedupe
+  rules, 14-entry starter library) and `src/domain/messaging/` (entities and
+  shared constants/defaults).
+- **Frontend application:** `src/application/faq/` (ports, use cases, errors)
+  and `src/application/messaging/` (ports and use-case assembly).
+- **Frontend infrastructure:** Firestore repositories for conversations, FAQs,
+  linked customers, messaging settings, and quick replies; HTTP messaging API
+  client in `src/infrastructure/http/`.
+- **Frontend presentation:** `src/presentation/hooks/useFaqImport.ts`.
+- **Composition root:** `src/services/messaging.ts` wires the layers and keeps
+  the existing component-facing surface stable.
+- **Backend domain/application/infrastructure:** pure FAQ and AI-safety rules
+  in `vercel/lib/messaging/domain/`, prompt/automation use cases in
+  `vercel/lib/messaging/application/`, and the OpenAI-compatible provider
+  client in `vercel/lib/messaging/infrastructure/aiProvider.js`. `ai.js` and
+  `automation.js` remain thin compatibility facades used by existing handlers
+  and tests.
+
+The same commit added the initial design-system handoff docs under
+`docs/design-system/`, `AGENTS.md`, the starter project skills under
+`.agents/skills/`, and updated `DOCUMENTATION.md`.
+
+### Uncommitted design-token synchronization work (2026-12-28, included in this commit)
+
+Connected the frontend to the live Figma design system with an idempotent,
+validated token-sync workflow while keeping Tailwind CSS v3.
+
+**Live Figma source (read-only; no Figma variables, styles, or components were
+changed):**
+
+- File: `VPN Dashboard — Design System` (`bmaIkylfvVZOvSIjeLE3Cj`).
+- Collections/modes: `Primitives — Color` (`Value`, 37),
+  `Semantic — Color` (`Light`, 55), `Dimensions` (`Value`, 69) — 161 variables
+  total, matching the baseline inventory with no extra local/remote
+  collections.
+- Text styles: 18 separate styles (9 English `Roboto`, 9 Myanmar
+  `Noto Sans Myanmar`), kept outside the 161-variable count. Myanmar sizes are
+  1px smaller; all styles use 100% line height and 0 letter spacing. The
+  earlier `Myanmar Sans Pro` mismatch is resolved in the live file.
+- Snapshot hash: `58e7765de954`.
+
+**Export and generation:**
+
+- `scripts/figma-export-plugin/` is a read-only local Figma Plugin API exporter
+  (`getLocalVariableCollectionsAsync`, `getLocalVariablesAsync`,
+  `getLocalTextStylesAsync`). A manual Figma Desktop export is required because
+  the Figma Variables REST API is documented as Enterprise-only and this
+  workspace does not have that access.
+- `scripts/figma-tokens.export.json` is the machine-generated export snapshot.
+  No token values were hand-typed or duplicated in Tailwind/React config.
+- `scripts/sync-figma-tokens.mjs` validates the snapshot and generates:
+  - `src/styles/tokens.css` — 157 CSS custom properties using Figma
+    `codeSyntax.WEB` names, with a `DO NOT EDIT MANUALLY` banner. All 55
+    semantic aliases are emitted as `var(--target)` references.
+  - `src/styles/typography.css` — separate generated typography metadata for
+    the 18 text styles; no vertical-trim claim.
+  - `src/styles/tokens.meta.js` — counts, four literal breakpoint values
+    (`600px`, `840px`, `1200px`, `1600px`), and namespaced Tailwind v3 theme
+    maps.
+- Validation fails loudly on missing/duplicate names, unresolved aliases or
+  cycles, unsupported variable types, missing modes, malformed code syntax, and
+  incorrect dimension/breakpoint shapes. Generation is deterministic and
+  excludes the export timestamp.
+- Added `npm run tokens:sync` and `npm run tokens:check` (drift check with line
+  diff and non-zero exit). `tokens:check` passes with a valid snapshot key.
+- Added `"enablePrivatePluginApi": true` to the plugin manifest so
+  `figma.fileKey` is available; the plugin and sync script now reject a
+  missing/null/empty file key instead of silently substituting `null`, and the
+  expected key remains `bmaIkylfvVZOvSIjeLE3Cj`.
+
+**Tailwind v3 and frontend foundation:**
+
+- Kept Tailwind on v3 (`3.4.19`) and removed the unused v4
+  `@tailwindcss/vite` dependency from `package.json`/`package-lock.json`.
+- `tailwind.config.js` imports generated `tailwindTheme` into `theme.extend`;
+  defaults are not overridden. Token-backed utilities use a non-breaking `ds-*`
+  namespace (colors, spacing, radius, border widths, controls, icons,
+  containers, layout including the preserved 80px header, grid columns,
+  breakpoint variants, and typography).
+- `src/index.css` imports the generated token/typography CSS and uses
+  `var(--font-family-ui)`, `var(--color-background-canvas)`, and
+  `var(--color-text-primary)` for the global body foundation.
+- `index.html` loads Roboto and Noto Sans Myanmar weights 400–700 from Google
+  Fonts (hosted, not bundled).
+- Component color/typography migration was audited but intentionally not
+  performed broadly; see `docs/design-system/token-audit.md` for the 84
+  remaining palette classes (49 confirmed token matches / 706 uses, 14
+  intentional one-off / 19 uses, 21 unresolved / 140 uses) and the unused
+  legacy `src/App.css` with undefined custom properties.
+- Updated design-system docs and project skills to require `tokens:check`,
+  prohibit hand-editing generated files, and document the `ds-*` workflow.
+
+## Verification performed
+
+- `npm run tokens:sync` run twice produced identical generated-file hashes;
+  `npm run tokens:check` passed with a valid snapshot key and detected simulated
+  drift.
+- Negative tests rejected duplicate CSS names, unresolved aliases, unsupported
+  variables, and null/missing/empty/wrong file keys.
+- Independent comparison verified all 157 declarations, 55 aliases, 4
+  breakpoints, and 18 text styles against the snapshot, including key values
+  (canvas `#F9FAFB`, text `#1E293B`, primary action `#2563EB`, spacing
+  8/16/24px, radii 2/4/8px, standard button 40px, header 80px, overlay
+  `rgba(0, 0, 0, 0.5)`).
+- Tailwind v3 probe compiled all tested `ds-*` utilities, grid columns, and
+  breakpoint variants; production `npm run build` passed and the compiled
+  bundle contained the token declarations, font families, and global body
+  rules with 0 unresolved app custom-property references.
+- `npm run lint` exited 0 with pre-existing warnings only (no findings in the
+  new scripts); `npm run test:messaging` passed 28/28.
+
+## Known limitations and next steps
+
+- **Re-export the snapshot before relying on `tokens:check`:** the current
+  `scripts/figma-tokens.export.json` was produced before the plugin reload and
+  contains `source.figmaFileKey: null`. The validation now fails loudly for
+  that reason. Run the updated plugin in Figma Desktop (manifest import/reimport
+  required after `enablePrivatePluginApi` was added), save the JSON over the
+  snapshot, then run `npm run tokens:sync && npm run tokens:check`. Do not
+  hand-edit the snapshot.
+- **Manual Figma export step:** Figma REST Variables access is not available on
+  this plan, so future Figma token changes require the documented plugin export
+  before syncing.
+- **Vertical trim:** mentioned in Figma style descriptions but not exposed in
+  exported style metadata and not implemented/claimed in CSS.
+- **Component migration:** shared React components and broad migration of
+  palette/typography classes remain future work; see
+  `docs/design-system/05-step-by-step-next-actions.md`.
+- **Fonts are externally hosted** via Google Fonts; offline deployments need a
+  self-hosted font decision.
+- **Figma Desktop plugin UI import/download** has not been exercised in this
+  environment; verify it on the next manual export.
+
+## Related documentation
+
+- `docs/architecture/messaging-inbox-and-automation.md`
+- `docs/architecture/design-token-pipeline.md`
+- `docs/design-system/README.md`
+- `docs/design-system/token-sync.md`
+- `docs/design-system/token-audit.md`
+- `DOCUMENTATION.md`
+
+
+---
+
+## Source: `handoff-2026-12-28-docs-reconciliation.md`
+
+# Handoff — 2026-12-28 Documentation Reconciliation (after PR #4)
+
+## Scope
+
+Docs-only reconciliation of agent instructions and project documentation after PR #4 (`434a33e`), against the current `scripts/figma-export.json`, generated token metadata, and `src/components/ui/Button.tsx`. No source code or generated files were edited. Dated historical files `docs/design-system/token-audit.md` and `docs/work-summary-2026-12-19-to-2026-12-28.md` were left unchanged.
+
+## What changed
+
+- Added the agent workflow (ChatGPT / Claude / Antigravity / OpenCode roles, single-editor rule, Figma-before-code, handoff note requirement) to `AGENTS.md`.
+- Updated the design-system skill and `figma-structure.md` reference to the seven Figma pages `00`–`06`, with the changelog at `docs/design-system/changelog.md`.
+- Updated design-system and architecture docs for teal primary `#0097A9`, 168 variables (44 Primitives — Color + 55 Semantic — Color + 69 Dimensions), 20 text styles (11 English incl. Button/Button Large + 9 Myanmar), 4 `Button/*` effect styles, and the current export input `scripts/figma-export.json`.
+- Updated `component-inventory.md` with Button's verified code status, usage, and known gaps.
+- Updated `changelog.md` with the teal primary and GitLab-inspired flat Button entries.
+- Deleted `docs/design-system/antigravity-task.md`.
+- Updated `scripts/figma-export-plugin/README.md` to point to `scripts/figma-export.json`.
+
+## Checks run
+
+- `npm run tokens:check` — passed: 3 collections (44 + 55 + 69), 168 variables (164 CSS custom properties + 4 literal breakpoints), 20 text styles, snapshot hash `a92bd16e3a90`.
+- `git diff --check` — passed (no whitespace errors).
+
+## Conflicts found (reported, not silently resolved in code)
+
+1. **Text style count:** the requested update mentioned 22 text styles, but `scripts/figma-export.json`, `src/styles/typography.css`, `src/styles/tokens.meta.js`, and `scripts/sync-figma-tokens.mjs` (`EXPECTED_TEXT_STYLE_COUNT = 20`) all contain **20** text styles: 11 English (nine scale styles + `English/Button` + `English/Button Large`) and 9 Myanmar. Documentation records 20 to match the repository source of truth. If live Figma actually has 22 styles, re-export the snapshot and update the baseline deliberately.
+2. **Generated typography banner:** `src/styles/typography.css` (generated from the sync script template) still says `separately from the 161 Figma Variables`, while the actual count is 168. Left unchanged because generated files were out of scope; update the generator template and resync in a code task.
+3. **Export tooling stale strings/shape:** `scripts/sync-figma-tokens.mjs` contains an error message referring to the removed old export path, and the local plugin (`scripts/figma-export-plugin/code.js` / `ui.html`) still emits the legacy schema without `effectStyles`, suggests the old default filename, and has old blue UI colors. The plugin README was updated, but the plugin/script code was not.
+4. **Button implementation vs tokens/Figma:** `src/components/ui/Button.tsx` uses several CSS variable names that are not in the generated token set (`--color-surface-default`, `--color-surface-muted`, `--color-surface-strong`, `--color-text-on-primary`, `--color-action-disabled-bg`, `--color-action-disabled-text`); only some have fallbacks. It also uses `font-normal` (400) with explicit sizes rather than the generated `English/Button` (500) and `English/Button Large` text styles, and does not apply the exported `Button/*` shadow effect tokens (the current design is flat, 4px radius, with a 1px white + 3px focus-ring shadow). Recorded as known gaps in `component-inventory.md`, `03-typography.md`, and the architecture reference; verify against Figma before broader adoption.
+5. **Previous changelog inaccuracies:** the earlier entry said Button was piloted only on `PaymentsPage` and claimed applied `Button/*` inset shadows. Actual PR #4 uses Button across `LoginScreen`, five pages, and eight modal dialogs, and the current flat Button does not apply the shadow tokens. Changelog updated to match the repository.
+6. **Historical files remain stale by design:** `docs/design-system/token-audit.md` and `docs/work-summary-2026-12-19-to-2026-12-28.md` still mention the earlier 161-variable/18-text-style/provisional-blue snapshot and old export path. They were kept unchanged as requested.
+7. **Deleted task brief was outdated:** `antigravity-task.md` referenced `design-tokens/figma-export.json`, 8px radius, applied inset shadows, 2px focus ring, and 22-ish text styling expectations; deleted per instructions.
+
+## Next action
+
+Review the conflicts above. If the live Figma file truly has 22 text styles, refresh `scripts/figma-export.json` and update `EXPECTED_TEXT_STYLE_COUNT` plus docs to match. Plan a separate code task to align Button token variable names/text styles and modernize the local export plugin to the compact shape with `effectStyles` and the new export path.
+
+
+---
+
+## Source: `handoff-2026-12-29-blue-token-migration.md`
+
+# Handoff — 2026-12-29 Blue Token Migration and Button Verification
+
+## Scope
+
+Re-checked the repository after `origin/main` advanced to PR #5 (`2795138`, “Replace blue primary styles with design tokens”) and reset the local `fix/button-token-alignment` work on top of it. Verified the existing docs/Button/token changes, completed the one remaining primary-blue migration, and recorded the retained blue exceptions.
+
+`docs/handoff.md` was requested but does not exist in this branch, local `main`, `origin/main`, or any other local/remote branch. The latest available handoff was `docs/handoff-2026-12-28-docs-reconciliation.md`; it predates the later 22-text-style/1-effect-style verification and is superseded by this note. Historical files `docs/design-system/token-audit.md` and `docs/work-summary-2026-12-19-to-2026-12-28.md` were left unchanged.
+
+## What changed
+
+- Rebased the uncommitted docs/Button/token work onto `origin/main` as commit `3d91d93` (`Align docs, tokens, and Button with latest Figma export`).
+- Migrated the remaining primary-blue unread count badge in `src/components/messaging/ConversationList.tsx` from `bg-blue-600` to `bg-[var(--color-action-primary-default)]`.
+- Updated `docs/design-system/changelog.md` to record the full primary-action/link/focus/badge migration and the retained informational and brand-blue roles.
+- Updated `docs/design-system/token-sync.md` and `docs/README.md` to reflect the completed migration scope and this handoff.
+
+## Kept blue/sky/indigo references and reasons
+
+| Location | Reference | Reason |
+|---|---|---|
+| `src/components/ui/StatusBadge.tsx:4` | `bg-blue-100 text-blue-700` | Informational `Open` status badge; status colour must remain distinct from primary action. |
+| `src/components/ui/UsageCell.tsx:31` | `bg-blue-500` | Usage progress threshold colour below 70%; informational traffic state. |
+| `src/pages/MonitoringPage.tsx:97` | `bg-blue-500` | Outline server usage progress threshold below 70%; informational traffic state. |
+| `src/components/modals/ServerModal.tsx:106` | `bg-blue-50 border-blue-200 text-blue-800` | Informational certificate-trust notice to the operator. |
+| `src/components/messaging/FaqBulkImport.tsx:129` | `border-blue-200 bg-blue-50 text-blue-800` | Informational `localInfo` status banner. |
+| `src/components/messaging/ChatPanel.tsx:410,411,413,418` | `bg-blue-50`, `text-blue-900`, `text-blue-600`, `text-blue-500`, `hover:text-blue-800` | AI conversation summary informational panel and dismiss action. |
+| `src/components/messaging/ChatPanel.tsx:516` | `bg-blue-50 text-blue-800` | AI suggestion informational notice. |
+| `src/components/messaging/ChatPanel.tsx:331` | `bg-sky-100 text-sky-700` | Telegram Business identity badge (third-party brand). |
+| `src/components/messaging/ChatPanel.tsx:387` | `bg-sky-50 text-sky-800` | Telegram Business connection informational banner (third-party brand). |
+| `src/components/messaging/ConversationList.tsx:172` | `bg-sky-500` | Telegram provider avatar brand colour. |
+| `src/components/messaging/ConversationList.tsx:174` | `bg-indigo-600` | Messenger provider avatar brand colour. |
+| `src/components/messaging/ConversationList.tsx:194` | `bg-sky-100 text-sky-700` | Telegram Business identity badge (third-party brand). |
+| `src/components/messaging/ChannelSettingsModal.tsx:255` | `bg-sky-500` | Telegram channel icon brand colour. |
+
+Generated `src/styles/tokens.css` still contains the primitive blue palette by design; generated files were not hand-edited.
+
+## Checks run
+
+- `npm run tokens:check` — passed: 3 collections, 168 variables (164 CSS custom properties + 4 literal breakpoints), 22 text styles, snapshot hash `a92bd16e3a90`.
+- `npm run build` — passed (`tsc -b && vite build`), with only the existing large-chunk Vite warning.
+- `npm run lint` — passed with existing warnings only (unused Telegram adapter parameters and `set-state-in-effect` warnings); no errors and no new warnings from this change.
+- `npm run test:messaging` — passed, 28/28 tests.
+- `git diff --check` — passed.
+
+## Decisions / conflicts
+
+- No `docs/handoff.md` exists; this dated handoff follows the existing dated-handoff convention.
+- The prior 2026-12-28 reconciliation handoff lists older counts and open conflicts; later work in this branch resolved them and current generated metadata/docs match 22 text styles and 1 `Button/Focus` effect style.
+- PR #5 had already migrated the primary blue classes in Sidebar, messaging modals/panels, Dashboard, Messages, and Plans; only the unread badge in `ConversationList.tsx` remained as a primary-blue use and was migrated here.
+
+## Next action
+
+Review the rebased branch and push/merge when ready. Future UI work should use the semantic teal variables for primary actions, links, focus rings, selected states, and primary badges; keep blue only for informational/status or third-party brand roles.
+
+
+---
+
+## Source: `handoff-2026-12-31-header-mobile-actions.md`
+
+# Handoff — Header actions hidden on compact screens
+
+Date: 2026-12-31
+
+## Change
+
+Updated `src/components/layout/Header.tsx` so the header action group containing search, language selection, and notifications is hidden below the documented 600px medium breakpoint. The mobile menu button and page title remain visible. This uses the existing `hidden` and `ds-medium:flex` utilities and does not change tokens.
+
+## Checks
+
+- `npm run tokens:check` — could not complete. The command runner reported `ERROR: SecItemCopyMatching failed -50` / `error: daemon terminated` (exit 139 on a direct generator invocation).
+- `npm run build` — could not start; the command runner reported `ERROR: SecItemCopyMatching failed -50` (exit 139).
+- No component or browser test was run. The repository manifest has no UI test script.
+
+## Decisions and conflicts
+
+- Applied the requested mobile visibility behavior to the selected action-group container.
+- The repository had pre-existing edits in other files, including the general handoff and design-system documentation. They were preserved.
+- No Figma frame was supplied or inspected for this small behavior change; the 600px breakpoint is documented in `docs/design-system/04-layout-and-controls.md` and implemented by the existing `ds-medium` variant.
+
+## Next action
+
+Retry the token drift check in a functioning command environment. If the header responsive behavior has a corresponding approved Figma annotation, compare it at compact and medium widths.
