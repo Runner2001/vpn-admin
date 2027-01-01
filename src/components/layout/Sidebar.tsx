@@ -1,112 +1,333 @@
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { NavLink } from "react-router-dom";
-import { LogOut, Wifi, X } from "lucide-react";
-import type { AuthUser } from "../../services/api";
-import { NAVIGATION } from "../../utils/navigation";
-import { IconButton } from "../ui/IconButton";
+import { PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import {
+  NAV_GROUPS,
+  SETTINGS_NAV_ITEM,
+  type NavItem,
+} from "../../utils/navigation";
+import { typographyClass } from "../../i18n/typography";
 import { useTranslation } from "../../i18n/useTranslation";
+import { Button } from "../ui/Button";
+import { IconButton } from "../ui/IconButton";
+import logoForLightBg from "../../assets/Logo for Light bg.svg";
+
+const COLLAPSED_STORAGE_KEY = "vpn-admin:sidebar-collapsed";
+
+const FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled]):not([type='hidden'])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "[tabindex]:not([tabindex='-1'])",
+  "[contenteditable='true']",
+].join(",");
+
+function getFocusableElements(container: HTMLElement) {
+  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (element) =>
+      element.tabIndex >= 0 &&
+      element.getAttribute("aria-hidden") !== "true" &&
+      element.getClientRects().length > 0,
+  );
+}
+
+function readCollapsedPreference(): boolean {
+  try {
+    return window.localStorage.getItem(COLLAPSED_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
 
 interface SidebarProps {
   open: boolean;
   setOpen: (open: boolean) => void;
-  user: AuthUser;
-  onLogout: () => void;
+}
+
+interface SidebarItemProps {
+  item: NavItem;
+  collapsed: boolean;
+  onNavigate?: () => void;
+}
+
+function SidebarItem({ item, collapsed, onNavigate }: SidebarItemProps) {
+  const { t, language } = useTranslation();
+  const Icon = item.icon;
+  const label = t(item.nameKey);
+
+  return (
+    <NavLink
+      to={item.path}
+      end={item.path === "/"}
+      onClick={onNavigate}
+      aria-label={collapsed ? label : undefined}
+      title={collapsed ? label : undefined}
+      className={({ isActive }) =>
+        [
+          "flex h-10 w-full items-center rounded-ds-4 border transition-colors",
+          "focus:outline-none focus-visible:[box-shadow:0_0_0_1px_var(--color-background-surface),0_0_0_3px_var(--color-focus-ring)]",
+          "active:[box-shadow:0_0_0_1px_var(--color-background-surface),0_0_0_3px_var(--color-focus-ring)]",
+          collapsed ? "justify-center px-0" : "gap-ds-2 px-ds-3",
+          isActive
+            ? "border-[var(--color-border-default)] bg-[var(--color-action-primary-subtle)] text-[var(--color-action-primary-hover)]"
+            : "border-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-background-surface-muted)] hover:text-[var(--color-text-primary)]",
+        ].join(" ")
+      }
+    >
+      {({ isActive }) => (
+        <>
+          <Icon
+            size={20}
+            weight={isActive ? "fill" : "regular"}
+            aria-hidden="true"
+            className="shrink-0"
+          />
+          {!collapsed ? (
+            <span className={`${typographyClass(language, "bodySmall")}`}>{label}</span>
+          ) : null}
+        </>
+      )}
+    </NavLink>
+  );
+}
+
+function SidebarNav({
+  collapsed,
+  onNavigate,
+}: {
+  collapsed: boolean;
+  onNavigate?: () => void;
+}) {
+  const { t, language } = useTranslation();
+  const baseId = useId();
+
+  return (
+    <nav
+      aria-label={t("nav.mainMenu")}
+      className="flex min-h-0 flex-1 flex-col gap-ds-4 overflow-y-auto px-ds-3 py-ds-4"
+    >
+      {NAV_GROUPS.map((group) => {
+        const labelId = `${baseId}-${group.id}`;
+        return (
+          <div
+            key={group.id}
+            role="group"
+            aria-labelledby={labelId}
+            className="flex flex-col gap-ds-3"
+          >
+            <p
+              id={labelId}
+              aria-hidden="true"
+              className={[
+                collapsed ? "sr-only" : "px-ds-3",
+                typographyClass(language, "caption"),
+                "text-[var(--color-text-muted)]",
+              ].join(" ")}
+            >
+              {t(group.labelKey)}
+            </p>
+            <div className="flex flex-col gap-ds-2">
+              {group.items.map((item) => (
+                <SidebarItem
+                  key={item.path}
+                  item={item}
+                  collapsed={collapsed}
+                  onNavigate={onNavigate}
+                />
+              ))}
+            </div>
+          </div>
+        );
+      })}
+
+      <div className="flex flex-col gap-ds-2 border-t border-[var(--color-border-default)] pt-ds-4">
+        <SidebarItem item={SETTINGS_NAV_ITEM} collapsed={collapsed} onNavigate={onNavigate} />
+      </div>
+    </nav>
+  );
+}
+
+function SidebarDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useTranslation();
+  const panelRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const panel = panelRef.current;
+    if (panel) {
+      const focusables = getFocusableElements(panel);
+      (focusables[0] ?? panel).focus();
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.isComposing) return;
+
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const currentPanel = panelRef.current;
+      if (!currentPanel) return;
+
+      const focusables = getFocusableElements(currentPanel);
+      if (focusables.length === 0) {
+        event.preventDefault();
+        currentPanel.focus();
+        return;
+      }
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const activeIndex = active ? focusables.indexOf(active) : -1;
+
+      if (event.shiftKey) {
+        if (activeIndex <= 0) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (activeIndex === -1 || activeIndex === focusables.length - 1) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (previouslyFocused && document.contains(previouslyFocused)) {
+        previouslyFocused.focus();
+      }
+    };
+  }, [onClose, open]);
+
+  return (
+    <div
+      aria-hidden={!open}
+      inert={!open}
+      className={[
+        "fixed inset-0 z-50 flex min-[1200px]:hidden transition-opacity duration-300 ease-out motion-reduce:transition-none",
+        open ? "opacity-100" : "pointer-events-none opacity-0",
+      ].join(" ")}
+    >
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[var(--color-background-overlay)] transition-opacity duration-300 ease-out motion-reduce:transition-none"
+        onClick={onClose}
+      />
+      <aside
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("nav.mainMenu")}
+        tabIndex={-1}
+        className={[
+          "relative z-10 flex h-full w-[280px] flex-col border-r border-[var(--color-border-default)] bg-[var(--color-background-surface)] shadow-xl focus:outline-none",
+          "transform-gpu transition-transform duration-300 ease-out motion-reduce:transition-none",
+          open ? "translate-x-0" : "-translate-x-full",
+        ].join(" ")}
+      >
+        <div className="flex shrink-0 items-center justify-between px-ds-4 py-ds-3">
+          <img
+            src={logoForLightBg}
+            alt={t("app.title")}
+            className="h-12 w-12 object-contain"
+          />
+          <IconButton
+            variant="tertiary"
+            icon={<X />}
+            aria-label={t("header.closeMenu")}
+            onClick={onClose}
+          />
+        </div>
+        <SidebarNav collapsed={false} onNavigate={onClose} />
+      </aside>
+    </div>
+  );
 }
 
 /**
- * Responsive navigation sidebar using react-router NavLink.
- * Collapses into a slide-over drawer below the `lg` breakpoint.
+ * Responsive navigation. At 1200px and above it renders a persistent 240px
+ * sidebar that can collapse to 64px and remembers that choice; below 1200px it
+ * renders a 280px focus-trapped drawer opened from the header menu button.
  */
-export function Sidebar({ open, setOpen, user, onLogout }: SidebarProps) {
+export function Sidebar({ open, setOpen }: SidebarProps) {
   const { t } = useTranslation();
+  const [collapsed, setCollapsed] = useState(readCollapsedPreference);
+  const closeDrawer = useCallback(() => setOpen(false), [setOpen]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(COLLAPSED_STORAGE_KEY, String(collapsed));
+    } catch {
+      // Storage may be unavailable (private mode / blocked cookies); keep in-memory state.
+    }
+  }, [collapsed]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mediaQuery = window.matchMedia("(min-width: 1200px)");
+    const handleChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setOpen(false);
+    };
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, [setOpen]);
 
   return (
     <>
-      {open && (
-        <div
-          className="fixed inset-0 bg-black/40 z-30 lg:hidden"
-          onClick={() => setOpen(false)}
-        />
-      )}
-
       <aside
-        className={`fixed lg:sticky lg:top-0 inset-y-0 left-0 z-40 w-64 h-screen shrink-0
-        bg-slate-950 text-white flex flex-col
-        transform transition-transform duration-300
-        ${open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
+        className={[
+          "sticky top-[var(--size-layout-app-bar-standard)] hidden h-[calc(100vh-var(--size-layout-app-bar-standard))] shrink-0 flex-col border-r border-[var(--color-border-default)] bg-[var(--color-background-surface)] transition-[width] duration-200 min-[1200px]:flex",
+          collapsed ? "w-[64px]" : "w-[240px]",
+        ].join(" ")}
       >
-        <div className="h-20 px-6 flex items-center justify-between border-b border-slate-800">
-          <div className="flex items-center gap-3">
-            <div className="bg-[var(--color-action-primary-default)] p-2 rounded-lg">
-              <Wifi size={22} />
-            </div>
-            <div>
-              <h1 className="font-bold text-lg">{t("app.title")}</h1>
-              <p className="text-xs text-slate-400">{t("app.subtitle")}</p>
-            </div>
-          </div>
-
-          <IconButton
-            variant="tertiary"
-            className="lg:hidden !text-white hover:!bg-slate-800"
-            icon={<X />}
-            aria-label={t("header.closeMenu")}
-            onClick={() => setOpen(false)}
-          />
-        </div>
-
-        <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-          <p className="text-xs text-slate-500 uppercase px-3 mb-3">{t("nav.mainMenu")}</p>
-
-          {NAVIGATION.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                end={item.path === "/"}
-                onClick={() => setOpen(false)}
-                className={({ isActive }) =>
-                  `w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm transition ${
-                    isActive
-                      ? "bg-[var(--color-action-primary-default)] text-white"
-                      : "text-slate-400 hover:bg-slate-800 hover:text-white"
-                  }`
-                }
-              >
-                <Icon size={19} />
-                {t(item.nameKey)}
-              </NavLink>
-            );
-          })}
-        </nav>
-
-        <div className="p-4 border-t border-slate-800">
-          <div className="flex items-center gap-3 px-2">
-            <div className="w-10 h-10 bg-[var(--color-action-primary-default)] rounded-full flex items-center justify-center shrink-0">
-              <span className="font-bold">{(user?.name || "A")[0]}</span>
-            </div>
-
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">
-                {user?.name || t("sidebar.administrator")}
-              </p>
-              <p className="text-xs text-slate-400 truncate">
-                {user?.role || t("sidebar.superAdmin")}
-              </p>
-            </div>
-
+        <SidebarNav collapsed={collapsed} />
+        <div
+          className={`shrink-0 p-ds-3 ${
+            collapsed ? "flex justify-center" : ""
+          }`}
+        >
+          {collapsed ? (
             <IconButton
               variant="tertiary"
               size="sm"
-              className="!text-slate-400 hover:!bg-transparent hover:!text-white"
-              icon={<LogOut />}
-              title={t("sidebar.logout")}
-              aria-label={t("sidebar.logout")}
-              onClick={onLogout}
+              icon={<PanelLeftOpen />}
+              aria-label={t("sidebar.expandMenu")}
+              title={t("sidebar.expandMenu")}
+              onClick={() => setCollapsed(false)}
             />
-          </div>
+          ) : (
+            <Button
+              variant="tertiary"
+              size="sm"
+              fullWidth
+              leadingIcon={<PanelLeftClose size={16} />}
+              onClick={() => setCollapsed(true)}
+              className="!justify-start"
+            >
+              {t("sidebar.collapseMenu")}
+            </Button>
+          )}
         </div>
       </aside>
+
+      {typeof document !== "undefined"
+        ? createPortal(<SidebarDrawer open={open} onClose={closeDrawer} />, document.body)
+        : null}
     </>
   );
 }

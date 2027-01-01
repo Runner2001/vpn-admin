@@ -124,7 +124,6 @@ export default function AccessKeysPage({
 
   return (
     <div className="space-y-5">
-      <h3 className="font-semibold text-slate-800">{t("accessKeys.title")}</h3>
       <Table
         columns={[
           t("accessKeys.col.id"),

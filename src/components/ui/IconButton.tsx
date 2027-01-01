@@ -78,7 +78,7 @@ export function IconButton({
       aria-busy={loading || undefined}
       className={[
         BUTTON_BASE_CLASSES,
-        getButtonStateClasses(isDisabled),
+        getButtonStateClasses(isDisabled, variant),
         sizeClasses.height,
         dropdown ? sizeClasses.pl : sizeClasses.width,
         dropdown ? sizeClasses.prWithDropdown : `${sizeClasses.pl} ${sizeClasses.pr}`,

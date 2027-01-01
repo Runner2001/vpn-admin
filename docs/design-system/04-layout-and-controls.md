@@ -29,6 +29,8 @@ Figma breakpoint variables:
 
 Breakpoint values have raw CSS code syntax because CSS variables cannot be used directly in ordinary `@media` query conditions.
 
+Application shell breakpoints: the header switches from the phone layout to the tablet layout below 768px (phone: search icon opens a full-width field and language moves into the account menu), keeps the 280px search from 768px to 1199px, and uses the centered desktop search plus persistent sidebar from 1200px upward. The drawer is used below 1200px. These modes use literal media-query classes because matching breakpoint tokens do not exist yet.
+
 ## Grid
 
 | Layout class | Columns | Margin | Gutter |
@@ -83,11 +85,12 @@ Use 20px and 24px as common dashboard icon sizes; choose based on density and vi
 
 Current app dimensions captured for reference:
 - Existing content root max width: 1600px.
-- Existing sidebar: 256px.
-- Existing header shell: 80px.
-- Material-inspired standard app-bar reference: 64px.
+- Current application sidebar: 240px expanded, 64px collapsed; 280px drawer below 1200px.
+- Current header: 64px full width, 12px vertical padding, 16px side padding below 1200px and 24px at 1200px+.
+- Existing secondary chat/sidebar panel: 256px.
+- Existing header shell token: 80px (retained for reference only; the current app header uses `size/layout/app-bar/standard` 64px).
 
-Do not silently replace the current 80px header with 64px. The 64px value is a reference token; the current app header remains 80px until a deliberate design decision is made.
+The 64px full-width header and grouped sidebar were approved and implemented in the 2027-01-01 header/navigation change. Keep the header gradient end `#008494` in the single commented `HEADER_GRADIENT` constant until a generated token exists; the leaf decoration is omitted until its asset is provided.
 
 ## Existing app audit notes
 

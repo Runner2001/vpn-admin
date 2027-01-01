@@ -20,6 +20,10 @@ export const FIELD_BASE_CLASSES =
 export const FIELD_ERROR_CLASSES =
   "border-[var(--color-action-destructive-default)] hover:border-[var(--color-action-destructive-default)] focus:border-[var(--color-action-destructive-default)]";
 
+/** Header search field laid over the teal primary app bar. */
+export const FIELD_HEADER_SEARCH_CLASSES =
+  "w-full rounded-[4px] border border-transparent bg-black/[0.18] text-white outline-none transition-colors placeholder:text-white/[0.72] hover:bg-black/20 focus:border-white/60 focus:[box-shadow:0_0_0_1px_var(--color-action-primary-hover),0_0_0_3px_var(--color-background-surface)] disabled:cursor-not-allowed disabled:opacity-60";
+
 export const FIELD_INPUT_SIZE_CLASSES: Record<FieldSize, string> = {
   responsive: "h-[40px] px-3 min-[1200px]:h-[32px]",
   sm: "h-[32px] px-3",

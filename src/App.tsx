@@ -1,7 +1,8 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { api, subscribeAuth, type AuthUser } from "./services/api";
-import { getPageTitleKey } from "./utils/navigation";
+import { getPageTitleKey, routeUsesSearch } from "./utils/navigation";
+import { typographyClass } from "./i18n/typography";
 import { useTranslation } from "./i18n/useTranslation";
 import { LoginScreen } from "./components/auth/LoginScreen";
 import { Sidebar } from "./components/layout/Sidebar";
@@ -30,14 +31,41 @@ const MessagesPage = lazy(() => import("./pages/MessagesPage"));
 export default function App() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [search, setSearch] = useState("");
   const [noticeState, setNoticeState] = useState<{ path: string; text: string } | null>(null);
   const [errorState, setErrorState] = useState<{ path: string; text: string } | null>(null);
-  const { t } = useTranslation();
+  const { language, t } = useTranslation();
 
   const location = useLocation();
+  const [sidebarState, setSidebarState] = useState<{ path: string; open: boolean }>({
+    path: location.pathname,
+    open: false,
+  });
+  const [searchState, setSearchState] = useState<{ path: string; value: string }>({
+    path: location.pathname,
+    value: "",
+  });
+
+  // Reset route-scoped UI state during render when the route changes so it cannot
+  // reappear when navigating back to a previously visited route.
+  if (sidebarState.path !== location.pathname) {
+    setSidebarState({ path: location.pathname, open: false });
+  }
+  if (searchState.path !== location.pathname) {
+    setSearchState({ path: location.pathname, value: "" });
+  }
+
   const pageTitle = t(getPageTitleKey(location.pathname));
+  const showSearch = routeUsesSearch(location.pathname);
+  const sidebarOpen = sidebarState.path === location.pathname && sidebarState.open;
+  const setSidebarOpen = useCallback(
+    (open: boolean) => setSidebarState({ path: location.pathname, open }),
+    [location.pathname]
+  );
+  const search = searchState.path === location.pathname ? searchState.value : "";
+  const setSearch = useCallback(
+    (value: string) => setSearchState({ path: location.pathname, value }),
+    [location.pathname]
+  );
 
   const notice = noticeState?.path === location.pathname ? noticeState.text : "";
   const error = errorState?.path === location.pathname ? errorState.text : "";
@@ -86,29 +114,36 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
-      <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} user={user} onLogout={handleLogout} />
+    <div className="min-h-screen bg-[var(--color-background-canvas)]">
+      <Header
+        search={search}
+        setSearch={setSearch}
+        showSearch={showSearch}
+        setOpen={setSidebarOpen}
+        user={user}
+        onLogout={handleLogout}
+      />
 
-      <main className="flex-1 min-w-0">
-        <Header
-          title={pageTitle}
-          search={search}
-          setSearch={setSearch}
-          setOpen={setSidebarOpen}
-        />
+      <div className="flex min-w-0">
+        <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} />
 
-        <div className="p-5 lg:p-8 max-w-[1600px] mx-auto space-y-4">
-          <AlertBanner type="success" message={notice} onDismiss={() => setNotice("")} />
-          <AlertBanner type="error" message={error} onDismiss={() => setError("")} />
+        <main className="min-w-0 flex-1">
+          <div className="mx-auto max-w-[1600px] space-y-ds-4 p-ds-5 min-[1200px]:p-ds-8">
+            <h1 className={`${typographyClass(language, "headingSmall")} text-[var(--color-text-primary)]`}>
+              {pageTitle}
+            </h1>
 
-          <Suspense fallback={<LoadingCard label={pageTitle} />}>
-            <Routes>
-              <Route
-                path="/"
-                element={
-                  <DashboardPage user={user} onError={setError} onAuthError={handleLogout} />
-                }
-              />
+            <AlertBanner type="success" message={notice} onDismiss={() => setNotice("")} />
+            <AlertBanner type="error" message={error} onDismiss={() => setError("")} />
+
+            <Suspense fallback={<LoadingCard label={pageTitle} />}>
+              <Routes>
+                <Route
+                  path="/"
+                  element={
+                    <DashboardPage user={user} onError={setError} onAuthError={handleLogout} />
+                  }
+                />
               <Route
                 path="/customers"
                 element={
@@ -195,8 +230,9 @@ export default function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
-        </div>
-      </main>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
