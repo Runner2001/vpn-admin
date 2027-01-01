@@ -4,6 +4,15 @@ Record only approved changes. Use ISO dates (`YYYY-MM-DD`).
 
 **Current status:** Approved changes are recorded below. Foundations and component work still in review are tracked in `05-step-by-step-next-actions.md` and `component-inventory.md`.
 
+## 2027-01-01 — Browser favicon uses provided light and dark assets
+
+- **Status:** Implemented per project request
+- **Reason:** Show the provided DND favicon in the browser tab and follow the user's light/dark color scheme instead of the removed `/favicon.svg`.
+- **Code/design-system changes:** Updated `index.html` to link `public/favicon_io_light/` 16×16 and 32×32 PNG, ICO, and 180px apple-touch-icon assets with `media="(prefers-color-scheme: light)"` and matching `public/favicon_io_dark/` assets with `media="(prefers-color-scheme: dark)"`. Removed the old `/favicon.svg` reference (the file was already deleted in the working tree). Added the supplied favicon folders without redrawing or recoloring them; `site.webmanifest` and the android-chrome files remain unlinked because browser tab icons do not need them.
+- **Affected files:** `index.html`, `public/favicon_io_light/`, `public/favicon_io_dark/`, `.agents/skills/vpn-design-system/SKILL.md`, `docs/design-system/changelog.md`, `docs/handoff.md`.
+- **Verification:** `npm run tokens:check`, `npm run build`, `npm run lint`, `npm run test:messaging`, and `git diff --check` passed; built output contains both favicon folders and the light/dark references. Browser verification confirmed all linked icon files serve with HTTP 200 and that light/dark media queries select the corresponding folder.
+- **Migration notes:** Keep the supplied light/dark favicon folders and scheme-specific links when editing `index.html`; do not restore `/favicon.svg` or recolor/redraw the provided assets.
+
 ## 2027-01-01 — New full-width header and grouped side navigation
 
 - **Status:** Implemented per explicit project request

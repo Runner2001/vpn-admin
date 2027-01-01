@@ -69,6 +69,7 @@ function SidebarItem({ item, collapsed, onNavigate }: SidebarItemProps) {
         [
           "flex h-10 w-full items-center rounded-ds-4 border transition-colors",
           "focus:outline-none focus-visible:[box-shadow:0_0_0_1px_var(--color-background-surface),0_0_0_3px_var(--color-focus-ring)]",
+          "active:[box-shadow:0_0_0_1px_var(--color-background-surface),0_0_0_3px_var(--color-focus-ring)]",
           collapsed ? "justify-center px-0" : "gap-ds-2 px-ds-3",
           isActive
             ? "border-[var(--color-border-default)] bg-[var(--color-action-primary-subtle)] text-[var(--color-action-primary-hover)]"
@@ -79,13 +80,13 @@ function SidebarItem({ item, collapsed, onNavigate }: SidebarItemProps) {
       {({ isActive }) => (
         <>
           <Icon
-            size={16}
+            size={20}
             weight={isActive ? "fill" : "regular"}
             aria-hidden="true"
             className="shrink-0"
           />
           {!collapsed ? (
-            <span className={`truncate ${typographyClass(language, "bodySmall")}`}>{label}</span>
+            <span className={`${typographyClass(language, "bodySmall")}`}>{label}</span>
           ) : null}
         </>
       )}
@@ -115,7 +116,7 @@ function SidebarNav({
             key={group.id}
             role="group"
             aria-labelledby={labelId}
-            className="flex flex-col gap-ds-2"
+            className="flex flex-col gap-ds-3"
           >
             <p
               id={labelId}
@@ -149,11 +150,13 @@ function SidebarNav({
   );
 }
 
-function SidebarDrawer({ onClose }: { onClose: () => void }) {
+function SidebarDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const panelRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
+    if (!open) return;
+
     const previouslyFocused =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
@@ -209,13 +212,20 @@ function SidebarDrawer({ onClose }: { onClose: () => void }) {
         previouslyFocused.focus();
       }
     };
-  }, [onClose]);
+  }, [onClose, open]);
 
   return (
-    <div className="fixed inset-0 z-50 flex min-[1200px]:hidden">
+    <div
+      aria-hidden={!open}
+      inert={!open}
+      className={[
+        "fixed inset-0 z-50 flex min-[1200px]:hidden transition-opacity duration-300 ease-out motion-reduce:transition-none",
+        open ? "opacity-100" : "pointer-events-none opacity-0",
+      ].join(" ")}
+    >
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[var(--color-background-overlay)]"
+        className="absolute inset-0 bg-[var(--color-background-overlay)] transition-opacity duration-300 ease-out motion-reduce:transition-none"
         onClick={onClose}
       />
       <aside
@@ -224,7 +234,11 @@ function SidebarDrawer({ onClose }: { onClose: () => void }) {
         aria-modal="true"
         aria-label={t("nav.mainMenu")}
         tabIndex={-1}
-        className="relative z-10 flex h-full w-[280px] flex-col border-r border-[var(--color-border-default)] bg-[var(--color-background-surface)] shadow-xl focus:outline-none"
+        className={[
+          "relative z-10 flex h-full w-[280px] flex-col border-r border-[var(--color-border-default)] bg-[var(--color-background-surface)] shadow-xl focus:outline-none",
+          "transform-gpu transition-transform duration-300 ease-out motion-reduce:transition-none",
+          open ? "translate-x-0" : "-translate-x-full",
+        ].join(" ")}
       >
         <div className="flex shrink-0 items-center justify-between px-ds-4 py-ds-3">
           <img
@@ -311,8 +325,8 @@ export function Sidebar({ open, setOpen }: SidebarProps) {
         </div>
       </aside>
 
-      {open && typeof document !== "undefined"
-        ? createPortal(<SidebarDrawer onClose={closeDrawer} />, document.body)
+      {typeof document !== "undefined"
+        ? createPortal(<SidebarDrawer open={open} onClose={closeDrawer} />, document.body)
         : null}
     </>
   );

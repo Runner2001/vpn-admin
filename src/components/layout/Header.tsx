@@ -207,7 +207,7 @@ export function Header({
     <header
       ref={headerRef}
       style={{ backgroundImage: HEADER_GRADIENT }}
-      className="sticky top-0 z-40 h-ds-layout-app-bar-standard w-full shrink-0 px-4 py-3 text-white min-[1200px]:px-6"
+      className="sticky top-0 z-40 h-ds-layout-app-bar-standard w-full shrink-0 px-4 py-3 text-white min-[1200px]:px-4"
     >
       {isMobile && mobileSearchOpen && showSearch ? (
         <div className="flex h-full w-full items-center gap-2">
@@ -355,7 +355,7 @@ export function Header({
               >
                 <UserAvatar name={displayName} photoURL={user.photoURL} />
                 <span
-                  className={`hidden max-w-[120px] truncate min-[1200px]:block ${typographyClass(
+                  className={`hidden max-w-[120px] min-[1200px]:block ${typographyClass(
                     language,
                     "bodySmall"
                   )}`}
@@ -383,7 +383,7 @@ export function Header({
                       {displayName}
                     </p>
                     <p
-                      className={`mt-1 truncate text-[var(--color-text-secondary)] ${typographyClass(
+                      className={`mt-1 text-[var(--color-text-secondary)] ${typographyClass(
                         language,
                         "caption"
                       )}`}

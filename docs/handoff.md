@@ -784,3 +784,45 @@ Retry the token drift check in a functioning command environment. If the header 
 ### Next action
 
 Review and merge the branch when ready (no push/deploy performed). Follow up with the design owner for the missing leaf decoration asset, a token for `#008494`, and verification of the variant frames that were inaccessible (403). Do not hand-edit generated token/typography files.
+
+## Follow-up - Light/dark browser favicon (2027-01-01)
+
+### What changed
+
+- Updated `index.html` to replace the removed `/favicon.svg` reference with the supplied favicon folders: `/favicon_io_light/` for `prefers-color-scheme: light` and `/favicon_io_dark/` for `prefers-color-scheme: dark`.
+- Linked 16×16/32×32 PNGs, ICO, and 180px apple-touch-icon for each scheme from `public/favicon_io_light/` and `public/favicon_io_dark/`. Assets are used as provided without redraw or recolor.
+- Updated `.agents/skills/vpn-design-system/SKILL.md` and `docs/design-system/changelog.md`.
+
+### Decisions and gaps
+
+- Folder mapping follows the supplied names: light folder for light browser chrome, dark folder for dark browser chrome.
+- `site.webmanifest` and `android-chrome-192x192.png` / `android-chrome-512x512.png` in each folder were left unlinked: their generated manifest icon paths are root-relative and placing the manifests under subfolders would make those paths incorrect; browser tab favicons only need the linked icon assets.
+
+### Checks run
+
+- `npm run tokens:check` — passed (3 collections, 171 variables, 22 text styles, snapshot hash `756b8a71063a`).
+- `npm run build` — passed (`tsc -b && vite build`; existing large-chunk warning only).
+- `npm run lint` — passed with 0 errors and 10 existing warnings.
+- `npm run test:messaging` — passed, 28/28 tests.
+- Verified built `dist/index.html` and copied favicon folders; checked all linked favicon URLs return HTTP 200 and matched the expected light/dark folders under emulated color schemes.
+- `git diff --check` — passed.
+
+### Next action
+
+Review and merge the favicon follow-up when ready (no push/deploy performed). Keep the supplied folders and scheme-specific links intact; do not restore `/favicon.svg` or recolor/redraw the icons.
+
+## Follow-up - Sidebar link press feedback (2027-01-01)
+
+- Added the same pressed focus-ring box shadow used by enabled `Button` controls to sidebar `NavLink` items. The route-selected background remains intact while pressing.
+- Preserved pre-existing Sidebar edits to nav label truncation and group spacing.
+- `npm run tokens:check` was attempted but stopped with `SecItemCopyMatching failed -50`; no token changes were made. Build and lint were not run.
+- Figma was not accessed; this reuses the established Button interaction styling without changing the visual design specification.
+- Next action: retry the token check, then build/lint if the local keychain error is resolved.
+
+## Follow-up - Mobile sidebar drawer motion (2027-01-01)
+
+- Kept the mobile drawer mounted and added a 300ms ease-out slide with a matching backdrop fade for open and close transitions.
+- Closed drawer is inert, hidden from assistive technology, and ignores pointer input. Added `motion-reduce:transition-none` for reduced-motion preferences.
+- Figma was not accessed; this smooths the existing mobile drawer interaction without changing its layout or styling tokens.
+- Checks could not be run in this environment because commands are failing with `SecItemCopyMatching failed -50`.
+- Next action: verify mobile drawer open/close, route selection, focus return, reduced-motion, and viewport resize in browser once the local command environment works.
