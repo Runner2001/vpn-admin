@@ -71,8 +71,7 @@ export default function PlansPage({ search, onNotice, onError, onAuthError }: Pl
 
   return (
     <div className="space-y-5">
-      <div className="flex justify-between items-center">
-        <h3 className="font-semibold text-slate-800">{t("plans.title")}</h3>
+      <div className="flex justify-end items-center">
         <Button
           variant="primary"
           onClick={() => {

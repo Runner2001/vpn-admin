@@ -3,6 +3,7 @@ import { Field, type FieldSize } from "./Field";
 import {
   FIELD_BASE_CLASSES,
   FIELD_ERROR_CLASSES,
+  FIELD_HEADER_SEARCH_CLASSES,
   FIELD_INPUT_SIZE_CLASSES,
   FIELD_VALUE_TYPOGRAPHY,
   getFieldAriaProps,
@@ -14,6 +15,7 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   helpText?: ReactNode;
   error?: ReactNode;
   size?: FieldSize;
+  variant?: "default" | "header";
   containerClassName?: string;
 }
 
@@ -24,6 +26,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     helpText,
     error,
     size = "responsive",
+    variant = "default",
     containerClassName,
     className = "",
     "aria-describedby": ariaDescribedBy,
@@ -39,9 +42,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const errorId = error ? `${fieldId}-error` : undefined;
   const ariaProps = getFieldAriaProps(ariaDescribedBy, helpId, errorId);
   const isMyanmar = useFieldLanguage(lang);
-  const valueTypography = isMyanmar
-    ? FIELD_VALUE_TYPOGRAPHY[size].myanmar
-    : FIELD_VALUE_TYPOGRAPHY[size].english;
+  const valueTypography =
+    variant === "header"
+      ? isMyanmar
+        ? FIELD_VALUE_TYPOGRAPHY.sm.myanmar
+        : FIELD_VALUE_TYPOGRAPHY.sm.english
+      : isMyanmar
+        ? FIELD_VALUE_TYPOGRAPHY[size].myanmar
+        : FIELD_VALUE_TYPOGRAPHY[size].english;
 
   return (
     <Field
@@ -60,7 +68,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         aria-describedby={ariaProps["aria-describedby"]}
         aria-invalid={ariaInvalid ?? ariaProps["aria-invalid"]}
         className={[
-          FIELD_BASE_CLASSES,
+          variant === "header" ? FIELD_HEADER_SEARCH_CLASSES : FIELD_BASE_CLASSES,
           error ? FIELD_ERROR_CLASSES : "",
           FIELD_INPUT_SIZE_CLASSES[size],
           valueTypography,
