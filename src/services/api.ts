@@ -60,6 +60,7 @@ export interface AuthUser {
   name: string;
   email: string;
   role?: string;
+  photoURL?: string;
 }
 
 export class ApiError extends Error {
@@ -387,7 +388,13 @@ async function loadServers(stats: boolean) {
 
 function toAuthUser(u: User): AuthUser {
   const email = u.email || "";
-  return { id: u.uid, name: u.displayName || email.split("@")[0] || "Admin", email, role: "Admin" };
+  return {
+    id: u.uid,
+    name: u.displayName || email.split("@")[0] || "Admin",
+    email,
+    role: "Admin",
+    photoURL: u.photoURL || undefined,
+  };
 }
 
 export function subscribeAuth(cb: (user: AuthUser | null) => void): () => void {

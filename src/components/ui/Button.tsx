@@ -110,7 +110,7 @@ export function Button({
       aria-busy={loading || undefined}
       className={[
         BUTTON_BASE_CLASSES,
-        getButtonStateClasses(Boolean(isDisabled)),
+        getButtonStateClasses(Boolean(isDisabled), variant),
         fullWidth ? "w-full" : "w-fit",
         "font-ds-semibold",
         sizeClasses.height,

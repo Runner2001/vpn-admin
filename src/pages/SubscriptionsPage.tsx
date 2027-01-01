@@ -79,7 +79,6 @@ export default function SubscriptionsPage({
 
   return (
     <div className="space-y-5">
-      <h3 className="font-semibold text-slate-800">{t("subscriptions.title")}</h3>
       <Table
         columns={[
           t("subscriptions.col.id"),
