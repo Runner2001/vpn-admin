@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Calendar, Clock, CreditCard, TrendingUp, Users } from "lucide-react";
+import type { StaffSession } from "../domain/staff/entities";
+import { getStaffView, staffDashboard } from "../infrastructure/http/staffDashboardClient";
+import { staffCanVisit } from "../utils/navigation";
 import { api, type AuthUser } from "../services/api";
 import type { DashboardDateRange, DashboardResponse, ServerMonitoringData } from "../types";
 import { StatCard } from "../components/ui/StatCard";
@@ -14,6 +17,7 @@ import { translateError } from "../i18n/errorMessages";
 import { translatePaymentMethod, translateVpnServiceState } from "../i18n/labels";
 
 interface DashboardPageProps {
+  staff?: StaffSession;
   user: AuthUser;
   onError: (msg: string) => void;
   onAuthError: () => void;
@@ -114,7 +118,7 @@ function getDefaultDates() {
  * Business overview dashboard with date/quarter/range filtering, revenue breakdowns,
  * expiring-soon alerts, recent activity, and live Outline server health.
  */
-export default function DashboardPage({ user, onError, onAuthError }: DashboardPageProps) {
+export default function DashboardPage({ user, onError, onAuthError, staff }: DashboardPageProps) {
   const { t, tPlural, formatDate } = useTranslation();
   const [{ todayStr, currentYear, monthStartStr }] = useState(getDefaultDates);
 
@@ -139,8 +143,8 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
     (async () => {
       try {
         const [dash, mon] = await Promise.all([
-          api.getDashboard(activeRange),
-          api.getServerMonitoring(),
+          staff ? getStaffView().then(view => staffDashboard(view, activeRange)) : api.getDashboard(activeRange),
+          staff ? Promise.resolve(null) : api.getServerMonitoring(),
         ]);
         if (cancelled) return;
         setData(dash);
@@ -160,7 +164,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
     return () => {
       cancelled = true;
     };
-  }, [activeRange, onAuthError, onError, refreshKey, t]);
+  }, [activeRange, onAuthError, onError, refreshKey, t, staff]);
 
   if (loading) return <LoadingCard label={t("nav.dashboard")} />;
 
@@ -201,10 +205,10 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
 
   return (
     <div className="space-y-6">
-      <ServerConnectionAlert
+      {!staff && <ServerConnectionAlert
         servers={monitoring?.unreachableServers ?? []}
         onRetry={() => setRefreshKey((k) => k + 1)}
-      />
+      />}
 
       {/* Top greeting + Date Filter bar */}
       <div className="bg-white rounded-xl border border-gray-100 p-4 sm:p-5 shadow-sm space-y-4">
@@ -418,12 +422,12 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
         <div className="xl:col-span-2 bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <h3 className="font-semibold text-slate-800">{t("dashboard.expiringSoon")}</h3>
-            <Link
+            {(!staff || staffCanVisit("/customers", staff)) && <Link
               to="/customers"
               className="text-xs text-[var(--color-text-link)] hover:underline font-medium whitespace-nowrap"
             >
               {t("dashboard.manageCustomers")}
-            </Link>
+            </Link>}
           </div>
           <div className="overflow-x-auto mt-4">
             <table className="w-full text-sm text-left">
@@ -465,7 +469,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
+        {!staff && <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
           <h3 className="font-semibold text-slate-800">{t("dashboard.serverStatus")}</h3>
           <div className="flex items-center gap-2 mt-5">
             <span className={`w-3 h-3 rounded-full ${serviceDot}`} />
@@ -492,7 +496,7 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
               <span className="font-medium">{monitoring?.lastChecked || "—"}</span>
             </div>
           </div>
-        </div>
+        </div>}
       </div>
 
       {/* Recent Payments & Subscriptions in Period */}
@@ -500,12 +504,12 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
         <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <h3 className="font-semibold text-slate-800">{t("dashboard.recentPayments")}</h3>
-            <Link
+            {(!staff || staffCanVisit("/payments", staff)) && <Link
               to="/payments"
               className="text-xs text-[var(--color-text-link)] hover:underline font-medium whitespace-nowrap"
             >
               {t("dashboard.viewAll")}
-            </Link>
+            </Link>}
           </div>
           <div className="overflow-x-auto mt-4">
             <table className="w-full text-sm text-left">
@@ -544,12 +548,12 @@ export default function DashboardPage({ user, onError, onAuthError }: DashboardP
         <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <h3 className="font-semibold text-slate-800">{t("dashboard.recentSubscriptions")}</h3>
-            <Link
+            {(!staff || staffCanVisit("/subscriptions", staff)) && <Link
               to="/subscriptions"
               className="text-xs text-[var(--color-text-link)] hover:underline font-medium whitespace-nowrap"
             >
               {t("dashboard.viewAll")}
-            </Link>
+            </Link>}
           </div>
           <div className="overflow-x-auto mt-4">
             <table className="w-full text-sm text-left">

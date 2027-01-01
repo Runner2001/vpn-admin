@@ -826,3 +826,162 @@ Review and merge the favicon follow-up when ready (no push/deploy performed). Ke
 - Figma was not accessed; this smooths the existing mobile drawer interaction without changing its layout or styling tokens.
 - Checks could not be run in this environment because commands are failing with `SecItemCopyMatching failed -50`.
 - Next action: verify mobile drawer open/close, route selection, focus return, reduced-motion, and viewport resize in browser once the local command environment works.
+
+
+## Follow-up - Staff dashboard and launch documentation (2027-01-01)
+
+Consolidated the staff feature work below from the temporary handoff notes. Earlier entries record the state at the time; the shared dashboard guide describes the current behavior. Future handoffs belong in this file.
+
+### Project onboarding handoff
+
+#### Scope
+
+Reviewed the repository, project instructions, architecture and design-system documentation, frontend entry points, service wiring, deployment configuration, and tests. No application code or design files were changed.
+
+#### Findings
+
+- The React/TypeScript/Vite frontend uses Tailwind v3, HashRouter, Firebase Auth and Firestore. The dashboard covers customers, subscriptions, plans, payments, access keys, monitoring, messages, and settings.
+- Outline provisioning and usage requests are largely made from the admin browser. Payment confirmation coordinates Firestore and Outline with a claim, provision/extend, commit, and rollback workflow.
+- `vercel/` hosts public usage and authenticated messaging endpoints. Telegram and Telegram Business are implemented; Messenger and TikTok are scaffolds. `cloudflare/` is legacy.
+- Clean Architecture is being adopted incrementally. Messaging/FAQ and customer workflows have layered boundaries, and the plans list is migrated. `src/services/api.ts` remains the compatibility facade for remaining legacy workflows.
+- Figma is the visual authority. Generated token and typography files come from `scripts/figma-export.json` via the sync script. The UI supports English and Myanmar.
+
+#### Checks
+
+- `npm run tokens:check` passed, with 171 variables and 22 text styles.
+- `npm run lint` passed with 10 warnings.
+- `npm run test:messaging` passed, 28 tests.
+- `node --test tests/*.test.mjs` passed, 22 tests.
+- `npm run build` passed with a large-chunk warning.
+
+#### Decisions and limitations
+
+The review used checked-in documentation and code. Live Figma, Firebase, Outline and Vercel environments were not verified. Git status reported `staging...origin/staging` alongside a daemon termination message, so working-tree cleanliness could not be confidently established.
+
+#### Next action
+
+Route future work through the relevant specialist skills and verify the affected package. For business logic, consult the migration status in `docs/architecture/clean-architecture.md`; for UI, consult `docs/design-system/` and the approved Figma reference.
+
+### Employee access planning handoff
+
+#### Scope and findings
+
+Reviewed `firestore.rules`, `src/services/api.ts`, `src/services/outline.ts`, the customer and payment screens, and the Vercel messaging authentication helper. The current Firestore allow-list grants both admins broad access. The browser handles Outline management credentials and payment confirmation. The UI currently labels signed-in users as Admin.
+
+#### Proposed direction
+
+Add a restricted employee role and a server-authorized new-customer provisioning workflow. Keep Outline management credentials and privileged writes on the server. Scope employee history to records they created, and expose only approved fields. Owners retain access to all activity and audit records. Decide whether employee issuance requires owner approval or can use a controlled plan entitlement before implementing payment behavior.
+
+#### Checks and decisions
+
+Read-only planning review. No security rules or application code changed. No live Firebase, Vercel, or Outline configuration was verified. The employee role, issuance policy, and visibility of issued keys need owner decisions.
+
+#### Next action
+
+Agree on approval and key-delivery rules, then implement and test authorization at both API and Firestore boundaries before granting employee access.
+
+#### Updated requirement
+
+Staff will verify payments for their own new customers and issue keys without owner approval. The verification method and whether staff can view issued keys remain to be confirmed. Record the verifier, time, payment reference and provisioning outcome in a server-controlled audit trail visible to owners. Restrict staff to their own onboarding records and approved plans. If verification is manual, record it as staff attestation rather than independent payment confirmation.
+
+#### Confirmed staff workflow
+
+- Staff receives customer funds in their own account and settles with owners later.
+- Staff may renew only customers they originally created.
+- Track customer payment collection separately from staff-to-owner settlement. Owners should be able to reconcile collections, amounts owed and settlement records.
+- Staff can attest to receiving funds and trigger authorized provisioning or renewal for their own customers. Keep verification and provisioning records attributable to the authenticated staff UID.
+- Key visibility/delivery, settlement schedule, and any commission or fees remain open decisions. No permissions have been changed.
+
+#### User management in Settings
+
+The owners want to create staff accounts and assign permissions from Admin Settings. Propose an owner-only Users & Permissions section with account creation, role presets, scoped permissions, enable/disable, and an audit history. Provision Firebase Auth accounts through a trusted server endpoint so the owner session stays signed in. Store role and permission assignments where staff cannot modify them. Enforce permissions and customer ownership on every backend operation and in any applicable Firestore rules. Protect against staff privilege escalation and accidental removal of the last owner. Existing owner access needs a controlled bootstrap and migration plan.
+
+The current Settings page contains Outline server management and account information. New UI should reuse approved components and follow the Figma-before-code workflow. No user management implementation or live account creation has occurred.
+
+### Main design synchronization
+
+The staff feature was originally developed on `development` at `675b873`, which lacked the latest header, sidebar, branding and responsive changes. Fetched origin and fast-forwarded local `main` to `cb0ea35` (tag `1.1.0`).
+
+Created `feature/staff-permissions-on-main` from that commit and reapplied the staff changes. Resolved the application shell, sidebar and navigation conflicts by retaining the main layout and adding the staff route and restricted navigation to it. The pre-update work remains in the Git stash named `staff permissions before updating to main` as a recovery copy.
+
+Build, lint, token checks and staff, messaging and core tests passed. The local Node 22 installation reported Firebase engine warnings and npm reported four high-severity advisories in the main-branch dependency tree. No deployment was performed. Verify the latest design and owner/staff login in a browser against staging.
+
+### Staff access implementation handoff
+
+#### Changes
+
+Added owner-only user and permission management in Settings, a restricted staff workspace, authenticated Vercel endpoints, server-side customer ownership and key provisioning, payment collection tracking, owner settlements and sales activity, and review handling for ambiguous provisioning. Added Firestore denial rules for server-managed staff collections and English/Myanmar UI copy.
+
+#### Decisions and limitations
+
+The existing two owners remain on the admin allow-list. Staff permissions are stored server-side. Staff collection is a manual attestation and the outstanding balance assumes full-price MMK sales without commissions. Existing owner workflows remain on the legacy browser integration and do not share staff provisioning locks. The Figma Settings and staff workspace patterns are drafts pending design approval. No production accounts, rules or deployments were changed.
+
+#### Checks
+
+The frontend build and token drift check passed. Staff tests passed 10/10 using in-memory fakes. Messaging tests passed 28/28 and core tests passed 22/22. Lint passed with warnings, including effect-loading warnings in the new screens. The Vite build reports the existing large-chunk warning. See `docs/architecture/staff-access.md` for deployment and staging checks.
+
+#### Next action
+
+Configure the Vercel service account, frontend API URL and trusted Outline TLS, then verify authorization and provisioning in staging before deploying to production. Review the draft design and decide whether commissions are needed.
+
+### Owner login regression fix
+
+The new staff session gate made existing owner login depend on the Vercel staff API. Owner access now checks the existing Firestore admin permission with a server read of `meta/counters`. Staff still require a verified backend session. Access errors report the relevant connection or configuration problem.
+
+The build and lint passed before the final error-message refinement. No live Firebase login or deployment was performed. Verify owner login with the deployed Firestore rules and staff login after configuring the staff API.
+
+### Local Staff API testing
+
+Added `npm run dev:staff` and a loopback-only adapter for the production Staff handler. The local frontend environment now points at port 3000. Local environment files remain ignored by Git.
+
+The local API returned 401 for an unauthenticated POST and 204 for a localhost preflight. Vite served the local API URL. Lint passed. Authenticated testing still requires a server-side Firebase service account. No live customer, payment or Outline operation was performed.
+
+See `docs/architecture/staff-access.md` for setup. Use staging credentials for write tests.
+
+#### Configuration correction
+
+The service-account path was placed in the frontend environment and referenced a missing file. Moved the path to the server environment using the matching Firebase Admin SDK key. The SDK initialized successfully and the restarted endpoint rejected an invalid token with 401. A signed-in session remains to be verified in the browser.
+
+### Staff password setup handoff
+
+Added a public dashboard password setup page. The Staff API generates a Firebase reset code and puts it in the dashboard URL fragment. The page verifies the code and uses Firebase Authentication to set the password. Codes are removed from the address bar after success.
+
+Local development defaults to http://localhost:5173/. Restart the Staff API after changing STAFF_SETUP_URL in vercel/.env.local. Production requires STAFF_SETUP_URL in the Vercel backend environment, set to the public dashboard base URL including any project path. Deploy both frontend and backend, then generate a fresh link in Settings → Users & Permissions.
+
+Checks completed: staff tests, build, lint (existing warnings), and token drift check. Link generation and URL validation have offline tests. A live password change has not been performed because it requires a private one-time code and changes an account. Verify with a staging staff account. The page reuses the login layout and shared controls. A dedicated approved Figma frame was not available for comparison.
+
+### Staff key issuance handoff
+
+The staff account has key issuance and collection permissions. Read-only checks found that the configured Outline endpoint uses a self-signed certificate without a hostname SAN. The local Staff API rejected it with DEPTH_ZERO_SELF_SIGNED_CERT. One existing sale is marked needs_review and its customer is locked.
+
+Added per-server SHA-256 certificate pinning and a read-only TLS/server-info preflight before recording new sales. A verified fingerprint must be obtained from the server over trusted SSH. Configure STAFF_OUTLINE_CERT_SHA256 in the server environment as documented in architecture/staff-access.md. The local API was restarted. No live sale, lock, payment or key was changed during diagnosis.
+
+Staff tests pass. A local HTTPS test accepted the correct pin and rejected a wrong pin before any HTTP request reached the server. Live issuance remains unverified until the trusted fingerprint is configured. The existing locked sale needs one-time reconciliation against Outline and the payment record. Successful subsequent sales require no owner approval.
+
+The verified fingerprint was configured in the ignored local server environment for server 1. The read-only live GET /server succeeded with pin verification. Corrected the preflight endpoint to /server. Restarted the local Staff API. No live key or payment was created.
+
+### Staff shared dashboard handoff
+
+Replaced the separate staff workspace with the shared dashboard shell and sidebar. Staff see account-scoped Customers, Subscriptions, Payments and Access Keys according to the existing permission settings. Owner-only pages remain unavailable to staff.
+
+The Staff API projects owned records and validates current permissions and ownership on edits. Customer edits update name and phone. Payment edits update method and reference, preserving the recorded amount, plan and status. Key edits update the Outline name and data limit. Staff subscriptions are read-only, with renewals initiated from Customers. Usage is shown when the Outline server is reachable.
+
+Build, lint, token checks and staff tests were run. Ownership and payment correction tests use in-memory data. A live read-only projection succeeded, but the current database has no customer documents linked to the enabled staff account. Historical sales whose underlying customer/payment documents were removed cannot appear in the shared lists. No live customer, payment or key was changed during verification.
+
+Restart the local Staff API to load the new handlers. Sign in with the staff account to verify the shared pages. Deploy both frontend and backend for production.
+
+### Staff dashboard documentation handoff
+
+Added [the staff dashboard guide](staff-dashboard-guide.md) and linked it from the architecture index. It explains the shared UI, authorization, ownership, provisioning, payment corrections and settlements. The launch checklist covers production configuration, staging tests, deployment and rollback.
+
+Checked the guide against the current routes, Staff API, Firestore rules and deployment workflow. `git diff --check` reported no whitespace issues. No application code or production settings were changed for this documentation task.
+
+Next action is to review the checklist and resolve the listed launch decisions before merging into main.
+
+## Follow-up - Delete staff login and remove review table (2027-01-01)
+
+- Added an owner-only Delete staff action with confirmation. It disables staff access, deletes the Firebase Auth login and retains a staff identity record for ownership and accounting. Customers, keys, sales, payments and settlements are preserved.
+- Deleted staff with an outstanding balance remain visible in Settings for settlement. A failed Auth deletion leaves access disabled and can be retried.
+- Removed the Provisioning requiring review table and its dialog from Settings. The owner-only review and voidSale API actions and provisioning locks remain available for exceptional reconciliation.
+- Build and token checks passed. Staff tests passed 20/20, including deletion preservation, permission denial and retry. Lint passed with existing warnings. No live account was deleted.
+- Next action: verify deletion with a staging staff account and confirm its customers, keys and outstanding balance remain intact before production deployment.

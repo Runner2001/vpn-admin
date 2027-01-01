@@ -2,12 +2,14 @@ import React, { useId, useState } from "react";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { Modal } from "../ui/Modal";
+import { updateStaffKey } from "../../infrastructure/http/staffDashboardClient";
 import { api } from "../../services/api";
 import type { AccessKeyItem } from "../../types";
 import { useTranslation } from "../../i18n/useTranslation";
 import { translateError } from "../../i18n/errorMessages";
 
 interface EditKeyModalProps {
+  staff?: boolean;
   accessKey: AccessKeyItem;
   onClose: () => void;
   onSuccess: (message: string) => void;
@@ -17,7 +19,7 @@ interface EditKeyModalProps {
 /**
  * Modal for renaming an active Outline access key and/or adjusting its data limit (GB).
  */
-export function EditKeyModal({ accessKey, onClose, onSuccess, onError }: EditKeyModalProps) {
+export function EditKeyModal({ accessKey, onClose, onSuccess, onError, staff }: EditKeyModalProps) {
   const { t } = useTranslation();
   const formId = useId();
   const [form, setForm] = useState({
@@ -31,7 +33,7 @@ export function EditKeyModal({ accessKey, onClose, onSuccess, onError }: EditKey
     onError("");
     setSubmitting(true);
     try {
-      await api.updateKey(accessKey.id, {
+      await (staff ? updateStaffKey : api.updateKey)(accessKey.id, {
         keyName: form.keyName.trim(),
         dataLimitGB: Number(form.dataLimitGB || 0),
       });

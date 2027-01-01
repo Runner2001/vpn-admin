@@ -1,3 +1,4 @@
+import { UsersPermissions } from "./staff/UsersPermissions";
 import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { api, type AuthUser } from "../services/api";
@@ -83,6 +84,7 @@ export default function SettingsPage({
 
   return (
     <div className="space-y-4">
+      <UsersPermissions />
       <ServerConnectionAlert servers={servers} onRetry={() => setRefreshKey((k) => k + 1)} />
 
       <div className="bg-white rounded-xl border p-6 space-y-4">

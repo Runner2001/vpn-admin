@@ -10,6 +10,7 @@ import {
   Users,
   type Icon,
 } from "@phosphor-icons/react";
+import type { StaffSession } from "../domain/staff/entities";
 import type { TranslationKey } from "../i18n/translations";
 
 export interface NavItem {
@@ -88,4 +89,18 @@ export function routeUsesSearch(pathname: string): boolean {
 export function getPageTitleKey(pathname: string): TranslationKey {
   const match = NAVIGATION.find((item) => item.path === pathname);
   return match?.nameKey ?? "nav.dashboard";
+}
+
+/** Staff see the same navigation components with account-scoped routes. */
+export function staffCanVisit(path: string, session: StaffSession): boolean {
+  if (session.role === "owner") return true;
+  const has = (p: StaffSession["permissions"][number]) => session.permissions.includes(p);
+  switch (path) {
+    case "/": return true;
+    case "/customers":
+    case "/subscriptions": return has("viewOwnCustomers");
+    case "/payments": return has("viewOwnSales") || has("collectPayments");
+    case "/access-keys": return has("viewOwnCustomers") && has("issueKeys");
+    default: return false;
+  }
 }
