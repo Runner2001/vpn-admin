@@ -42,6 +42,8 @@ The adapter binds to 127.0.0.1 and serves only the Staff endpoint. It connects t
 
 ## Verification
 
+The Vercel backend overrides `jwks-rsa`'s `jose` dependency to `^5.10.0` because its CommonJS loader can fail to require ESM-only `jose` 6 during Staff API initialization. After `npm ci --prefix vercel`, run `npm ls --prefix vercel firebase-admin jwks-rsa jose` and confirm the `jwks-rsa` subtree resolves `jose` 5.x. Recheck this override when upgrading Firebase Admin or `jwks-rsa`.
+
 Install the backend dependencies with `npm ci --prefix vercel`. Run `npm run test:staff`, `npm run test:messaging`, `node --test tests/*.test.mjs`, `npm run build`, `npm run lint` and `npm run tokens:check`. Staff tests use in-memory transaction and Outline fakes. Live authentication, Firestore rules and provider behavior require staging verification.
 
 The [Settings](https://www.figma.com/design/bmaIkylfvVZOvSIjeLE3Cj/Untitled?node-id=191-2) and [staff workspace](https://www.figma.com/design/bmaIkylfvVZOvSIjeLE3Cj/Untitled?node-id=193-21) patterns are drafts in Figma. Design approval and a full responsive design review remain outstanding.

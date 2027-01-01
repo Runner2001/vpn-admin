@@ -1100,3 +1100,10 @@ Next action is to review the checklist and resolve the listed launch decisions b
 ### Next action
 
 Commit and push `refactor/plans-subscriptions` to merge into `development`, then begin **Part 5** (Payments — trace `confirmPayment` 3-step saga first before editing).
+
+## Staff API dependency startup fix
+
+- Added a scoped `jwks-rsa` override for `jose` 5 and regenerated the Vercel lockfile with npm. Documented the reason and verification command in `docs/architecture/staff-access.md`. Authentication and permissions are unchanged.
+- `npm ci --prefix vercel` passed; `npm ls --prefix vercel firebase-admin jwks-rsa jose` resolves 14.7.0 → 4.1.0 → 5.10.0. Staff tests passed 20/20, messaging tests 28/28, build and Staff API module import passed.
+- Local checks used Node 22.20.0; Firebase packages request Node 24.12 or later. The build warned about bundle size. The backend audit reported zero vulnerabilities; the unchanged root dependency install reported four high severity vulnerabilities.
+- Next: review and commit the change, then verify startup and authentication on Vercel using a supported Node runtime.
