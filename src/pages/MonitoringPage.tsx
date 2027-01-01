@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Activity, CheckCircle, Clock, KeyRound, Server, Wifi } from "lucide-react";
-import { api } from "../services/api";
+import { api, getServerMonitoring, listServers } from "../services/api";
 import type { OutlineKeyItem, ServerItem, ServerMonitoringData } from "../types";
 import { filterBySearch } from "../utils/format";
 import { Stat } from "../components/ui/Stat";
@@ -37,8 +37,8 @@ export default function MonitoringPage({ search, onError, onAuthError }: Monitor
     (async () => {
       try {
         const [mon, serverList, keyList] = await Promise.all([
-          api.getServerMonitoring(),
-          api.getServers(),
+          getServerMonitoring(),
+          listServers(),
           api.getOutlineKeys(),
         ]);
         if (cancelled) return;

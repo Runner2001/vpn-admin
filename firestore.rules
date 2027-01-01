@@ -28,6 +28,14 @@ service cloud.firestore {
         && collection in ['customers', 'plans', 'subscriptions', 'payments', 'accessKeys', 'servers', 'meta'];
     }
 
+    // Staff access is mediated by the authenticated server API. These collections
+    // are never directly accessible to browser clients, including staff.
+    match /staffUsers/{id} { allow read, write: if false; }
+    match /staffSales/{id} { allow read, write: if false; }
+    match /staffBalances/{id} { allow read, write: if false; }
+    match /staffSettlements/{id} { allow read, write: if false; }
+    match /staffPaymentReferences/{id} { allow read, write: if false; }
+
     // --- Social messaging inbox -------------------------------------------
     // Only the Vercel messaging API (service account, which bypasses these
     // rules) may write channel credentials and webhook audit records.

@@ -104,6 +104,7 @@ Presentation  ───────►  Application  ───────►  D
 4. **`src/services/outline.ts`:** Mixes pure helpers (`toGB`, `summarizeUsage`, `hostOf`, `isValidApiUrl`, `cleanApiUrl`) with browser `fetch` and caching. Scheduled for split in Part 3.
 5. **`src/pages/CustomerUsagePage.tsx`:** Performs direct `fetch()` to `${workerUrl}/usage/${token}`. Scheduled for extraction to `src/infrastructure/http/` in Part 3.
 6. **`src/components/auth/LoginScreen.tsx`:** Imports `isFirebaseConfigured` from `src/lib/firebase.ts` directly. Scheduled for cleanup in Part 3.
+7. **Staff frontend composition root (`src/services/staff.ts`):** All Presentation files now import staff operations from `src/services/staff.ts` rather than `src/infrastructure/` directly. Backend `vercel/lib/staff/{sales,users,views}.js` still import `./firebase.js` and `./outlineTransport.js` directly (acceptable for now; 20/20 tests pass).
 
 ---
 
@@ -118,10 +119,10 @@ Presentation  ───────►  Application  ───────►  D
 | Part 2 | Plans — `listPlans` read slice (reference) | **Partial (read slice migrated)** | `tests/plans-list.test.mjs` (6/6), `build`, `lint` (0 errors), `test:messaging` (28/28) |
 | Part 3 | Customers (`listCustomers`, `createCustomer`, `renewCustomer`, `updateCustomer`, `deleteCustomer`) | **Migrated** | `tests/customers-*.test.mjs` (16/16), `tests/plans-list.test.mjs` (6/6), `build`, `lint` (0 errors) |
 | Part 4 | Plans (writes) & Subscriptions | Pending | — |
-| Part 5 | Payments (`confirmPayment` 3-step saga + rollback tests) | Pending | — |
-| Part 6 | Access Keys & Outline integration | Pending | — |
-| Part 7 | Monitoring & Settings | Pending | — |
-| Part 8 | Review existing Messaging / FAQ architecture | Pending | `npm run test:messaging` (28/28 existing) |
-| Part 9 | Final architecture audit & migration handoff | Pending | — |
+| Part 5 | Payments (`confirmPayment` 3-step saga + rollback tests) | **Partial (`confirmPayment` migrated)** | `tests/payments-confirm.test.mjs` (10/10), core tests (32/32), `test:staff`, `test:messaging`, `build`, `lint` |
+| Part 6 | Access Keys & Outline integration | **Migrated** | `tests/access-keys.test.mjs` (6/6), core tests (38/38), `build`, `lint` |
+| Part 7 | Monitoring & Settings | **Migrated** | `tests/servers-monitoring.test.mjs` (5/5), core tests (43/43), `build`, `lint` |
+| Part 8 | Review existing Messaging / FAQ architecture | **Done (audit complete; no rewrite needed)** | `npm run test:messaging` (28/28 passing); 2 minor frontend findings noted in handoff |
+| Part 9 | Final architecture audit & migration handoff | **Done** | `tokens:check` passed, core tests 43/43, `test:staff` 20/20, `test:messaging` 28/28, `build` & `lint` verified in Parts 5–7 |
 
 Do not mark a module **Migrated** until code and passing verification checks demonstrate it.

@@ -3,12 +3,14 @@ import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { Modal } from "../ui/Modal";
 import { Select } from "../ui/Select";
+import { updateStaffPayment, type StaffPayment } from "../../services/staff";
 import { api } from "../../services/api";
 import type { PaymentItem, PlanItem } from "../../types";
 import { useTranslation } from "../../i18n/useTranslation";
 import { translateError } from "../../i18n/errorMessages";
 
 interface EditPaymentModalProps {
+  staffPayment?: StaffPayment;
   payment: PaymentItem;
   onClose: () => void;
   onSuccess: (message: string) => void;
@@ -20,6 +22,7 @@ interface EditPaymentModalProps {
  */
 export function EditPaymentModal({
   payment,
+  staffPayment,
   onClose,
   onSuccess,
   onError,
@@ -34,6 +37,7 @@ export function EditPaymentModal({
     type: payment.type || "New",
     status: payment.rawStatus === "processing" ? "pending" : payment.rawStatus || "pending",
   });
+  const [reference, setReference] = useState(staffPayment?.reference || "");
   const [submitting, setSubmitting] = useState(false);
 
   const methodOptions = [
@@ -44,6 +48,7 @@ export function EditPaymentModal({
   ];
 
   useEffect(() => {
+    if (staffPayment) return;
     let cancelled = false;
     (async () => {
       try {
@@ -56,14 +61,15 @@ export function EditPaymentModal({
     return () => {
       cancelled = true;
     };
-  }, [onError, t]);
+  }, [onError, t, staffPayment]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     onError("");
     setSubmitting(true);
     try {
-      await api.updatePayment(payment.id, {
+      if (staffPayment) await updateStaffPayment(staffPayment.saleId, form.method, reference);
+      else await api.updatePayment(payment.id, {
         plan_id: form.plan_id ? Number(form.plan_id) : null,
         amount: Number(form.amount),
         method: form.method,
@@ -96,7 +102,7 @@ export function EditPaymentModal({
       }
     >
       <form id={formId} onSubmit={handleSubmit} className="space-y-ds-4">
-        <Select
+        {!staffPayment && <Select
           id="edit-payment-plan"
           label={t("customerModal.plan")}
           value={form.plan_id}
@@ -111,11 +117,12 @@ export function EditPaymentModal({
               })}
             </option>
           ))}
-        </Select>
+        </Select>}
 
         <div className="grid grid-cols-2 gap-ds-3">
           <Input
             id="edit-payment-amount"
+            readOnly={Boolean(staffPayment)}
             label={t("customerModal.amount")}
             required
             type="number"
@@ -137,7 +144,7 @@ export function EditPaymentModal({
           </Select>
         </div>
 
-        <div className="grid grid-cols-2 gap-ds-3">
+        {staffPayment ? <Input label={t("staff.reference")} required maxLength={120} value={reference} onChange={e => setReference(e.target.value)} /> : <div className="grid grid-cols-2 gap-ds-3">
           <Select
             id="edit-payment-type"
             label={t("editPayment.type")}
@@ -158,7 +165,7 @@ export function EditPaymentModal({
             <option value="failed">{t("status.failed")}</option>
             <option value="refunded">{t("status.refunded")}</option>
           </Select>
-        </div>
+        </div>}
       </form>
     </Modal>
   );

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Copy, Pencil, Trash2 } from "lucide-react";
-import { api } from "../services/api";
+import type { StaffSession } from "../domain/staff/entities";
+import { getStaffView } from "../services/staff";
+import { deleteKey, ensureUsageLink, listKeys, revokeKey } from "../services/api";
 import type { AccessKeyItem } from "../types";
 import { copyToClipboard, filterBySearch } from "../utils/format";
 import { Table } from "../components/ui/Table";
@@ -14,6 +16,7 @@ import { useTranslation } from "../i18n/useTranslation";
 import { translateError } from "../i18n/errorMessages";
 
 interface AccessKeysPageProps {
+  staff?: StaffSession;
   search: string;
   onNotice: (msg: string) => void;
   onError: (msg: string) => void;
@@ -25,6 +28,7 @@ interface AccessKeysPageProps {
  */
 export default function AccessKeysPage({
   search,
+  staff,
   onNotice,
   onError,
   onAuthError,
@@ -42,7 +46,7 @@ export default function AccessKeysPage({
     let cancelled = false;
     (async () => {
       try {
-        const list = await api.getKeys();
+        const list = staff ? (await getStaffView(true)).keys : await listKeys();
         if (!cancelled) setAccessKeys(list);
       } catch (err: unknown) {
         if (cancelled) return;
@@ -59,7 +63,7 @@ export default function AccessKeysPage({
     return () => {
       cancelled = true;
     };
-  }, [refreshKey, onAuthError, onError, t]);
+  }, [refreshKey, onAuthError, onError, t, staff]);
 
   async function handleCopy(url: string, id: string) {
     const ok = await copyToClipboard(url);
@@ -73,7 +77,7 @@ export default function AccessKeysPage({
     try {
       let token = k.publicToken;
       if (!token) {
-        const result = await api.ensureUsageLink(k.id);
+        const result = await ensureUsageLink(k.id);
         token = result.publicToken;
         setAccessKeys((keys) =>
           keys.map((item) => (item.id === k.id ? { ...item, publicToken: token } : item))
@@ -94,7 +98,7 @@ export default function AccessKeysPage({
     onError("");
     onNotice("");
     try {
-      await api.revokeKey(keyId);
+      await revokeKey(keyId);
       onNotice(t("accessKeys.revoked", { id: keyId }));
       setRefreshKey((k) => k + 1);
     } catch (err: unknown) {
@@ -110,7 +114,7 @@ export default function AccessKeysPage({
     onNotice("");
     setDeletingId(k.id);
     try {
-      await api.deleteKey(k.id);
+      await deleteKey(k.id);
       onNotice(t("accessKeys.deleted", { id: k.id }));
       setRefreshKey((k) => k + 1);
     } catch (err: unknown) {
@@ -190,16 +194,16 @@ export default function AccessKeysPage({
                   title={t("accessKeys.edit")}
                   aria-label={t("accessKeys.editNamed", { id: k.id })}
                 />
-                <Button
+                {!staff && <Button
                   variant="danger"
                   size="sm"
                   onClick={() => handleRevoke(k.id)}
                 >
                   {t("accessKeys.revoke")}
-                </Button>
+                </Button>}
               </>
             )}
-            <IconButton
+            {!staff && <IconButton
               variant="tertiary"
               size="sm"
               icon={<Trash2 />}
@@ -207,13 +211,14 @@ export default function AccessKeysPage({
               disabled={deletingId === k.id}
               title={t("accessKeys.delete")}
               aria-label={t("accessKeys.deleteNamed", { id: k.id })}
-            />
+            />}
           </div>,
         ])}
       />
 
       {editTarget && (
         <EditKeyModal
+          staff={Boolean(staff)}
           accessKey={editTarget}
           onClose={() => setEditTarget(null)}
           onError={onError}
