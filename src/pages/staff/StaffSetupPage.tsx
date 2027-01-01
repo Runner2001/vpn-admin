@@ -7,7 +7,7 @@ import { AlertBanner } from "../../components/ui/AlertBanner";
 import { LanguageSwitcher } from "../../i18n/LanguageSwitcher";
 import { useTranslation } from "../../i18n/useTranslation";
 import { typographyClass } from "../../i18n/typography";
-import { verifySetupCode, finishPasswordSetup, setupErrorKind } from "../../infrastructure/firebase/passwordSetup";
+import { verifySetupCode, finishPasswordSetup, setupErrorKind } from "../../services/staff";
 
 export default function StaffSetupPage() {
   const { search } = useLocation();

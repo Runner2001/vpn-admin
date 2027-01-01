@@ -5,7 +5,7 @@ import { Modal } from "../../components/ui/Modal";
 import { Table } from "../../components/ui/Table";
 import { AlertBanner } from "../../components/ui/AlertBanner";
 import { STAFF_PERMISSIONS, type StaffPermission, type StaffUser } from "../../domain/staff/entities";
-import { staffRequest } from "../../infrastructure/http/staffClient";
+import { staffRequest } from "../../services/staff";
 import { useTranslation } from "../../i18n/useTranslation";
 
 type Activity = { id: string; customerId: number; planName: string; amount: number; reference: string; status: string; at: string };

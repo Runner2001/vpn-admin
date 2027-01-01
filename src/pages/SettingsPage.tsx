@@ -1,7 +1,7 @@
 import { UsersPermissions } from "./staff/UsersPermissions";
 import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
-import { api, type AuthUser } from "../services/api";
+import { getSettings, listServers, updateServer, type AuthUser } from "../services/api";
 import type { ServerItem, SettingsData } from "../types";
 import { Table } from "../components/ui/Table";
 import { StatusBadge } from "../components/ui/StatusBadge";
@@ -43,7 +43,7 @@ export default function SettingsPage({
     let cancelled = false;
     (async () => {
       try {
-        const [info, serverList] = await Promise.all([api.getSettings(), api.getServers()]);
+        const [info, serverList] = await Promise.all([getSettings(), listServers()]);
         if (cancelled) return;
         setSettingsInfo(info);
         setServers(serverList);
@@ -68,7 +68,7 @@ export default function SettingsPage({
     onError("");
     onNotice("");
     try {
-      await api.updateServer(sv.id, { active: !sv.active });
+      await updateServer(sv.id, { active: !sv.active });
       onNotice(
         sv.active
           ? t("settings.disabledNotice", { name: sv.name })

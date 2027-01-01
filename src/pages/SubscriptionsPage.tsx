@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import type { StaffSession } from "../domain/staff/entities";
-import { getStaffView } from "../infrastructure/http/staffDashboardClient";
+import { getStaffView } from "../services/staff";
 import { api } from "../services/api";
 import type { SubscriptionItem } from "../types";
 import { filterBySearch } from "../utils/format";

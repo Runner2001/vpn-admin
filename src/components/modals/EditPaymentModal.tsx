@@ -3,7 +3,7 @@ import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { Modal } from "../ui/Modal";
 import { Select } from "../ui/Select";
-import { updateStaffPayment, type StaffPayment } from "../../infrastructure/http/staffDashboardClient";
+import { updateStaffPayment, type StaffPayment } from "../../services/staff";
 import { api } from "../../services/api";
 import type { PaymentItem, PlanItem } from "../../types";
 import { useTranslation } from "../../i18n/useTranslation";

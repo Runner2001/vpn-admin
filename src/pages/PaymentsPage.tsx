@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import type { StaffSession } from "../domain/staff/entities";
-import { getStaffView, type StaffPayment } from "../infrastructure/http/staffDashboardClient";
-import { api } from "../services/api";
+import { getStaffView, type StaffPayment } from "../services/staff";
+import { api, confirmPayment } from "../services/api";
 import type { KeyDelivery, PaymentItem } from "../types";
 import { filterBySearch } from "../utils/format";
 import { Table } from "../components/ui/Table";
@@ -72,7 +72,7 @@ export default function PaymentsPage({
     onError("");
     setConfirmingId(paymentId);
     try {
-      const result = await api.confirmPayment(paymentId);
+      const result = await confirmPayment(paymentId);
       const publicToken = result?.public_token ? String(result.public_token) : "";
       const usageUrl = publicToken
         ? `${window.location.origin}${window.location.pathname}#/usage/${encodeURIComponent(publicToken)}`

@@ -2,7 +2,7 @@ import React, { useId, useState } from "react";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { Modal } from "../ui/Modal";
-import { api } from "../../services/api";
+import { createServer, updateServer } from "../../services/api";
 import type { ServerItem } from "../../types";
 import { useTranslation } from "../../i18n/useTranslation";
 import { translateError } from "../../i18n/errorMessages";
@@ -39,7 +39,7 @@ export function ServerModal({ mode, server, onClose, onSuccess, onError }: Serve
       const resetDay = form.resetDay === "" ? null : Number(form.resetDay);
 
       if (mode === "add") {
-        await api.createServer({
+        await createServer({
           name: form.name.trim(),
           apiUrl: form.apiUrl.trim(),
           purchasedGB,
@@ -47,7 +47,7 @@ export function ServerModal({ mode, server, onClose, onSuccess, onError }: Serve
         });
         onSuccess(t("serverModal.added", { name: form.name.trim() }));
       } else if (server?.id != null) {
-        await api.updateServer(server.id, {
+        await updateServer(server.id, {
           name: form.name.trim(),
           purchasedGB,
           resetDay,

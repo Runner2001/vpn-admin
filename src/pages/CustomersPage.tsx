@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import type { StaffSession } from "../domain/staff/entities";
-import { getStaffView } from "../infrastructure/http/staffDashboardClient";
+import { getStaffView } from "../services/staff";
 import { KeyDeliveryModal } from "../components/modals/KeyDeliveryModal";
 import { StaffCustomerFlow } from "./staff/StaffCustomerFlow";
 import { deleteCustomer, listCustomers } from "../services/api";

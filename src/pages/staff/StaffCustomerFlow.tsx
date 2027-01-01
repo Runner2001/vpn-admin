@@ -5,8 +5,7 @@ import { Select } from "../../components/ui/Select";
 import { Button } from "../../components/ui/Button";
 import { AlertBanner } from "../../components/ui/AlertBanner";
 import { useTranslation } from "../../i18n/useTranslation";
-import { staffRequest } from "../../infrastructure/http/staffClient";
-import { getStaffPlans } from "../../infrastructure/http/staffDashboardClient";
+import { getStaffPlans, staffRequest } from "../../services/staff";
 import type { PlanItem } from "../../types";
 
 export function StaffCustomerFlow({ sale, uid, onClose, onSuccess, onIssued }: {

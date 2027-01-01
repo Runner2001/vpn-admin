@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Calendar, Clock, CreditCard, TrendingUp, Users } from "lucide-react";
 import type { StaffSession } from "../domain/staff/entities";
-import { getStaffView, staffDashboard } from "../infrastructure/http/staffDashboardClient";
+import { getStaffView, staffDashboard } from "../services/staff";
 import { staffCanVisit } from "../utils/navigation";
-import { api, type AuthUser } from "../services/api";
+import { api, getServerMonitoring, type AuthUser } from "../services/api";
 import type { DashboardDateRange, DashboardResponse, ServerMonitoringData } from "../types";
 import { StatCard } from "../components/ui/StatCard";
 import { StatusBadge } from "../components/ui/StatusBadge";
@@ -144,7 +144,7 @@ export default function DashboardPage({ user, onError, onAuthError, staff }: Das
       try {
         const [dash, mon] = await Promise.all([
           staff ? getStaffView().then(view => staffDashboard(view, activeRange)) : api.getDashboard(activeRange),
-          staff ? Promise.resolve(null) : api.getServerMonitoring(),
+          staff ? Promise.resolve(null) : getServerMonitoring(),
         ]);
         if (cancelled) return;
         setData(dash);

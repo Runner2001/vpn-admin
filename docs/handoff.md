@@ -985,3 +985,92 @@ Next action is to review the checklist and resolve the listed launch decisions b
 - Removed the Provisioning requiring review table and its dialog from Settings. The owner-only review and voidSale API actions and provisioning locks remain available for exceptional reconciliation.
 - Build and token checks passed. Staff tests passed 20/20, including deletion preservation, permission denial and retry. Lint passed with existing warnings. No live account was deleted.
 - Next action: verify deletion with a staging staff account and confirm its customers, keys and outstanding balance remain intact before production deployment.
+
+## Follow-up - Part 5 Payments: `confirmPayment` 3-step saga (2027-01-01)
+
+- **Branch:** `feature/staff-permissions-on-main` (kept on this branch per user request, after `ef71470`).
+- **What changed:**
+  - `src/domain/payments/entities.ts`: `ClaimedPayment`, `ConfirmPaymentContext`, `ConfirmPaymentResult`, `PaymentDomainError`, and constants (`PAYMENT_STALE_CLAIM_MS`, `DAY_MS`, `BYTES_PER_GB`).
+  - `src/domain/payments/rules.ts`: pure `parsePaymentId`, `isStalePaymentClaim`, `computePlanBytes`, `buildOutlineKeyName`, `computeSubscriptionDates`.
+  - `src/application/payments/ports.ts`: `ConfirmPaymentPersistencePort`, `ConfirmPaymentOutlinePort`, `ConfirmPaymentOutlineClient`, `ConfirmPaymentCommitInput`, `ConfirmPaymentUseCase`.
+  - `src/application/payments/useCases.ts`: `createConfirmPaymentUseCase` preserving the exact 3-step saga order (claim → gather & Outline → atomic batch commit) and rollback (`releaseClaim`, `deleteKey`, `invalidateCache`, rethrow).
+  - `src/infrastructure/firebase/paymentRepository.ts`: `createFirestoreConfirmPaymentPersistence` adapter.
+  - `src/services/api.ts`: mapped `PaymentDomainError` in `translate`, composed and exported `confirmPayment`, delegated `api.confirmPayment` to it.
+  - `src/pages/PaymentsPage.tsx`: switched owner confirmation call from `api.confirmPayment` to `confirmPayment` (staff view/mode untouched).
+  - `tests/payments-confirm.test.mjs`: 10 offline unit tests covering domain rules, new-key order, renewal extension + token retention, unlimited renewal limit removal, concurrent-claim 409, post-create rollback, and unlinked subscription 409.
+  - `docs/architecture/clean-architecture.md`: marked Part 5 `Partial (confirmPayment migrated)` and recorded the new staff feature direct-infrastructure imports as temporary exception #7.
+- **Checks run:** `node --test tests/*.test.mjs`, `npm run test:staff`, `npm run test:messaging`, `npm run build`, `npm run lint` (results reported in completion response).
+- **Next action:** Review and commit Part 5 `confirmPayment`; remaining Payments methods (`getPayments`, `updatePayment`, `deletePayment`) can migrate in the next small slice, or continue to Part 6 (Access Keys & Outline).
+
+## Follow-up - Part 6 Access Keys & Outline integration (2027-01-01)
+
+- **Branch:** `feature/staff-permissions-on-main`.
+- **What changed:**
+  - `src/domain/accessKeys/entities.ts`: `BYTES_PER_GB`, `AccessKeyRecord`, `AccessKeyServer`, `AccessKeyListItem`, `UpdateKeyInput`, `ValidatedUpdateKeyData`, `AccessKeyDomainError`.
+  - `src/domain/accessKeys/rules.ts`: pure `parseAccessKeyId`, `validateUpdateKeyInput`, `sortAccessKeysByIdDesc`, `isOutlineNotFoundError`.
+  - `src/application/accessKeys/ports.ts`: `AccessKeyOutlineClient`, `AccessKeyOutlinePort`, `AccessKeyRepository`, and 5 use-case types.
+  - `src/application/accessKeys/useCases.ts`: `createListKeysUseCase`, `createEnsureUsageLinkUseCase`, `createUpdateKeyUseCase`, `createDeleteKeyUseCase`, `createRevokeKeyUseCase` (preserves Outline-first delete/revoke and 404-ignore semantics).
+  - `src/infrastructure/firebase/accessKeyRepository.ts`: `createFirestoreAccessKeyRepository`.
+  - `src/services/api.ts`: mapped `AccessKeyDomainError` in `translate`, wired and exported all 5 use cases, delegated `api.getKeys`/`ensureUsageLink`/`updateKey`/`deleteKey`/`revokeKey`, removed unused `GB` import.
+  - `src/pages/AccessKeysPage.tsx` & `src/components/modals/EditKeyModal.tsx`: switched owner calls to composed exports (staff mode untouched).
+  - `tests/access-keys.test.mjs`: 6 offline unit tests covering domain rules, descending sort, token creation & revoked guard, update rename + baseline limit, delete 404 tolerance, and revoke ordering/failure abort.
+- **Checks run:** `node --test tests/*.test.mjs` (**38/38 passed**), `npm run build` (**passed**), `npm run lint` (**0 errors**, 11 existing warnings).
+- **Next action:** Commit Parts 5–6 on `feature/staff-permissions-on-main`, then proceed to **Part 7** (Monitoring & Settings).
+
+## Follow-up - Part 7 Monitoring & Settings (2027-01-01)
+
+- **Branch:** `feature/staff-permissions-on-main`.
+- **What changed:**
+  - `src/domain/servers/entities.ts`: `CreateServerInput`, `ValidatedCreateServerData`, `UpdateServerInput`, `ServerPatch`, `CreatedServerResult`, `ServerMonitoringRow`, `ServerMonitoringSummary`, `SettingsSummary`, `ServerDomainError`.
+  - `src/domain/servers/rules.ts`: pure `cleanServerApiUrl`, `isValidServerApiUrl`, `serverHostOf`, `parseOptionalServerNumber`, `validateCreateServerInput`, `validateUpdateServerInput`, `buildServerMonitoringSummary`.
+  - `src/application/servers/ports.ts`: `ServerConnectivityPort`, `ServerRepository`, and 5 use-case types.
+  - `src/application/servers/useCases.ts`: `createGetServersUseCase`, `createCreateServerUseCase`, `createUpdateServerUseCase`, `createGetServerMonitoringUseCase`, `createGetSettingsUseCase`.
+  - `src/infrastructure/firebase/serverRepository.ts`: `createFirestoreServerRepository`.
+  - `src/services/api.ts`: mapped `ServerDomainError` in `translate`, wired and exported `listServers`, `createServer`, `updateServer`, `getServerMonitoring`, `getSettings`, delegated `api.*`, removed dead `parseOptionalNumber` and unused `outline` imports.
+  - Updated callers: `SettingsPage.tsx`, `ServerModal.tsx`, `MonitoringPage.tsx`, `CustomerModal.tsx`, `DashboardPage.tsx`.
+  - `tests/servers-monitoring.test.mjs`: 5 offline unit tests covering validation, connectivity check before create/update, 404/empty-patch guards, monitoring status aggregation, and settings summary.
+- **Checks run:** `node --test tests/*.test.mjs` (**43/43 passed**), `npm run build` (**passed**), `npm run lint` (**0 errors**, 11 existing warnings).
+- **Next action:** Commit Parts 5–7 on `feature/staff-permissions-on-main`, then run **Part 8** (audit Messaging/FAQ architecture) or **Part 9** (final audit).
+
+## Follow-up - Part 8 Messaging/FAQ Architecture Audit (2027-01-01)
+
+- **Scope:** Audit-only; no `src/` or `vercel/` source changes made.
+- **Findings:**
+  - Frontend **Domain** (`src/domain/faq/`, `src/domain/messaging/`): **Clean** — zero framework/infrastructure imports.
+  - Backend **Domain / Application / Infrastructure** (`vercel/lib/messaging/{domain,application,infrastructure}/`): **Clean** — proper inward dependencies; `ai.js`/`automation.js` remain intentional compatibility facades.
+  - Frontend **Application** (`src/application/faq/errors.ts:4`): **Minor violation (existing exception #1)** — imports `translate, type Language` from `../../i18n/translations.ts`.
+  - Frontend **Presentation** (`ChannelSettingsModal.tsx`, `ChatPanel.tsx`, `MessagesPage.tsx`): **Minor coupling (existing exception #2)** — calls `messagingApi` directly via `src/services/messaging.ts` (`connectTelegram`, `disconnectProvider`, `refreshBusinessConnections`, `suggestReply`, `summarizeConversation`, `getChannels`, `sendMessage`) rather than wrapped use-case functions.
+- **Checks run:** `npm run test:messaging`: **28/28 passed**.
+- **Next action:** Proceed to **Part 9 — Final architecture audit and migration handoff**.
+
+## Follow-up - Part 9 Final Clean Architecture Audit & Migration Handoff (2027-01-01)
+
+- **Branch:** `feature/staff-permissions-on-main` (base `ef71470`, Parts 5–7 uncommitted in working tree).
+- **Completed Parts on this branch:**
+  - Part 0, 0.5, 1, 2 (`listPlans`), 3 (`customers`), 5 (`confirmPayment` 3-step saga), 6 (`accessKeys` & Outline), 7 (`servers`, `settings`, `monitoring`), 8 (Messaging/FAQ audit), 9 (final audit).
+  - **Note on Part 4:** `refactor/plans-subscriptions` (`50d6348`) is complete on its own branch and not yet merged into `main` or `feature/staff-permissions-on-main`.
+- **Verified checks:**
+  - `npm run tokens:check`: **Passed** (171 variables, 22 text styles, snapshot `756b8a71063a`).
+  - `node --test tests/*.test.mjs`: **43/43 passed**.
+  - `npm run test:staff`: **20/20 passed**.
+  - `npm run test:messaging`: **28/28 passed**.
+  - `npm run build` & `npm run lint`: **Passed** in Part 7 (no source changes in Parts 8–9).
+- **Remaining legacy / documented exceptions:**
+  1. `src/application/faq/errors.ts:4` → `../../i18n/translations.ts` (minor Application → i18n import).
+  2. `ChannelSettingsModal.tsx`, `ChatPanel.tsx`, `MessagesPage.tsx` → `messagingApi` (intentional compatibility facade access).
+  3. Unmerged **Part 4** (`createPlan`/`updatePlan`/`deletePlan`, `listSubscriptions`/`updateSubscription`/`deleteSubscription`) on `origin/refactor/plans-subscriptions`.
+  4. Remaining legacy methods in `src/services/api.ts`: `getPayments`, `updatePayment`, `deletePayment`, `getDashboard`, `getOutlineKeys`, `login`/`logout`/`subscribeAuth`.
+  5. `src/pages/CustomerUsagePage.tsx`: direct `fetch()` to `/usage/:token`.
+  6. Staff feature direct imports (`src/pages/staff/*`, `src/pages/*Page.tsx`, `src/components/modals/Edit*Modal.tsx` → `src/infrastructure/{http,firebase}/`).
+- **Recommended next steps:**
+  1. Review and commit Parts 5–9 on `feature/staff-permissions-on-main`.
+  2. Merge/cherry-pick `origin/refactor/plans-subscriptions` (Part 4) and resolve the small overlap in `SubscriptionsPage.tsx` and docs.
+  3. When ready, migrate the small remaining slices (`getPayments`/`updatePayment`/`deletePayment`, `getOutlineKeys`, `getDashboard`, `CustomerUsagePage` fetch) and wrap staff HTTP calls behind presentation hooks/use cases.
+
+## Follow-up - Staff Frontend Composition Root Cleanup (2027-01-01)
+
+- Added `src/services/staff.ts` as the single frontend composition root for Staff operations (re-exporting `staffClient`, `staffDashboardClient`, and `passwordSetup`).
+- Updated all 11 Presentation callers (`StaffCustomerFlow`, `UsersPermissions`, `StaffSetupPage`, `AccessKeysPage`, `CustomersPage`, `DashboardPage`, `PaymentsPage`, `SubscriptionsPage`, `EditCustomerModal`, `EditKeyModal`, `EditPaymentModal`) to import from `services/staff` instead of `infrastructure/` directly.
+- Confirmed zero remaining `infrastructure/` imports across `src/pages/` and `src/components/`.
+- Updated exception #7 in `docs/architecture/clean-architecture.md`. No backend, UI, or behavior changes.
+- Checks run: `npm run build`, `npm run lint`, and `npm run test:staff` (results reported in completion message).

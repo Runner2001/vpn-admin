@@ -2,8 +2,8 @@ import React, { useId, useState } from "react";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { Modal } from "../ui/Modal";
-import { updateStaffKey } from "../../infrastructure/http/staffDashboardClient";
-import { api } from "../../services/api";
+import { updateStaffKey } from "../../services/staff";
+import { updateKey } from "../../services/api";
 import type { AccessKeyItem } from "../../types";
 import { useTranslation } from "../../i18n/useTranslation";
 import { translateError } from "../../i18n/errorMessages";
@@ -33,7 +33,7 @@ export function EditKeyModal({ accessKey, onClose, onSuccess, onError, staff }: 
     onError("");
     setSubmitting(true);
     try {
-      await (staff ? updateStaffKey : api.updateKey)(accessKey.id, {
+      await (staff ? updateStaffKey : updateKey)(accessKey.id, {
         keyName: form.keyName.trim(),
         dataLimitGB: Number(form.dataLimitGB || 0),
       });

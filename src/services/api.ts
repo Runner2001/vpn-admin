@@ -21,14 +21,34 @@ import {
   type Transaction,
 } from "firebase/firestore";
 import {
+  createDeleteKeyUseCase,
+  createEnsureUsageLinkUseCase,
+  createListKeysUseCase,
+  createRevokeKeyUseCase,
+  createUpdateKeyUseCase,
+} from "../application/accessKeys/useCases";
+import {
   createCreateCustomerUseCase,
   createDeleteCustomerUseCase,
   createListCustomersUseCase,
   createRenewCustomerUseCase,
   createUpdateCustomerUseCase,
 } from "../application/customers/useCases";
+import { createConfirmPaymentUseCase } from "../application/payments/useCases";
+import {
+  createCreateServerUseCase,
+  createGetServerMonitoringUseCase,
+  createGetServersUseCase,
+  createGetSettingsUseCase,
+  createUpdateServerUseCase,
+} from "../application/servers/useCases";
 import { createListPlansUseCase } from "../application/plans/useCases";
+import { AccessKeyDomainError } from "../domain/accessKeys/entities";
 import { CustomerDomainError } from "../domain/customers/entities";
+import { PaymentDomainError } from "../domain/payments/entities";
+import { isStalePaymentClaim } from "../domain/payments/rules";
+import { ServerDomainError } from "../domain/servers/entities";
+import { createFirestoreAccessKeyRepository } from "../infrastructure/firebase/accessKeyRepository";
 import {
   createFirestoreCustomerCreateRepository,
   createFirestoreCustomerDeleteRepository,
@@ -36,15 +56,15 @@ import {
   createFirestoreCustomerRenewRepository,
   createFirestoreCustomerUpdateRepository,
 } from "../infrastructure/firebase/customerRepository";
+import { createFirestoreConfirmPaymentPersistence } from "../infrastructure/firebase/paymentRepository";
 import { createFirestorePlanReadRepository } from "../infrastructure/firebase/planRepository";
+import { createFirestoreServerRepository } from "../infrastructure/firebase/serverRepository";
+import type { ServerItem } from "../types";
 import { auth, db } from "../lib/firebase";
 import {
-  GB,
   OutlineError,
-  cleanApiUrl,
   getOutlineClient,
   hostOf,
-  isValidApiUrl,
   summarizeUsage,
   toGB,
   type ConnectionMap,
@@ -90,7 +110,10 @@ function fail(status: number, message: string): never {
 // Turns Firebase / Outline errors into plain messages the UI can show.
 function translate(err: unknown): Error {
   if (err instanceof ApiError) return err;
+  if (err instanceof AccessKeyDomainError) return new ApiError(err.message, err.status);
   if (err instanceof CustomerDomainError) return new ApiError(err.message, err.status);
+  if (err instanceof PaymentDomainError) return new ApiError(err.message, err.status);
+  if (err instanceof ServerDomainError) return new ApiError(err.message, err.status);
   if (err instanceof OutlineError) return new ApiError(err.message, 502);
 
   const code = typeof err === "object" && err !== null ? (err as { code?: string }).code : undefined;
@@ -162,16 +185,6 @@ function parsePlanInput(data: { name: string; price: number; duration: number; d
     fail(400, "Valid name, price, whole-number duration (days) and whole-number data limit (GB) are required");
   }
   return { name, price, duration, dataLimit };
-}
-
-// null = left blank, NaN = invalid, otherwise the number
-function parseOptionalNumber(value: unknown, opts: { min: number; max?: number; integer?: boolean }): number | null {
-  if (value === undefined || value === null || value === "") return null;
-  const n = Number(value);
-  if (!Number.isFinite(n) || n < opts.min || (opts.max != null && n > opts.max) || (opts.integer && !Number.isInteger(n))) {
-    return Number.NaN;
-  }
-  return n;
 }
 
 /* ------------------------------------------------------------------ */
@@ -633,6 +646,331 @@ const customerRenewRepository = createFirestoreCustomerRenewRepository({
 });
 export const renewCustomer = guarded(createRenewCustomerUseCase(customerRenewRepository));
 
+const confirmPaymentPersistence = createFirestoreConfirmPaymentPersistence({
+  async claimPayment(pid) {
+    const payRef = doc(db, "payments", String(pid));
+    return runTransaction(db, async (tx) => {
+      const snap = await tx.get(payRef);
+      if (!snap.exists()) throw new PaymentDomainError(404, "Payment not found");
+      const p = snap.data();
+      const staleClaim = isStalePaymentClaim(p.status, p.claimedAt);
+      if (p.status !== "pending" && !staleClaim) {
+        throw new PaymentDomainError(
+          409,
+          p.status === "processing"
+            ? "Someone else is confirming this payment right now"
+            : `Payment is already ${p.status}`
+        );
+      }
+      tx.update(payRef, { status: "processing", claimedAt: nowIso() });
+      return {
+        id: pid,
+        subscriptionId: p.subscriptionId ?? null,
+        planId: p.planId ?? null,
+        type: p.type,
+      };
+    });
+  },
+  async loadContext(payment) {
+    const sub = await getRow("subscriptions", payment.subscriptionId as number);
+    if (!sub) throw new PaymentDomainError(409, "Subscription no longer exists");
+    const customer = await getRow("customers", sub.customerId);
+    if (!customer) throw new PaymentDomainError(409, "Customer no longer exists");
+    const plan = await getRow("plans", payment.planId ?? sub.planId);
+    if (!plan) throw new PaymentDomainError(409, "Plan no longer exists");
+
+    const existing = latestBy(
+      (await queryRows("accessKeys", "subscriptionId", sub.id)).filter((k) => !k.revokedAt)
+    );
+
+    // Renewals stay on the key's server; new keys go on the server chosen for the customer.
+    let serverId: number | null = existing?.serverId ?? sub.serverId ?? null;
+    if (serverId == null) {
+      serverId =
+        (await listDocs("servers", true))
+          .filter((s) => s.active !== false)
+          .sort((a, b) => a.id - b.id)[0]?.id ?? null;
+    }
+    const server = serverId != null ? await getRow("servers", serverId) : null;
+    if (!server) {
+      throw new PaymentDomainError(409, "No Outline server is available. Add one in Settings.");
+    }
+
+    return {
+      subscription: {
+        id: sub.id,
+        customerId: sub.customerId,
+        planId: Number(sub.planId),
+        serverId: sub.serverId ?? null,
+        startDate: String(sub.startDate),
+        expiryDate: sub.expiryDate ?? null,
+      },
+      customer: { id: customer.id, fullName: String(customer.fullName) },
+      plan: {
+        id: plan.id,
+        name: String(plan.name),
+        duration: Number(plan.duration),
+        dataLimit: Number(plan.dataLimit || 0),
+      },
+      existingKey: existing
+        ? {
+            id: existing.id,
+            serverId: Number(existing.serverId),
+            outlineKeyId: String(existing.outlineKeyId),
+            accessUrl: String(existing.accessUrl),
+            publicToken: existing.publicToken ? String(existing.publicToken) : null,
+          }
+        : null,
+      server: { id: server.id, name: String(server.name), apiUrl: String(server.apiUrl) },
+    };
+  },
+  async allocateAccessKeyId() {
+    return runTransaction(db, async (tx) => (await allocate(tx, ["accessKeys"])).accessKeys);
+  },
+  async commitConfirmation(input) {
+    const payRef = doc(db, "payments", String(input.paymentId));
+    const { subscription: sub, customer, plan, existingKey: existing, server } = input.context;
+    const batch = writeBatch(db);
+    if (existing) {
+      // Count only traffic from this point on, for every renewal (including the same plan again).
+      batch.update(doc(db, "accessKeys", String(existing.id)), {
+        usageBaselineBytes: input.usedBytes,
+        publicToken: input.publicToken,
+      });
+    } else {
+      batch.set(doc(db, "accessKeys", String(input.newKeyDocId)), {
+        subscriptionId: sub.id,
+        customerId: customer.id,
+        serverId: server.id,
+        outlineKeyId: input.outlineKeyId,
+        keyName: input.keyName,
+        accessUrl: input.accessUrl,
+        usageBaselineBytes: 0,
+        publicToken: input.publicToken,
+        revokedAt: null,
+        createdAt: input.now.toISOString(),
+      });
+    }
+    batch.update(doc(db, "subscriptions", String(sub.id)), {
+      planId: plan.id,
+      startDate: input.startDate,
+      expiryDate: input.expiryDate.toISOString(),
+      status: "active",
+      serverId: server.id,
+    });
+    batch.update(payRef, { status: "verified", confirmedAt: nowIso(), planId: plan.id });
+    batch.update(doc(db, "customers", String(customer.id)), { status: "Active" });
+    batch.set(
+      doc(collection(db, "adminLogs")),
+      logAction(
+        "confirm_payment",
+        "payment",
+        input.paymentId,
+        `${input.paymentType} for customer ${customer.id}, plan ${plan.name}`
+      )
+    );
+    await batch.commit();
+    invalidate();
+  },
+  async releaseClaim(pid) {
+    const payRef = doc(db, "payments", String(pid));
+    await runTransaction(db, async (tx) => {
+      const snap = await tx.get(payRef);
+      if (snap.exists() && snap.data().status === "processing") {
+        tx.update(payRef, { status: "pending" });
+      }
+    });
+  },
+  invalidateCache: invalidate,
+  generatePublicToken: randomPublicToken,
+});
+
+export const confirmPayment = guarded(
+  createConfirmPaymentUseCase({
+    persistence: confirmPaymentPersistence,
+    outline: { forServer: (server) => clientFor(server) },
+  })
+);
+
+const accessKeyRepository = createFirestoreAccessKeyRepository({
+  async listWithUsage() {
+    const [keys, subs, customers, plans, servers] = await Promise.all([
+      listDocs("accessKeys"),
+      listDocs("subscriptions"),
+      listDocs("customers"),
+      listDocs("plans"),
+      listDocs("servers"),
+    ]);
+    const usage = await usageByServer(
+      keys.map((k) => k.serverId as number).filter((id) => id != null),
+      servers
+    );
+
+    return keys.map((k) => {
+      const sub = subs.find((s) => s.id === k.subscriptionId);
+      const customer = customers.find((c) => c.id === (k.customerId ?? sub?.customerId));
+      const plan = plans.find((p) => p.id === sub?.planId);
+      const u = summarizeUsage(usage[k.serverId], k.outlineKeyId, k.usageBaselineBytes);
+      return {
+        id: k.id,
+        customer: (customer?.fullName ?? "Unknown Customer") as string,
+        keyName: (k.keyName ?? null) as string | null,
+        outlineKeyId: String(k.outlineKeyId),
+        accessUrl: k.accessUrl as string,
+        publicToken: (k.publicToken ?? null) as string | null,
+        serverId: k.serverId as number,
+        startDate: sub ? fmtDate(sub.startDate) : null,
+        expiryDate: sub ? fmtDate(sub.expiryDate) : null,
+        server: (servers.find((s) => s.id === k.serverId)?.name ?? null) as string | null,
+        // Prefer the limit actually set on the Outline key; fall back to the plan's limit.
+        dataLimitGB: u.limit_gb ?? Number(plan?.dataLimit || 0),
+        usedGB: u.used_gb,
+        remainingGB: u.remaining_gb,
+        status: k.revokedAt ? "Revoked" : "Active",
+      };
+    });
+  },
+  async findById(id) {
+    const key = await getRow("accessKeys", id);
+    if (!key) return null;
+    return {
+      id: key.id,
+      subscriptionId: key.subscriptionId ?? null,
+      customerId: key.customerId ?? null,
+      serverId: Number(key.serverId),
+      outlineKeyId: String(key.outlineKeyId),
+      keyName: key.keyName ?? null,
+      accessUrl: String(key.accessUrl),
+      publicToken: key.publicToken ?? null,
+      usageBaselineBytes: key.usageBaselineBytes ?? null,
+      revokedAt: key.revokedAt ?? null,
+    };
+  },
+  async findServerById(serverId) {
+    const server = await getRow("servers", serverId);
+    if (!server) return null;
+    return { id: server.id, name: String(server.name), apiUrl: String(server.apiUrl) };
+  },
+  async savePublicToken(id, publicToken) {
+    await runTransaction(db, async (tx) => {
+      tx.update(doc(db, "accessKeys", String(id)), { publicToken });
+    });
+    invalidate();
+  },
+  generatePublicToken: randomPublicToken,
+  async commitUpdateWithAuditLog(id, outlineKeyId, keyName) {
+    const batch = writeBatch(db);
+    if (keyName !== undefined) {
+      batch.update(doc(db, "accessKeys", String(id)), { keyName, updatedAt: nowIso() });
+    }
+    batch.set(
+      doc(collection(db, "adminLogs")),
+      logAction("update_access_key", "access_key", id, `Updated Outline key ${outlineKeyId}`)
+    );
+    await batch.commit();
+    invalidate();
+  },
+  async commitDeleteWithAuditLog(key) {
+    const batch = writeBatch(db);
+    batch.delete(doc(db, "accessKeys", String(key.id)));
+    if (!key.revokedAt && key.subscriptionId != null) {
+      batch.update(doc(db, "subscriptions", String(key.subscriptionId)), { status: "canceled" });
+    }
+    if (!key.revokedAt && key.customerId != null) {
+      batch.update(doc(db, "customers", String(key.customerId)), { status: "Inactive" });
+    }
+    batch.set(
+      doc(collection(db, "adminLogs")),
+      logAction("delete_access_key", "access_key", key.id, `Deleted Outline key ${key.outlineKeyId}`)
+    );
+    await batch.commit();
+    invalidate();
+  },
+  async commitRevokeWithAuditLog(key) {
+    const batch = writeBatch(db);
+    batch.update(doc(db, "accessKeys", String(key.id)), { revokedAt: nowIso() });
+    if (key.subscriptionId != null) {
+      batch.update(doc(db, "subscriptions", String(key.subscriptionId)), { status: "canceled" });
+    }
+    if (key.customerId != null) {
+      batch.update(doc(db, "customers", String(key.customerId)), { status: "Inactive" });
+    }
+    batch.set(
+      doc(collection(db, "adminLogs")),
+      logAction("revoke_key", "access_key", key.id, `Outline key ${key.outlineKeyId}`)
+    );
+    await batch.commit();
+    invalidate();
+  },
+});
+
+const accessKeyOutlinePort = {
+  forServer: (server: { id: number; name: string; apiUrl: string }) => clientFor(server),
+};
+export const listKeys = guarded(createListKeysUseCase(accessKeyRepository));
+export const ensureUsageLink = guarded(createEnsureUsageLinkUseCase(accessKeyRepository));
+export const updateKey = guarded(
+  createUpdateKeyUseCase({ repository: accessKeyRepository, outline: accessKeyOutlinePort })
+);
+export const deleteKey = guarded(
+  createDeleteKeyUseCase({ repository: accessKeyRepository, outline: accessKeyOutlinePort })
+);
+export const revokeKey = guarded(
+  createRevokeKeyUseCase({ repository: accessKeyRepository, outline: accessKeyOutlinePort })
+);
+
+const serverRepository = createFirestoreServerRepository<ServerItem>({
+  loadServers: async (stats) => (await loadServers(stats)) as ServerItem[],
+  async existsById(id) {
+    return Boolean(await getRow("servers", id));
+  },
+  async create(data) {
+    const id = await runTransaction(db, async (tx) => {
+      const ids = await allocate(tx, ["servers"]);
+      tx.set(doc(db, "servers", String(ids.servers)), {
+        name: data.name,
+        apiUrl: data.apiUrl,
+        active: true,
+        purchasedGB: data.purchasedGB,
+        resetDay: data.resetDay,
+        createdAt: nowIso(),
+      });
+      return ids.servers;
+    });
+    invalidate();
+    return id;
+  },
+  async update(id, patch) {
+    const batch = writeBatch(db);
+    batch.update(doc(db, "servers", String(id)), patch);
+    await batch.commit();
+    invalidate();
+  },
+  async hasActiveServer() {
+    const servers = await listDocs("servers");
+    return servers.some((s) => s.active !== false);
+  },
+  getCurrentAdminEmail() {
+    return auth.currentUser?.email ?? "";
+  },
+});
+
+const serverConnectivity = {
+  async verify(apiUrl: string) {
+    await getOutlineClient(apiUrl).getServerInfo();
+  },
+};
+
+export const listServers = guarded(createGetServersUseCase(serverRepository));
+export const createServer = guarded(
+  createCreateServerUseCase({ repository: serverRepository, connectivity: serverConnectivity })
+);
+export const updateServer = guarded(
+  createUpdateServerUseCase({ repository: serverRepository, connectivity: serverConnectivity })
+);
+export const getServerMonitoring = guarded(createGetServerMonitoringUseCase(serverRepository));
+export const getSettings = guarded(createGetSettingsUseCase(serverRepository));
+
 /* ------------------------------------------------------------------ */
 /* The API                                                             */
 /* ------------------------------------------------------------------ */
@@ -1032,327 +1370,19 @@ export const api = {
   //   2. talk to Outline
   //   3. write everything to Firestore in one atomic batch
   // If anything fails, the payment goes back to pending and a key created in step 2 is deleted again.
-  confirmPayment: guarded(async (paymentId: string | number) => {
-    const pid = Number(paymentId);
-    if (!Number.isInteger(pid)) fail(400, "Invalid payment id");
-    const payRef = doc(db, "payments", String(pid));
-
-    // ---- 1. claim ----
-    const payment = await runTransaction(db, async (tx) => {
-      const snap = await tx.get(payRef);
-      if (!snap.exists()) fail(404, "Payment not found");
-      const p = snap.data();
-      const staleClaim = p.status === "processing" && Date.now() - Date.parse(p.claimedAt || 0) > 2 * 60 * 1000;
-      if (p.status !== "pending" && !staleClaim) {
-        fail(
-          409,
-          p.status === "processing" ? "Someone else is confirming this payment right now" : `Payment is already ${p.status}`
-        );
-      }
-      tx.update(payRef, { status: "processing", claimedAt: nowIso() });
-      return { ...p, id: pid } as Row;
-    });
-
-    let createdKey: { id: string; deleteKey: (id: string) => Promise<void> } | null = null;
-    try {
-      if (!payment.subscriptionId) fail(409, "Payment is not linked to a subscription");
-
-      // ---- 2. gather what we need and talk to Outline ----
-      const sub = await getRow("subscriptions", payment.subscriptionId);
-      if (!sub) fail(409, "Subscription no longer exists");
-      const customer = await getRow("customers", sub.customerId);
-      if (!customer) fail(409, "Customer no longer exists");
-      const plan = await getRow("plans", payment.planId ?? sub.planId);
-      if (!plan) fail(409, "Plan no longer exists");
-      const planBytes = Number(plan.dataLimit || 0) > 0 ? Math.round(Number(plan.dataLimit) * GB) : null; // null = unlimited
-
-      const existing = latestBy((await queryRows("accessKeys", "subscriptionId", sub.id)).filter((k) => !k.revokedAt));
-
-      // Renewals stay on the key's server; new keys go on the server chosen for the customer.
-      let serverId: number | null = existing?.serverId ?? sub.serverId ?? null;
-      if (serverId == null) {
-        serverId = (await listDocs("servers", true)).filter((s) => s.active !== false).sort((a, b) => a.id - b.id)[0]?.id ?? null;
-      }
-      const server = serverId != null ? await getRow("servers", serverId) : null;
-      if (!server) fail(409, "No Outline server is available. Add one in Settings.");
-      const outline = clientFor(server);
-
-      const now = new Date();
-      let accessUrl: string;
-      let outlineKeyId: string;
-      let startDate: string;
-      let expiryDate: Date;
-      let usedBytes = 0;
-      let newKeyDocId: number | null = null;
-      let publicToken = existing?.publicToken ? String(existing.publicToken) : randomPublicToken();
-
-      if (existing) {
-        // RENEWAL: same key. Outline usage is cumulative, so new limit = usage so far + plan allowance.
-        outlineKeyId = String(existing.outlineKeyId);
-        accessUrl = String(existing.accessUrl);
-        usedBytes = await outline.getUsageBytes(outlineKeyId, { fresh: true });
-        if (planBytes == null) await outline.removeDataLimit(outlineKeyId);
-        else await outline.setDataLimit(outlineKeyId, usedBytes + planBytes);
-
-        // If still running, add time on top of the current expiry; otherwise start from now.
-        const base = sub.expiryDate && new Date(sub.expiryDate) > now ? new Date(sub.expiryDate) : now;
-        startDate = sub.startDate;
-        expiryDate = new Date(base.getTime() + Number(plan.duration) * DAY_MS);
-      } else {
-        // NEW (or the old key was revoked): create a fresh key.
-        const key = await outline.createKey(`${customer.fullName} #${customer.id}`);
-        createdKey = { id: key.id, deleteKey: outline.deleteKey };
-        outlineKeyId = key.id;
-        accessUrl = key.accessUrl;
-        if (planBytes != null) await outline.setDataLimit(outlineKeyId, planBytes);
-
-        newKeyDocId = await runTransaction(db, async (tx) => (await allocate(tx, ["accessKeys"])).accessKeys);
-        startDate = now.toISOString();
-        expiryDate = new Date(now.getTime() + Number(plan.duration) * DAY_MS);
-      }
-
-      // ---- 3. save everything atomically ----
-      const batch = writeBatch(db);
-      if (existing) {
-        // Count only traffic from this point on, for every renewal (including the same plan again).
-        batch.update(doc(db, "accessKeys", String(existing.id)), {
-          usageBaselineBytes: usedBytes,
-          publicToken,
-        });
-      } else {
-        batch.set(doc(db, "accessKeys", String(newKeyDocId)), {
-          subscriptionId: sub.id,
-          customerId: customer.id,
-          serverId: server.id,
-          outlineKeyId,
-          keyName: `${customer.fullName} #${customer.id}`.slice(0, 120),
-          accessUrl,
-          usageBaselineBytes: 0,
-          publicToken,
-          revokedAt: null,
-          createdAt: now.toISOString(),
-        });
-      }
-      batch.update(doc(db, "subscriptions", String(sub.id)), {
-        planId: plan.id,
-        startDate,
-        expiryDate: expiryDate.toISOString(),
-        status: "active",
-        serverId: server.id,
-      });
-      batch.update(payRef, { status: "verified", confirmedAt: nowIso(), planId: plan.id });
-      batch.update(doc(db, "customers", String(customer.id)), { status: "Active" });
-      batch.set(
-        doc(collection(db, "adminLogs")),
-        logAction("confirm_payment", "payment", pid, `${payment.type} for customer ${customer.id}, plan ${plan.name}`)
-      );
-      await batch.commit();
-      invalidate();
-
-      // access_url is what you deliver to a new customer. Renewals keep the same key.
-      return {
-        payment_id: pid,
-        type: payment.type as string,
-        customer_id: customer.id,
-        customer: String(customer.fullName),
-        outline_key_id: outlineKeyId,
-        access_url: accessUrl,
-        public_token: publicToken,
-        expires_at: expiryDate.toISOString(),
-        server_id: server.id,
-        server: String(server.name),
-        simulated: false,
-      };
-    } catch (e) {
-      // Put the payment back so it can be confirmed again, and remove an orphaned Outline key.
-      await runTransaction(db, async (tx) => {
-        const snap = await tx.get(payRef);
-        if (snap.exists() && snap.data().status === "processing") tx.update(payRef, { status: "pending" });
-      }).catch(() => {});
-      if (createdKey) {
-        await createdKey
-          .deleteKey(createdKey.id)
-          .catch((err) => console.error("Failed to clean up Outline key", createdKey?.id, err));
-      }
-      invalidate();
-      throw e;
-    }
-  }),
+  confirmPayment,
 
   /* ---------- access keys ---------- */
 
-  getKeys: guarded(async () => {
-    const [keys, subs, customers, plans, servers] = await Promise.all([
-      listDocs("accessKeys"),
-      listDocs("subscriptions"),
-      listDocs("customers"),
-      listDocs("plans"),
-      listDocs("servers"),
-    ]);
-    const usage = await usageByServer(
-      keys.map((k) => k.serverId as number).filter((id) => id != null),
-      servers
-    );
+  getKeys: listKeys,
 
-    return [...keys]
-      .sort((a, b) => b.id - a.id)
-      .map((k) => {
-        const sub = subs.find((s) => s.id === k.subscriptionId);
-        const customer = customers.find((c) => c.id === (k.customerId ?? sub?.customerId));
-        const plan = plans.find((p) => p.id === sub?.planId);
-        const u = summarizeUsage(usage[k.serverId], k.outlineKeyId, k.usageBaselineBytes);
-        return {
-          id: k.id,
-          customer: (customer?.fullName ?? "Unknown Customer") as string,
-          keyName: (k.keyName ?? null) as string | null,
-          outlineKeyId: String(k.outlineKeyId),
-          accessUrl: k.accessUrl as string,
-          publicToken: (k.publicToken ?? null) as string | null,
-          serverId: k.serverId as number,
-          startDate: sub ? fmtDate(sub.startDate) : null,
-          expiryDate: sub ? fmtDate(sub.expiryDate) : null,
-          server: (servers.find((s) => s.id === k.serverId)?.name ?? null) as string | null,
-          // Prefer the limit actually set on the Outline key; fall back to the plan's limit.
-          dataLimitGB: u.limit_gb ?? Number(plan?.dataLimit || 0),
-          usedGB: u.used_gb,
-          remainingGB: u.remaining_gb,
-          status: k.revokedAt ? "Revoked" : "Active",
-        };
-      });
-  }),
+  ensureUsageLink,
 
-  ensureUsageLink: guarded(async (keyId: string | number) => {
-    const id = Number(keyId);
-    if (!Number.isInteger(id) || id <= 0) fail(400, "Invalid key id");
-    const key = await getRow("accessKeys", id);
-    if (!key) fail(404, "Key not found");
-    if (key.revokedAt) fail(409, "Cannot create a usage link for a revoked key");
+  updateKey,
 
-    const publicToken = String(key.publicToken || randomPublicToken());
-    if (!key.publicToken) {
-      await runTransaction(db, async (tx) => {
-        tx.update(doc(db, "accessKeys", String(id)), { publicToken });
-      });
-      invalidate();
-    }
-    return { publicToken };
-  }),
+  deleteKey,
 
-  updateKey: guarded(
-    async (keyId: string | number, data: { keyName?: string; dataLimitGB?: number }) => {
-      const id = Number(keyId);
-      if (!Number.isInteger(id) || id <= 0) fail(400, "Invalid key id");
-      const key = await getRow("accessKeys", id);
-      if (!key) fail(404, "Key not found");
-      if (key.revokedAt) fail(409, "Cannot edit a revoked key");
-
-      const keyName = data.keyName !== undefined ? String(data.keyName).trim() : undefined;
-      if (keyName !== undefined && !keyName) fail(400, "Key name cannot be empty");
-
-      const limitGB = data.dataLimitGB !== undefined ? Number(data.dataLimitGB) : undefined;
-      if (limitGB !== undefined && (!Number.isFinite(limitGB) || limitGB < 0)) {
-        fail(400, "Data limit must be 0 (unlimited) or a positive number of GB");
-      }
-
-      const server = await getRow("servers", key.serverId);
-      if (!server) fail(409, "This key's server no longer exists");
-      const outline = clientFor(server);
-
-      if (keyName !== undefined) {
-        await outline.renameKey(String(key.outlineKeyId), keyName.slice(0, 120));
-      }
-      if (limitGB !== undefined) {
-        if (limitGB === 0) {
-          await outline.removeDataLimit(String(key.outlineKeyId));
-        } else {
-          const base = Number(key.usageBaselineBytes) || 0;
-          await outline.setDataLimit(String(key.outlineKeyId), base + Math.round(limitGB * GB));
-        }
-      }
-
-      const batch = writeBatch(db);
-      if (keyName !== undefined) {
-        batch.update(doc(db, "accessKeys", String(id)), {
-          keyName: keyName.slice(0, 120),
-          updatedAt: nowIso(),
-        });
-      }
-      batch.set(
-        doc(collection(db, "adminLogs")),
-        logAction(
-          "update_access_key",
-          "access_key",
-          id,
-          `Updated Outline key ${key.outlineKeyId}`
-        )
-      );
-      await batch.commit();
-      invalidate();
-      return { id };
-    }
-  ),
-
-  deleteKey: guarded(async (keyId: string | number) => {
-    const id = Number(keyId);
-    if (!Number.isInteger(id) || id <= 0) fail(400, "Invalid key id");
-    const key = await getRow("accessKeys", id);
-    if (!key) fail(404, "Key not found");
-
-    if (!key.revokedAt) {
-      const server = await getRow("servers", key.serverId);
-      if (server) {
-        try {
-          await clientFor(server).deleteKey(String(key.outlineKeyId));
-        } catch (e) {
-          if (!(e instanceof OutlineError && e.status === 404)) throw e;
-        }
-      }
-    }
-
-    const batch = writeBatch(db);
-    batch.delete(doc(db, "accessKeys", String(id)));
-    if (!key.revokedAt && key.subscriptionId != null) {
-      batch.update(doc(db, "subscriptions", String(key.subscriptionId)), { status: "canceled" });
-    }
-    if (!key.revokedAt && key.customerId != null) {
-      batch.update(doc(db, "customers", String(key.customerId)), { status: "Inactive" });
-    }
-    batch.set(
-      doc(collection(db, "adminLogs")),
-      logAction("delete_access_key", "access_key", id, `Deleted Outline key ${key.outlineKeyId}`)
-    );
-    await batch.commit();
-    invalidate();
-    return { id };
-  }),
-
-  revokeKey: guarded(async (keyId: string | number) => {
-    const id = Number(keyId);
-    if (!Number.isInteger(id)) fail(400, "Invalid key id");
-
-    const key = await getRow("accessKeys", id);
-    if (!key) fail(404, "Key not found");
-    if (key.revokedAt) fail(409, "Key is already revoked");
-
-    // Remove it from the Outline server first. If that fails, nothing changes in Firestore.
-    // A 404 from Outline means the key is already gone, which is fine.
-    const server = await getRow("servers", key.serverId);
-    if (!server) fail(409, "This key's server no longer exists");
-    try {
-      await clientFor(server).deleteKey(String(key.outlineKeyId));
-    } catch (e) {
-      if (!(e instanceof OutlineError && e.status === 404)) throw e;
-    }
-
-    const batch = writeBatch(db);
-    batch.update(doc(db, "accessKeys", String(id)), { revokedAt: nowIso() });
-    if (key.subscriptionId != null) batch.update(doc(db, "subscriptions", String(key.subscriptionId)), { status: "canceled" });
-    if (key.customerId != null) batch.update(doc(db, "customers", String(key.customerId)), { status: "Inactive" });
-    batch.set(doc(collection(db, "adminLogs")), logAction("revoke_key", "access_key", id, `Outline key ${key.outlineKeyId}`));
-    await batch.commit();
-    invalidate();
-    return { id, status: "Revoked" };
-  }),
+  revokeKey,
 
   // Every key that exists on the Outline servers (including ones made in Outline Manager), with
   // usage, estimated peak devices and last-seen. `days` is the period used for the device estimate.
@@ -1443,127 +1473,15 @@ export const api = {
 
   /* ---------- servers ---------- */
 
-  getServers: guarded(async (stats: boolean = true) => loadServers(stats)),
+  getServers: listServers,
 
-  createServer: guarded(
-    async (data: { name: string; apiUrl: string; purchasedGB: number | null; resetDay: number | null }) => {
-      const name = String(data?.name || "").trim();
-      const apiUrl = cleanApiUrl(String(data?.apiUrl || ""));
-      if (!name) fail(400, "Server name is required");
-      if (!isValidApiUrl(apiUrl)) fail(400, "Management API URL must look like https://IP:PORT/SECRET");
-      const gb = parseOptionalNumber(data.purchasedGB, { min: 0 });
-      const day = parseOptionalNumber(data.resetDay, { min: 1, max: 31, integer: true });
-      if (Number.isNaN(gb)) fail(400, "Purchased data must be a number of GB (0 or more)");
-      if (Number.isNaN(day)) fail(400, "Reset day must be a whole number from 1 to 31");
+  createServer,
 
-      // Make sure we can really reach it before saving.
-      try {
-        await getOutlineClient(apiUrl).getServerInfo();
-      } catch (e) {
-        fail(400, `Could not connect to that Outline server: ${e instanceof Error ? e.message : e}`);
-      }
-
-      const id = await runTransaction(db, async (tx) => {
-        const ids = await allocate(tx, ["servers"]);
-        tx.set(doc(db, "servers", String(ids.servers)), {
-          name,
-          apiUrl,
-          active: true,
-          purchasedGB: gb,
-          resetDay: day,
-          createdAt: nowIso(),
-        });
-        return ids.servers;
-      });
-      invalidate();
-      return { id, name, host: hostOf(apiUrl), active: true };
-    }
-  ),
-
-  // Name, purchased data, reset day and enabled/disabled can change freely. The connection URL can
-  // be replaced too: it is tested first and saved only if it works.
-  updateServer: guarded(
-    async (
-      id: number,
-      data: { name?: string; purchasedGB?: number | null; resetDay?: number | null; active?: boolean; apiUrl?: string }
-    ) => {
-      const server = await getRow("servers", id);
-      if (!server) fail(404, "Server not found");
-
-      const patch: Record<string, unknown> = {};
-      if (data.name !== undefined) {
-        const n = String(data.name).trim();
-        if (!n) fail(400, "Server name cannot be empty");
-        patch.name = n;
-      }
-      if (data.purchasedGB !== undefined) {
-        const gb = parseOptionalNumber(data.purchasedGB, { min: 0 });
-        if (Number.isNaN(gb)) fail(400, "Purchased data must be a number of GB (0 or more)");
-        patch.purchasedGB = gb;
-      }
-      if (data.resetDay !== undefined) {
-        const d = parseOptionalNumber(data.resetDay, { min: 1, max: 31, integer: true });
-        if (Number.isNaN(d)) fail(400, "Reset day must be a whole number from 1 to 31");
-        patch.resetDay = d;
-      }
-      if (data.active !== undefined) patch.active = Boolean(data.active);
-
-      const newUrl = data.apiUrl && data.apiUrl.trim() ? cleanApiUrl(data.apiUrl) : null;
-      if (newUrl) {
-        if (!isValidApiUrl(newUrl)) fail(400, "Management API URL must look like https://IP:PORT/SECRET");
-        try {
-          await getOutlineClient(newUrl).getServerInfo();
-        } catch (e) {
-          fail(400, `Could not connect with those details: ${e instanceof Error ? e.message : e}`);
-        }
-        patch.apiUrl = newUrl;
-      }
-
-      if (!Object.keys(patch).length) fail(400, "Nothing to update");
-
-      const batch = writeBatch(db);
-      batch.update(doc(db, "servers", String(id)), patch);
-      await batch.commit();
-      invalidate();
-      return { id };
-    }
-  ),
+  updateServer,
 
   /* ---------- monitoring and settings ---------- */
 
-  // The old backend reported the Node host's CPU/memory. Without a backend there is no host to
-  // measure, so this reports what the Outline servers themselves say.
-  getServerMonitoring: guarded(async () => {
-    const servers = await loadServers(true);
-    const active = servers.filter((s) => s.active);
-    const online = active.filter((s) => s.status === "Online").length;
-    const used = active.reduce((sum, s) => sum + (s.usedGB ?? 0), 0);
-    const known = active.filter((s) => s.remainingGB != null);
-    const remaining = known.reduce((sum, s) => sum + (s.remainingGB ?? 0), 0);
+  getServerMonitoring,
 
-    return {
-      serversOnline: `${online} / ${active.length}`,
-      activeKeys: String(active.reduce((sum, s) => sum + s.activeKeys, 0)),
-      dataUsed: active.some((s) => s.usedGB != null) ? `${Math.round(used * 100) / 100} GB` : "—",
-      dataRemaining: known.length ? `${Math.round(remaining * 100) / 100} GB` : "—",
-      vpnService:
-        active.length === 0
-          ? "No server added"
-          : online === active.length
-          ? "All servers online"
-          : online === 0
-          ? "Servers unreachable"
-          : "Partly online",
-      lastChecked: new Date().toLocaleTimeString(),
-      unreachableServers: active.filter((s) => s.status === "Unreachable"),
-    };
-  }),
-
-  getSettings: guarded(async () => {
-    const servers = await listDocs("servers");
-    return {
-      outlineServer: { configured: servers.some((s) => s.active !== false) },
-      adminAccount: { email: auth.currentUser?.email ?? "" },
-    };
-  }),
+  getSettings,
 };
