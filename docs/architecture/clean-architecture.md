@@ -116,9 +116,9 @@ Presentation  ───────►  Application  ───────►  D
 | Part 0.5 | Design-system compliance audit | **Done** | `docs/design-system/implementation-compliance-audit.md`, `tokens:check` passed |
 | Part 1 | Permanent rules, skills, and architecture doc | **Done** | Instruction/docs validation |
 | Existing | Messaging / FAQ (frontend + backend) | **Migrated (reference)** | `npm run test:messaging` (28/28 passing) |
-| Part 2 | Plans — `listPlans` read slice (reference) | **Partial (read slice migrated)** | `tests/plans-list.test.mjs` (6/6), `build`, `lint` (0 errors), `test:messaging` (28/28) |
+| Part 2 | Plans — `listPlans` read slice (reference) | **Migrated (completed in Part 4)** | `tests/plans-list.test.mjs` (6/6), `tests/plans-writes.test.mjs` (4/4), `build`, `lint` (0 errors) |
 | Part 3 | Customers (`listCustomers`, `createCustomer`, `renewCustomer`, `updateCustomer`, `deleteCustomer`) | **Migrated** | `tests/customers-*.test.mjs` (16/16), `tests/plans-list.test.mjs` (6/6), `build`, `lint` (0 errors) |
-| Part 4 | Plans (writes) & Subscriptions | Pending | — |
+| Part 4 | Plans (writes) & Subscriptions (`list`, `update`, `delete`) | **Migrated** | `tests/plans-writes.test.mjs` (4/4), `tests/subscriptions.test.mjs` (6/6), `build`, `lint` (0 errors) |
 | Part 5 | Payments (`confirmPayment` 3-step saga + rollback tests) | **Partial (`confirmPayment` migrated)** | `tests/payments-confirm.test.mjs` (10/10), core tests (32/32), `test:staff`, `test:messaging`, `build`, `lint` |
 | Part 6 | Access Keys & Outline integration | **Migrated** | `tests/access-keys.test.mjs` (6/6), core tests (38/38), `build`, `lint` |
 | Part 7 | Monitoring & Settings | **Migrated** | `tests/servers-monitoring.test.mjs` (5/5), core tests (43/43), `build`, `lint` |

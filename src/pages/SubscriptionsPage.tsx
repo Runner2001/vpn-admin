@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import type { StaffSession } from "../domain/staff/entities";
 import { getStaffView } from "../services/staff";
-import { api } from "../services/api";
+import { deleteSubscription, listSubscriptions } from "../services/api";
 import type { SubscriptionItem } from "../types";
 import { filterBySearch } from "../utils/format";
 import { Table } from "../components/ui/Table";
@@ -42,7 +42,7 @@ export default function SubscriptionsPage({
     let cancelled = false;
     (async () => {
       try {
-        const list = staff ? (await getStaffView()).subscriptions : await api.getSubscriptions();
+        const list = staff ? (await getStaffView()).subscriptions : await listSubscriptions();
         if (!cancelled) setSubscriptions(list);
       } catch (err: unknown) {
         if (cancelled) return;
@@ -69,7 +69,7 @@ export default function SubscriptionsPage({
     onNotice("");
     setDeletingId(s.id);
     try {
-      await api.deleteSubscription(s.id);
+      await deleteSubscription(s.id);
       onNotice(t("subscriptions.deleted", { id: s.id }));
       setRefreshKey((k) => k + 1);
     } catch (err: unknown) {

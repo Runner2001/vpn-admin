@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Package, Pencil, Plus, Trash2 } from "lucide-react";
-import { api, listPlans } from "../services/api";
+import { deletePlan, listPlans } from "../services/api";
 import type { PlanItem } from "../types";
 import { filterBySearch } from "../utils/format";
 import { LoadingCard } from "../components/ui/LoadingCard";
@@ -57,7 +57,7 @@ export default function PlansPage({ search, onNotice, onError, onAuthError }: Pl
     onNotice("");
     setDeletingId(plan.id);
     try {
-      await api.deletePlan(plan.id);
+      await deletePlan(plan.id);
       onNotice(t("plans.deleted", { name: plan.name }));
       setRefreshKey((k) => k + 1);
     } catch (err: unknown) {
