@@ -1,5 +1,5 @@
-import type { PlanReadRepository } from "../../application/plans/ports";
-import type { Plan, PlanRecord } from "../../domain/plans/entities";
+import type { PlanReadRepository, PlanWriteRepository } from "../../application/plans/ports";
+import type { Plan, PlanInput, PlanRecord } from "../../domain/plans/entities";
 
 /**
  * Maps a raw Firestore plan document into the domain `Plan` entity.
@@ -28,5 +28,25 @@ export function createFirestorePlanReadRepository(
       const records = await loadPlanRecords();
       return records.map(mapPlanRecordToEntity);
     },
+  };
+}
+
+export interface FirestorePlanWriteDeps {
+  create(data: PlanInput): Promise<number>;
+  findNameById(planId: number): Promise<string | null>;
+  updateWithAuditLog(planId: number, data: PlanInput): Promise<void>;
+  hasReferences(planId: number): Promise<boolean>;
+  deleteWithAuditLog(planId: number, name: string): Promise<void>;
+}
+
+export function createFirestorePlanWriteRepository(
+  deps: FirestorePlanWriteDeps
+): PlanWriteRepository {
+  return {
+    create: deps.create,
+    findNameById: deps.findNameById,
+    updateWithAuditLog: deps.updateWithAuditLog,
+    hasReferences: deps.hasReferences,
+    deleteWithAuditLog: deps.deleteWithAuditLog,
   };
 }

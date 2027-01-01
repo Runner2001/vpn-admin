@@ -10,7 +10,9 @@
     "test:messaging": "node --test vercel/test/*.test.mjs",
     "tokens:sync": "node scripts/sync-figma-tokens.mjs",
     "tokens:check": "node scripts/sync-figma-tokens.mjs --check",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:staff": "node --test vercel/staff-test/*.test.mjs",
+    "dev:staff": "node --env-file-if-exists=vercel/.env.local vercel/scripts/dev-staff.mjs"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
-import { api } from "../services/api";
+import type { StaffSession } from "../domain/staff/entities";
+import { getStaffView, type StaffPayment } from "../services/staff";
+import { api, confirmPayment } from "../services/api";
 import type { KeyDelivery, PaymentItem } from "../types";
 import { filterBySearch } from "../utils/format";
 import { Table } from "../components/ui/Table";
@@ -15,6 +17,7 @@ import { translateError } from "../i18n/errorMessages";
 import { translatePaymentMethod } from "../i18n/labels";
 
 interface PaymentsPageProps {
+  staff?: StaffSession;
   search: string;
   onNotice: (msg: string) => void;
   onError: (msg: string) => void;
@@ -28,6 +31,7 @@ interface PaymentsPageProps {
  */
 export default function PaymentsPage({
   search,
+  staff,
   onNotice,
   onError,
   onAuthError,
@@ -45,7 +49,7 @@ export default function PaymentsPage({
     let cancelled = false;
     (async () => {
       try {
-        const list = await api.getPayments();
+        const list = staff ? (await getStaffView()).payments : await api.getPayments();
         if (!cancelled) setPayments(list);
       } catch (err: unknown) {
         if (cancelled) return;
@@ -62,13 +66,13 @@ export default function PaymentsPage({
     return () => {
       cancelled = true;
     };
-  }, [refreshKey, onAuthError, onError, t]);
+  }, [refreshKey, onAuthError, onError, t, staff]);
 
   async function handleConfirm(paymentId: string | number) {
     onError("");
     setConfirmingId(paymentId);
     try {
-      const result = await api.confirmPayment(paymentId);
+      const result = await confirmPayment(paymentId);
       const publicToken = result?.public_token ? String(result.public_token) : "";
       const usageUrl = publicToken
         ? `${window.location.origin}${window.location.pathname}#/usage/${encodeURIComponent(publicToken)}`
@@ -142,7 +146,7 @@ export default function PaymentsPage({
           p.date,
           <StatusBadge key={p.id} status={p.status} />,
           <div key={`act-${p.id}`} className="flex items-center gap-3">
-            {p.status === "Pending" && (
+            {!staff && p.status === "Pending" && (
               <Button
                 variant="primary"
                 size="sm"
@@ -152,7 +156,7 @@ export default function PaymentsPage({
                 {confirmingId === p.id ? t("payments.confirming") : t("payments.confirm")}
               </Button>
             )}
-            <IconButton
+            {(!staff || staff.permissions.includes("collectPayments")) && <IconButton
               variant="tertiary"
               size="sm"
               icon={<Pencil />}
@@ -162,8 +166,8 @@ export default function PaymentsPage({
               }}
               title={t("payments.edit")}
               aria-label={t("payments.editNamed", { id: p.id })}
-            />
-            <IconButton
+            />}
+            {!staff && <IconButton
               variant="tertiary"
               size="sm"
               icon={<Trash2 />}
@@ -171,7 +175,7 @@ export default function PaymentsPage({
               disabled={deletingId === p.id}
               title={t("payments.delete")}
               aria-label={t("payments.deleteNamed", { id: p.id })}
-            />
+            />}
           </div>,
         ])}
       />
@@ -182,6 +186,7 @@ export default function PaymentsPage({
 
       {editTarget && (
         <EditPaymentModal
+          staffPayment={staff ? editTarget as StaffPayment : undefined}
           payment={editTarget}
           onClose={() => setEditTarget(null)}
           onError={onError}

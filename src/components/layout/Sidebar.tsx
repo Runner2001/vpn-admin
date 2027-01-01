@@ -5,8 +5,10 @@ import { PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import {
   NAV_GROUPS,
   SETTINGS_NAV_ITEM,
+  staffCanVisit,
   type NavItem,
 } from "../../utils/navigation";
+import type { StaffSession } from "../../domain/staff/entities";
 import { typographyClass } from "../../i18n/typography";
 import { useTranslation } from "../../i18n/useTranslation";
 import { Button } from "../ui/Button";
@@ -45,6 +47,7 @@ function readCollapsedPreference(): boolean {
 interface SidebarProps {
   open: boolean;
   setOpen: (open: boolean) => void;
+  staff?: StaffSession;
 }
 
 interface SidebarItemProps {
@@ -97,9 +100,11 @@ function SidebarItem({ item, collapsed, onNavigate }: SidebarItemProps) {
 function SidebarNav({
   collapsed,
   onNavigate,
+  staff,
 }: {
   collapsed: boolean;
   onNavigate?: () => void;
+  staff?: StaffSession;
 }) {
   const { t, language } = useTranslation();
   const baseId = useId();
@@ -110,6 +115,8 @@ function SidebarNav({
       className="flex min-h-0 flex-1 flex-col gap-ds-4 overflow-y-auto px-ds-3 py-ds-4"
     >
       {NAV_GROUPS.map((group) => {
+        const items = staff ? group.items.filter(item => staffCanVisit(item.path, staff)) : group.items;
+        if (!items.length) return null;
         const labelId = `${baseId}-${group.id}`;
         return (
           <div
@@ -130,7 +137,7 @@ function SidebarNav({
               {t(group.labelKey)}
             </p>
             <div className="flex flex-col gap-ds-2">
-              {group.items.map((item) => (
+              {items.map((item) => (
                 <SidebarItem
                   key={item.path}
                   item={item}
@@ -143,14 +150,14 @@ function SidebarNav({
         );
       })}
 
-      <div className="flex flex-col gap-ds-2 border-t border-[var(--color-border-default)] pt-ds-4">
+      {!staff && <div className="flex flex-col gap-ds-2 border-t border-[var(--color-border-default)] pt-ds-4">
         <SidebarItem item={SETTINGS_NAV_ITEM} collapsed={collapsed} onNavigate={onNavigate} />
-      </div>
+      </div>}
     </nav>
   );
 }
 
-function SidebarDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+function SidebarDrawer({ open, onClose, staff }: { open: boolean; onClose: () => void; staff?: StaffSession }) {
   const { t } = useTranslation();
   const panelRef = useRef<HTMLElement | null>(null);
 
@@ -253,7 +260,7 @@ function SidebarDrawer({ open, onClose }: { open: boolean; onClose: () => void }
             onClick={onClose}
           />
         </div>
-        <SidebarNav collapsed={false} onNavigate={onClose} />
+        <SidebarNav collapsed={false} onNavigate={onClose} staff={staff} />
       </aside>
     </div>
   );
@@ -264,7 +271,7 @@ function SidebarDrawer({ open, onClose }: { open: boolean; onClose: () => void }
  * sidebar that can collapse to 64px and remembers that choice; below 1200px it
  * renders a 280px focus-trapped drawer opened from the header menu button.
  */
-export function Sidebar({ open, setOpen }: SidebarProps) {
+export function Sidebar({ open, setOpen, staff }: SidebarProps) {
   const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState(readCollapsedPreference);
   const closeDrawer = useCallback(() => setOpen(false), [setOpen]);
@@ -295,7 +302,7 @@ export function Sidebar({ open, setOpen }: SidebarProps) {
           collapsed ? "w-[64px]" : "w-[240px]",
         ].join(" ")}
       >
-        <SidebarNav collapsed={collapsed} />
+        <SidebarNav collapsed={collapsed} staff={staff} />
         <div
           className={`shrink-0 p-ds-3 ${
             collapsed ? "flex justify-center" : ""
@@ -326,7 +333,7 @@ export function Sidebar({ open, setOpen }: SidebarProps) {
       </aside>
 
       {typeof document !== "undefined"
-        ? createPortal(<SidebarDrawer open={open} onClose={closeDrawer} />, document.body)
+        ? createPortal(<SidebarDrawer open={open} onClose={closeDrawer} staff={staff} />, document.body)
         : null}
     </>
   );

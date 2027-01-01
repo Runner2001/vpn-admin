@@ -29,6 +29,7 @@ jobs:
           VITE_BASE_PATH: /vpn-admin/
           VITE_USAGE_WORKER_URL: ${{ vars.VITE_USAGE_WORKER_URL }}
           VITE_MESSAGING_API_URL: ${{ vars.VITE_MESSAGING_API_URL }}
+          VITE_STAFF_API_URL: ${{ vars.VITE_STAFF_API_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

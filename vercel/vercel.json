@@ -1,5 +1,13 @@
 {
   "rewrites": [
-    { "source": "/usage/:token", "destination": "/api/usage/:token" }
-  ]
+    {
+      "source": "/usage/:token",
+      "destination": "/api/usage/:token"
+    }
+  ],
+  "functions": {
+    "api/staff/index.js": {
+      "maxDuration": 60
+    }
+  }
 }

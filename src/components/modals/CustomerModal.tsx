@@ -3,7 +3,7 @@ import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { Modal } from "../ui/Modal";
 import { Select } from "../ui/Select";
-import { api, createCustomer, renewCustomer } from "../../services/api";
+import { api, createCustomer, listServers, renewCustomer } from "../../services/api";
 import type { CustomerItem, PlanItem, ServerItem } from "../../types";
 import { useTranslation } from "../../i18n/useTranslation";
 import { translateError } from "../../i18n/errorMessages";
@@ -56,7 +56,7 @@ export function CustomerModal({
       try {
         const [planList, serverList] = await Promise.all([
           api.getPlans(),
-          mode === "new" ? api.getServers() : Promise.resolve([] as ServerItem[]),
+          mode === "new" ? listServers() : Promise.resolve([] as ServerItem[]),
         ]);
         if (cancelled) return;
         setPlans(planList);

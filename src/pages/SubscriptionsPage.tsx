@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
-import { api } from "../services/api";
+import type { StaffSession } from "../domain/staff/entities";
+import { getStaffView } from "../services/staff";
+import { deleteSubscription, listSubscriptions } from "../services/api";
 import type { SubscriptionItem } from "../types";
 import { filterBySearch } from "../utils/format";
 import { Table } from "../components/ui/Table";
@@ -12,6 +14,7 @@ import { useTranslation } from "../i18n/useTranslation";
 import { translateError } from "../i18n/errorMessages";
 
 interface SubscriptionsPageProps {
+  staff?: StaffSession;
   search: string;
   onNotice: (msg: string) => void;
   onError: (msg: string) => void;
@@ -23,6 +26,7 @@ interface SubscriptionsPageProps {
  */
 export default function SubscriptionsPage({
   search,
+  staff,
   onNotice,
   onError,
   onAuthError,
@@ -38,7 +42,7 @@ export default function SubscriptionsPage({
     let cancelled = false;
     (async () => {
       try {
-        const list = await api.getSubscriptions();
+        const list = staff ? (await getStaffView()).subscriptions : await listSubscriptions();
         if (!cancelled) setSubscriptions(list);
       } catch (err: unknown) {
         if (cancelled) return;
@@ -55,7 +59,7 @@ export default function SubscriptionsPage({
     return () => {
       cancelled = true;
     };
-  }, [refreshKey, onAuthError, onError, t]);
+  }, [refreshKey, onAuthError, onError, t, staff]);
 
   async function handleDelete(s: SubscriptionItem) {
     if (!window.confirm(t("subscriptions.confirmDelete", { id: s.id, customer: s.customer }))) {
@@ -65,7 +69,7 @@ export default function SubscriptionsPage({
     onNotice("");
     setDeletingId(s.id);
     try {
-      await api.deleteSubscription(s.id);
+      await deleteSubscription(s.id);
       onNotice(t("subscriptions.deleted", { id: s.id }));
       setRefreshKey((k) => k + 1);
     } catch (err: unknown) {
@@ -97,6 +101,7 @@ export default function SubscriptionsPage({
           s.expiryDate,
           <StatusBadge key={s.id} status={s.status} />,
           <div key={`act-${s.id}`} className="flex items-center gap-3">
+            {!staff && <>
             <IconButton
               variant="tertiary"
               size="sm"
@@ -116,7 +121,7 @@ export default function SubscriptionsPage({
               disabled={deletingId === s.id}
               title={t("subscriptions.delete")}
               aria-label={t("subscriptions.deleteNamed", { id: s.id })}
-            />
+            /></>}
           </div>,
         ])}
       />

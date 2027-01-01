@@ -1,3 +1,7 @@
+import { resolveDashboardAccess } from "./infrastructure/firebase/dashboardAccess";
+import type { StaffSession } from "./domain/staff/entities";
+import { staffCanVisit } from "./utils/navigation";
+import { Button } from "./components/ui/Button";
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { api, subscribeAuth, type AuthUser } from "./services/api";
@@ -12,6 +16,7 @@ import { LoadingCard } from "./components/ui/LoadingCard";
 import CustomerUsagePage from "./pages/CustomerUsagePage";
 
 // Lazy-load page bundles so initial load stays small and fast
+const StaffSetupPage = lazy(() => import("./pages/staff/StaffSetupPage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const CustomersPage = lazy(() => import("./pages/CustomersPage"));
 const SubscriptionsPage = lazy(() => import("./pages/SubscriptionsPage"));
@@ -31,6 +36,20 @@ const MessagesPage = lazy(() => import("./pages/MessagesPage"));
 export default function App() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
+  const [access, setAccess] = useState<{ uid: string; session?: StaffSession; error?: string } | null>(null);
+  const [accessRetry, setAccessRetry] = useState(0);
+  const uid = user?.id == null ? "" : String(user.id);
+
+  useEffect(() => {
+    if (!uid) return;
+    let active = true;
+    void resolveDashboardAccess(uid).then(session => {
+      if (active) setAccess({ uid, session });
+    }).catch(error => {
+      if (active) setAccess({ uid, error: error instanceof Error ? error.message : "Dashboard access could not be verified." });
+    });
+    return () => { active = false; };
+  }, [uid, accessRetry]);
   const [noticeState, setNoticeState] = useState<{ path: string; text: string } | null>(null);
   const [errorState, setErrorState] = useState<{ path: string; text: string } | null>(null);
   const { language, t } = useTranslation();
@@ -82,6 +101,7 @@ export default function App() {
   const handleLogout = useCallback(() => {
     void api.logout();
     setUser(null);
+    setAccess(null);
   }, []);
 
   // Firebase remembers the session between visits and notifies us of auth changes.
@@ -91,6 +111,10 @@ export default function App() {
       setCheckingAuth(false);
     });
   }, []);
+
+  if (location.pathname === "/staff-setup") {
+    return <Suspense fallback={<LoadingCard label={t("app.checkingSession")} />}><StaffSetupPage /></Suspense>;
+  }
 
   if (location.pathname.startsWith("/usage/")) {
     const token = location.pathname.slice("/usage/".length).replace(/\/$/, "");
@@ -113,19 +137,31 @@ export default function App() {
     return <LoginScreen onLoginSuccess={(loggedInUser) => setUser(loggedInUser)} />;
   }
 
+  if (!access || access.uid !== uid || !access.session) {
+    return <div className="min-h-screen flex flex-col items-center justify-center gap-3 p-5">
+      {access?.uid === uid && access.error ? <>
+        <p role="alert">{access.error}</p>
+        <Button onClick={() => { setAccess(null); setAccessRetry(n => n + 1); }}>{t("staff.retry")}</Button>
+        <Button variant="secondary" onClick={handleLogout}>{t("sidebar.logout")}</Button>
+      </> : <LoadingCard label={t("app.checkingSession")} />}
+    </div>;
+  }
+  const isStaff = access.session.role === "staff";
+  const displayUser = isStaff ? { ...user, role: t("staff.role") } : user;
+
   return (
     <div className="min-h-screen bg-[var(--color-background-canvas)]">
       <Header
         search={search}
         setSearch={setSearch}
-        showSearch={showSearch}
+        showSearch={showSearch && (!isStaff || staffCanVisit(location.pathname, access.session))}
         setOpen={setSidebarOpen}
-        user={user}
+        user={displayUser}
         onLogout={handleLogout}
       />
 
       <div className="flex min-w-0">
-        <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} />
+        <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} staff={isStaff ? access.session : undefined} />
 
         <main className="min-w-0 flex-1">
           <div className="mx-auto max-w-[1600px] space-y-ds-4 p-ds-5 min-[1200px]:p-ds-8">
@@ -137,17 +173,18 @@ export default function App() {
             <AlertBanner type="error" message={error} onDismiss={() => setError("")} />
 
             <Suspense fallback={<LoadingCard label={pageTitle} />}>
-              <Routes>
+              {isStaff && !staffCanVisit(location.pathname, access.session) ? <Navigate to="/" replace /> : <Routes>
                 <Route
                   path="/"
                   element={
-                    <DashboardPage user={user} onError={setError} onAuthError={handleLogout} />
+                    <DashboardPage staff={isStaff ? access.session : undefined} user={user} onError={setError} onAuthError={handleLogout} />
                   }
                 />
               <Route
                 path="/customers"
                 element={
                   <CustomersPage
+                    staff={isStaff ? access.session : undefined}
                     search={search}
                     onNotice={setNotice}
                     onError={setError}
@@ -159,6 +196,7 @@ export default function App() {
                 path="/subscriptions"
                 element={
                   <SubscriptionsPage
+                    staff={isStaff ? access.session : undefined}
                     search={search}
                     onNotice={setNotice}
                     onError={setError}
@@ -181,6 +219,7 @@ export default function App() {
                 path="/payments"
                 element={
                   <PaymentsPage
+                    staff={isStaff ? access.session : undefined}
                     search={search}
                     onNotice={setNotice}
                     onError={setError}
@@ -192,6 +231,7 @@ export default function App() {
                 path="/access-keys"
                 element={
                   <AccessKeysPage
+                    staff={isStaff ? access.session : undefined}
                     search={search}
                     onNotice={setNotice}
                     onError={setError}
@@ -228,7 +268,7 @@ export default function App() {
                 }
               />
               <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+              </Routes>}
           </Suspense>
           </div>
         </main>
