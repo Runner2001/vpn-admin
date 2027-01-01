@@ -746,3 +746,41 @@ Updated `src/components/layout/Header.tsx` so the header action group containing
 ## Next action
 
 Retry the token drift check in a functioning command environment. If the header responsive behavior has a corresponding approved Figma annotation, compare it at compact and medium widths.
+
+## Follow-up - New full-width header and grouped side navigation (2027-01-01)
+
+### What changed
+
+- Added branch `feature/new-header-side-navigation` and implemented the full-width 64px header above the sidebar/content shell.
+- `src/components/layout/Header.tsx`: gradient header (`--color-action-primary-default` → provisional `#008494`), dark-background logo, desktop centered 493×40 search with `⌘K`/`Ctrl + K` hint, tablet 280×40 search without hint, phone full-width search overlay with close button, Cmd/Ctrl+K focus, route-scoped search clearing, notifications popover, header language toggle at ≥768px, phone language switcher in the account menu, `onPrimary` controls, photo/initial avatar, desktop username truncation, and account menu with localized role and Escape/outside close.
+- `src/components/layout/Sidebar.tsx`: grouped Overview/Business/Service + divider + Settings navigation, Phosphor icons (`regular`/`fill`), 40px items/4px radius/8px gap/16px icons, active `action/primary/subtle` + border + darker teal text, surface background/right border, 240px desktop sidebar collapsing to 64px with try/catch localStorage persistence and title/accessible names, 32px Collapse menu footer, light-background logo and close button only in the 280px focus-trapped drawer below 1200px (Escape/overlay/navigation close, body scroll lock, focus restoration, not mounted when closed).
+- `src/components/layout/UserAvatar.tsx`: photo or initial avatar; `AuthUser.photoURL` mapped in `src/services/api.ts`.
+- `src/App.tsx`: header above sidebar/content, generates the page `h1` with generated Heading Small typography, keeps routes/auth/logout unchanged, and resets search/drawer state on route changes (including back navigation).
+- Removed duplicate page `<h3>` titles from Customers, Subscriptions, Plans, Payments, and Access Keys.
+- `src/utils/navigation.ts`: grouped nav metadata, Phosphor icon imports, search-route helper, route title helper.
+- `src/i18n/typography.ts` + translation keys: literal generated-class lookup for English/Myanmar text styles, localized group labels and header/sidebar/account/role labels.
+- Shared UI: `Button`/`IconButton` gained `onPrimary`; `Input` gained `variant="header"`; `LanguageSwitcher` uses generated caption typography; added `useMediaQuery`.
+- Installed `@phosphor-icons/react@2.1.10`; logo SVGs in `src/assets/` are committed (owner files; not redrawn or recolored).
+- Updated `.agents/skills/vpn-design-system/SKILL.md`, `docs/design-system/component-inventory.md`, `docs/design-system/changelog.md`, and `docs/design-system/04-layout-and-controls.md`.
+
+### Decisions, conflicts, and missing inputs
+
+- Figma file `bmaIkylfvVZOvSIjeLE3Cj`: desktop sample `172-462` was rendered/inspected. Variant nodes header `171-653`, sidebar `171-594`, nav item `171-413`, and account menu `171-664` returned HTTP 403 and were not individually opened; styling uses the detailed task specification and matched desktop sample.
+- Missing asset: header right-edge leaf decoration (12% opacity, clipped, `aria-hidden`) was not present in `src/assets/` and was omitted as instructed.
+- Missing token: gradient end `#008494` has no generated token; kept in one commented `HEADER_GRADIENT` constant in `Header.tsx` pending token/design decision.
+- Notification data does not exist; bell has no unread dot and opens the "No notifications" / "အသိပေးချက်များ မရှိပါ" popover.
+- Phone (<768px) language switching lives in the account menu; tablet and desktop keep the header language control.
+- Known `Admin` role from `AuthUser` is localized in the account menu; unknown role strings remain verbatim data.
+
+### Checks run
+
+- `npm run tokens:check` — passed (3 collections, 171 variables, 22 text styles, snapshot hash `756b8a71063a`).
+- `npm run build` — passed (`tsc -b && vite build`; existing large-chunk warning only).
+- `npm run lint` — passed with 0 errors and 10 existing warnings (no new warnings from this change).
+- `npm run test:messaging` — passed, 28/28 tests.
+- `git diff --check` — passed.
+- Temporary browser harness (removed before commit): headless Chrome at 390px, 800px, 1200px, and 1920px in English and Myanmar; 60/60 desktop checks, 45/45 responsive checks, and route-reset/role checks passed. Screenshots were captured and visually inspected at all four widths plus collapsed sidebar, desktop/tablet/phone drawer states, mobile search, account menus, and long Myanmar names. Verified header geometry/padding/gradient, search sizing/centering/shortcut/route clearing and route visibility, all nine route headings/active nav states, notification and account menu Escape/outside/close behavior, language persistence and phone language switching, avatar photo/initial fallback, sidebar collapse persistence/reload/expand, drawer focus trap/Escape/overlay/navigation close and restoration, Myanmar text-style classes and label fit, and long-name truncation without horizontal overflow.
+
+### Next action
+
+Review and merge the branch when ready (no push/deploy performed). Follow up with the design owner for the missing leaf decoration asset, a token for `#008494`, and verification of the variant frames that were inaccessible (403). Do not hand-edit generated token/typography files.

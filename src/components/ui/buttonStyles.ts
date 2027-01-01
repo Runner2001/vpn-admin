@@ -1,4 +1,4 @@
-export type ButtonVariant = "primary" | "secondary" | "tertiary" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "tertiary" | "danger" | "onPrimary";
 export type ButtonSize = "responsive" | "sm" | "md" | "lg";
 
 export const BUTTON_BASE_CLASSES =
@@ -35,13 +35,27 @@ export const BUTTON_VARIANT_CLASSES: Record<ButtonVariant, string> = {
     "active:bg-[var(--color-action-destructive-hover)]",
     "disabled:bg-[var(--color-background-disabled)] disabled:text-[var(--color-text-disabled)] disabled:border-[var(--color-border-default)]",
   ].join(" "),
+  onPrimary: [
+    "bg-transparent text-[var(--color-action-primary-foreground)] border border-transparent",
+    "hover:bg-white/15",
+    "active:bg-white/15",
+    "disabled:bg-transparent disabled:text-white/50 disabled:border-transparent",
+  ].join(" "),
 };
 
-export function getButtonStateClasses(isDisabled: boolean) {
+export function getButtonStateClasses(isDisabled: boolean, variant: ButtonVariant = "primary") {
+  const focusRing =
+    variant === "onPrimary"
+      ? "focus-visible:[box-shadow:0_0_0_1px_var(--color-action-primary-hover),0_0_0_3px_var(--color-background-surface)]"
+      : "focus-visible:[box-shadow:0_0_0_1px_var(--color-background-surface),0_0_0_3px_var(--color-focus-ring)]";
+  const activeRing =
+    variant === "onPrimary"
+      ? "active:[box-shadow:0_0_0_1px_var(--color-action-primary-hover),0_0_0_3px_var(--color-background-surface)]"
+      : "active:[box-shadow:0_0_0_1px_var(--color-background-surface),0_0_0_3px_var(--color-focus-ring)]";
   return [
-    "focus:outline-none focus-visible:[box-shadow:0_0_0_1px_var(--color-background-surface),0_0_0_3px_var(--color-focus-ring)]",
-    !isDisabled &&
-      "active:[box-shadow:0_0_0_1px_var(--color-background-surface),0_0_0_3px_var(--color-focus-ring)]",
+    "focus:outline-none",
+    focusRing,
+    !isDisabled && activeRing,
     "disabled:cursor-not-allowed",
   ]
     .filter(Boolean)

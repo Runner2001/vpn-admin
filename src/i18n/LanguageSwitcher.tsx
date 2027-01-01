@@ -7,8 +7,8 @@ const LANGUAGE_LABEL_KEYS: Record<Language, "common.languageEnglish" | "common.l
 };
 
 const LANGUAGE_TYPOGRAPHY: Record<Language, string> = {
-  en: "font-ds-english",
-  my: "font-ds-myanmar",
+  en: "font-ds-english text-ds-english-caption",
+  my: "font-ds-myanmar text-ds-myanmar-caption",
 };
 
 /**
@@ -37,15 +37,20 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
             aria-pressed={isActive}
             onClick={() => setLanguage(code)}
             className={[
-              "inline-flex h-[26px] min-w-8 items-center justify-center rounded-[3px] px-2.5 text-xs whitespace-nowrap transition-colors",
+              "inline-flex h-[26px] min-w-8 items-center justify-center rounded-[3px] px-2.5 whitespace-nowrap transition-colors",
               "focus:outline-none focus-visible:[box-shadow:0_0_0_1px_var(--color-background-surface),0_0_0_3px_var(--color-focus-ring)]",
-              LANGUAGE_TYPOGRAPHY[code],
               isActive
-                ? "bg-[var(--color-action-primary-default)] font-ds-semibold text-[var(--color-action-primary-foreground)]"
-                : "font-ds-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-background-surface-muted)] hover:text-[var(--color-text-primary)]",
+                ? "bg-[var(--color-action-primary-default)] text-[var(--color-action-primary-foreground)]"
+                : "text-[var(--color-text-secondary)] hover:bg-[var(--color-background-surface-muted)] hover:text-[var(--color-text-primary)]",
             ].join(" ")}
           >
-            {t(LANGUAGE_LABEL_KEYS[code])}
+            <span
+              className={`${LANGUAGE_TYPOGRAPHY[code]} ${
+                isActive ? "font-ds-semibold" : "font-ds-medium"
+              }`}
+            >
+              {t(LANGUAGE_LABEL_KEYS[code])}
+            </span>
           </button>
         );
       })}

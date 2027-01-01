@@ -84,8 +84,7 @@ export default function CustomersPage({
 
   return (
     <div className="space-y-5">
-      <div className="flex justify-between items-center">
-        <h3 className="font-semibold text-slate-800">{t("customers.title")}</h3>
+      <div className="flex justify-end items-center">
         <Button
           variant="primary"
           onClick={() => {

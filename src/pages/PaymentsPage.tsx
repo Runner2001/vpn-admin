@@ -120,7 +120,6 @@ export default function PaymentsPage({
 
   return (
     <div className="space-y-5">
-      <h3 className="font-semibold text-slate-800">{t("payments.title")}</h3>
       <Table
         columns={[
           t("payments.col.id"),
