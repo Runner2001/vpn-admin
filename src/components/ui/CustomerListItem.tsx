@@ -10,6 +10,7 @@ export interface CustomerListItemProps {
   usedGb?: number | null;
   limitGb?: number | null;
   expiresAt?: string | null;
+  detailContent?: React.ReactNode;
   status: string;
   /** Action control rendered at the top-right of the item (for example, the more menu). */
   action?: React.ReactNode;
@@ -38,6 +39,7 @@ export function CustomerListItem({
   usedGb,
   limitGb,
   expiresAt,
+  detailContent,
   status,
   action,
   className = "",
@@ -94,9 +96,15 @@ export function CustomerListItem({
         <p className={[bodySmall, "truncate text-[var(--color-text-secondary)]"].join(" ")}>
           {planAndServer}
         </p>
-        <p className={[bodySmall, "truncate text-[var(--color-text-secondary)]"].join(" ")}>
-          {usageAndExpiry}
-        </p>
+        {detailContent ? (
+          <div className={["flex min-w-0 flex-col gap-ds-1", bodySmall, "text-[var(--color-text-secondary)]"].join(" ")}>
+            {detailContent}
+          </div>
+        ) : (
+          <p className={[bodySmall, "truncate text-[var(--color-text-secondary)]"].join(" ")}>
+            {usageAndExpiry}
+          </p>
+        )}
       </div>
 
       {action ? <div className="-mr-ds-1 -mt-ds-1 shrink-0">{action}</div> : null}

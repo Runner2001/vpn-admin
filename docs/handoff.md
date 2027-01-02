@@ -1107,3 +1107,26 @@ Commit and push `refactor/plans-subscriptions` to merge into `development`, then
 - `npm ci --prefix vercel` passed; `npm ls --prefix vercel firebase-admin jwks-rsa jose` resolves 14.7.0 → 4.1.0 → 5.10.0. Staff tests passed 20/20, messaging tests 28/28, build and Staff API module import passed.
 - Local checks used Node 22.20.0; Firebase packages request Node 24.12 or later. The build warned about bundle size. The backend audit reported zero vulnerabilities; the unchanged root dependency install reported four high severity vulnerabilities.
 - Next: review and commit the change, then verify startup and authentication on Vercel using a supported Node runtime.
+
+## Follow-up - Subscriptions shared-table rollout (2027-01-02)
+
+### What changed
+
+- Started task branch `ui/subscriptions-table-rollout` from the current `feat/customers-table-controls` checkout, preserving all pre-existing uncommitted changes. Nothing was pushed.
+- Replaced the legacy Subscriptions table with the existing shared `Table`, `TableToolbar`, `FilterPanel`, and `Pagination` components.
+- Added full, medium, and phone layouts for subscription ID, customer, plan, start/expiry dates, status, and actions. The phone list reuses `CustomerListItem`; admin Edit/Delete actions are in the shared phone action menu. Existing staff action hiding, edit modal, delete confirmation, disabled deleting state, and data source remain unchanged.
+- Added subscription-field search, dynamic status/plan filters based only on the loaded list, expiry latest/soonest and customer A–Z sorting, and 10-row pagination. Added all new interface labels in English and Myanmar; no additional data queries or bulk actions.
+- Added pure subscription table query rules and focused tests; updated the component inventory and design-system changelog.
+- The requested `docs/table-rollout-prompt.md` and referenced `docs/table-prompt.md` were absent; used the supplied attachment and existing component implementations. Figma search did not identify the table assets in the associated libraries, so visual parity is not claimed.
+
+### Checks run
+
+- `npm run tokens:check` - passed.
+- `npm run build` - passed; existing large-chunk warning.
+- `npm run lint` - passed with existing warnings.
+- `node --test tests/*.test.mjs`, `npm run test:staff`, and `npm run test:messaging` - passed.
+- Manual viewport checks at 390/800/1200/1920px and interactive verification as admin/staff were not run; no authenticated browser fixture was available in this task.
+
+### Next action
+
+For the next rollout page, first list its data-specific columns, actions, filters, and sort options and wait for user approval. Do not include the separate Part 1 phone-margin change unless requested.

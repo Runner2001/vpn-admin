@@ -198,6 +198,7 @@ export default function App() {
                   <SubscriptionsPage
                     staff={isStaff ? access.session : undefined}
                     search={search}
+                    setSearch={setSearch}
                     onNotice={setNotice}
                     onError={setError}
                     onAuthError={handleLogout}

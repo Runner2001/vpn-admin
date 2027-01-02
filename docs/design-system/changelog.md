@@ -4,6 +4,15 @@ Record only approved changes. Use ISO dates (`YYYY-MM-DD`).
 
 **Current status:** Approved changes are recorded below. Foundations and component work still in review are tracked in `05-step-by-step-next-actions.md` and `component-inventory.md`.
 
+## 2027-01-02 — Subscriptions page adopts the shared responsive table
+
+- **Status:** Implemented per user-approved rollout
+- **Reason:** Bring subscriptions into the shared responsive table pattern without changing its data source, staff access, or edit/delete behavior.
+- **Code changes:** `SubscriptionsPage` now uses the shared `Table`, `TableToolbar`, `FilterPanel`, and `Pagination`; searches subscription fields, filters by actual loaded status/plan values, sorts by expiry or customer, and paginates 10 rows. The compact layout reuses `CustomerListItem` with subscription-specific period details and a shared phone action menu. Existing staff action hiding, confirmation, edit modal, and delete handling are preserved. Added bilingual labels for the new controls.
+- **Affected screens/components:** Subscriptions; shared compact list item; phone action menu.
+- **Verification:** `npm run tokens:check`, build, lint, core tests, staff tests, and messaging tests passed. Lint retains existing warnings. Figma search did not identify the table components in the linked design libraries; no new Figma spec or visual-parity claim was made.
+- **Migration notes:** Keep subscription-specific columns, filters, sort options, and row actions in the page/domain configuration; do not add subscription data queries or row selection.
+
 ## 2027-01-01 — Browser favicon uses provided light and dark assets
 
 - **Status:** Implemented per project request
