@@ -236,6 +236,7 @@ export default function App() {
                     staff={isStaff ? access.session : undefined}
                     search={search}
                     onNotice={setNotice}
+                    setSearch={setSearch}
                     onError={setError}
                     onAuthError={handleLogout}
                   />

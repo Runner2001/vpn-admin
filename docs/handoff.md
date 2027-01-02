@@ -1155,3 +1155,27 @@ For the next rollout page, first list its data-specific columns, actions, filter
 
 - No manual viewport or authenticated admin/staff browser checks were run; no suitable authenticated browser fixture was available.
 - Continue the table rollout on the next page only after presenting its columns, actions, filters, and sorts for approval. Do not include the separate Part 1 phone-margin change unless requested.
+
+## Follow-up - Access Keys shared-table rollout (2027-01-02)
+
+### What changed
+
+- Replaced the legacy Access Keys table with the shared responsive `Table`, `TableToolbar`, `FilterPanel`, and `Pagination`; the phone layout uses `CustomerListItem` and `PhoneActionMenu`.
+- Implemented the approved key fields and responsive presentation, dynamic loaded status/server filters, search across non-secret key data (excluding access URLs and public tokens), descending-ID/customer/usage sorting, and 10-row pagination.
+- Preserved owner/staff data sources and permissions, access-link copy, public usage-link generation/copy, staff edit, owner-only revoke/delete, confirmation, and existing edit modal.
+- Added pure query rules and focused tests in `src/domain/accessKeys/tableRules.ts` and `tests/access-keys-table.test.mjs`; wired Access Keys header search in `src/App.tsx`; added English/Myanmar labels and updated the component inventory/design-system changelog.
+- Figma search did not identify matching table components in the linked design libraries. Existing code components were reused; no Figma parity claim is made.
+
+### Checks run
+
+- `npm run tokens:check` - passed.
+- `npm run build` - passed; existing large-chunk warning.
+- `npm run lint` - passed with existing warnings only.
+- `node --test tests/*.test.mjs` - 69/69 passed.
+- `npm run test:staff` - 20/20 passed.
+- `git diff --check` - passed.
+
+### Known gaps and next action
+
+- No manual viewport or authenticated owner/staff browser checks were run; no suitable authenticated browser fixture was available.
+- Stop after this page rollout and wait for the next page request.

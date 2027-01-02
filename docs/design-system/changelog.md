@@ -4,6 +4,15 @@ Record only approved changes. Use ISO dates (`YYYY-MM-DD`).
 
 **Current status:** Approved changes are recorded below. Foundations and component work still in review are tracked in `05-step-by-step-next-actions.md` and `component-inventory.md`.
 
+## 2027-01-02 — Access Keys page adopts the shared responsive table
+
+- **Status:** Implemented per user-approved rollout
+- **Reason:** Bring Access Keys into the shared responsive table pattern while preserving owner/staff data access and existing key-management actions.
+- **Code changes:** `AccessKeysPage` now uses the shared `Table`, `TableToolbar`, `FilterPanel`, `Pagination`, `CustomerListItem`, and `PhoneActionMenu`; adds full, medium, and phone layouts, loaded status/server filters, search over non-secret key fields, descending-ID/customer/usage sorts, and 10-row pagination. Owner-only revoke/delete and staff edit/access rules remain unchanged, as do access-link copying, usage-link generation/copying, and the existing data source. Added bilingual labels and focused query-rule tests; no additional queries, row selection, or bulk actions.
+- **Affected screens/components:** Access Keys, shared compact list item and phone action menu, Access Keys route search wiring.
+- **Verification:** `npm run tokens:check`, `npm run build`, `npm run lint`, `node --test tests/*.test.mjs` (69/69), `npm run test:staff` (20/20), and `git diff --check` passed. Build retains the existing large-chunk warning; lint retains existing warnings. Figma search did not identify matching table assets in the linked design libraries; no Figma spec or visual-parity claim was made.
+- **Migration notes:** Keep key link URLs and public usage tokens excluded from search. Preserve the existing owner/staff data sources, permissions, and link-generation, edit, revoke, and delete flows.
+
 ## 2027-01-02 — Payments page adopts the shared responsive table
 
 - **Status:** Implemented per user-approved rollout
