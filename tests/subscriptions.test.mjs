@@ -5,6 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { SubscriptionDomainError } from "../src/domain/subscriptions/entities.ts";
 import {
+  querySubscriptions,
   deriveSubscriptionStatus,
   findStaleSubscriptionIds,
   sortSubscriptionsByExpiryDesc,
@@ -100,6 +101,51 @@ test("listSubscriptions sorts by expiry date desc then id desc", async () => {
   const rows = await list();
   assert.deepEqual(rows.map((r) => r.id), [3, 2, 1]);
   assert.deepEqual(sortSubscriptionsByExpiryDesc(rows).map((r) => r.id), [3, 2, 1]);
+});
+
+test("querySubscriptions searches and filters only subscription fields", () => {
+  const rows = [
+    { id: 1, customer: "Aung", plan: "Basic", startDate: "2026-01-01", expiryDate: "2026-03-01", status: "Active", rawStatus: "active" },
+    { id: 2, customer: "Mya", plan: "Pro", startDate: "2026-02-01", expiryDate: "2026-04-01", status: "Expired", rawStatus: "expired" },
+    { id: 3, customer: "Thant", plan: "Pro", startDate: "2026-03-01", expiryDate: "2026-05-01", status: "Active", rawStatus: "active" },
+  ];
+
+  assert.deepEqual(
+    querySubscriptions(rows, {
+      search: "mya",
+      filters: { plan: "Pro", status: "Expired" },
+    }).items.map((row) => row.id),
+    [2]
+  );
+  assert.deepEqual(
+    querySubscriptions(rows, { search: "rawStatus" }).items,
+    []
+  );
+});
+
+test("querySubscriptions sorts by customer and expiry and paginates ten rows", () => {
+  const rows = Array.from({ length: 12 }, (_, index) => ({
+    id: index + 1,
+    customer: `Customer ${String(12 - index).padStart(2, "0")}`,
+    plan: index % 2 === 0 ? "Basic" : "Pro",
+    startDate: "2026-01-01",
+    expiryDate: `2026-${String(index + 1).padStart(2, "0")}-01`,
+    status: "Active",
+  }));
+
+  const defaultPage = querySubscriptions(rows);
+  assert.equal(defaultPage.pageSize, 10);
+  assert.equal(defaultPage.totalItems, 12);
+  assert.deepEqual(defaultPage.items.map((row) => row.id), [12, 11, 10, 9, 8, 7, 6, 5, 4, 3]);
+
+  assert.deepEqual(
+    querySubscriptions(rows, { sort: "expiry-asc", page: 2 }).items.map((row) => row.id),
+    [11, 12]
+  );
+  assert.equal(
+    querySubscriptions(rows, { sort: "customer" }).items[0]?.customer,
+    "Customer 01"
+  );
 });
 
 test("updateSubscription enforces 404 checks and updates valid subscription", async () => {

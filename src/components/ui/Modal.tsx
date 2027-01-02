@@ -5,6 +5,7 @@ import { IconButton } from "./IconButton";
 import { useTranslation } from "../../i18n/useTranslation";
 
 export type ModalSize = "sm" | "md" | "lg";
+export type ModalPresentation = "dialog" | "sheet";
 
 export interface ModalProps {
   open: boolean;
@@ -14,6 +15,12 @@ export interface ModalProps {
   children: ReactNode;
   footer?: ReactNode;
   busy?: boolean;
+  /**
+   * `dialog` (default) renders as a centered dialog from 600px upward and a
+   * bottom sheet below 600px. `sheet` keeps the bottom-sheet presentation at
+   * every viewport width, for table-area-driven phone layouts.
+   */
+  presentation?: ModalPresentation;
 }
 
 const SIZE_CLASSES: Record<ModalSize, string> = {
@@ -59,11 +66,13 @@ export function Modal({
   children,
   footer,
   busy = false,
+  presentation = "dialog",
 }: ModalProps) {
   const { language, t } = useTranslation();
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement | null>(null);
   const isMyanmar = language === "my";
+  const forceSheet = presentation === "sheet";
 
   const titleTypography = isMyanmar
     ? "font-ds-myanmar text-ds-myanmar-title-small font-ds-medium"
@@ -149,7 +158,12 @@ export function Modal({
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ds-background-overlay ds-medium:items-center ds-medium:p-ds-4">
+    <div
+      className={[
+        "fixed inset-0 z-50 flex justify-center bg-ds-background-overlay",
+        forceSheet ? "items-end" : "items-end ds-medium:items-center ds-medium:p-ds-4",
+      ].join(" ")}
+    >
       <div
         ref={panelRef}
         role="dialog"
@@ -159,10 +173,11 @@ export function Modal({
         tabIndex={-1}
         className={[
           "flex max-h-[100dvh] w-full flex-col overflow-hidden",
-          "rounded-t-ds-8 rounded-b-none border-ds-1 border-ds-border-default",
-          "bg-ds-background-surface pb-[env(safe-area-inset-bottom)]",
-          "ds-medium:max-h-[calc(100dvh-var(--space-8))] ds-medium:rounded-ds-8",
-          SIZE_CLASSES[size],
+          "border-ds-1 border-ds-border-default bg-ds-background-surface",
+          forceSheet
+            ? "rounded-t-ds-8 rounded-b-none pb-[env(safe-area-inset-bottom)]"
+            : "rounded-t-ds-8 rounded-b-none pb-[env(safe-area-inset-bottom)] ds-medium:max-h-[calc(100dvh-var(--space-8))] ds-medium:rounded-ds-8",
+          forceSheet ? "" : SIZE_CLASSES[size],
         ].join(" ")}
       >
         <div className="flex shrink-0 items-center justify-between gap-ds-4 border-b-ds-1 border-ds-border-default bg-ds-background-surface-muted p-ds-4">

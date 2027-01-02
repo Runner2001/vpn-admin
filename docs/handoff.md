@@ -1107,3 +1107,81 @@ Commit and push `refactor/plans-subscriptions` to merge into `development`, then
 - `npm ci --prefix vercel` passed; `npm ls --prefix vercel firebase-admin jwks-rsa jose` resolves 14.7.0 → 4.1.0 → 5.10.0. Staff tests passed 20/20, messaging tests 28/28, build and Staff API module import passed.
 - Local checks used Node 22.20.0; Firebase packages request Node 24.12 or later. The build warned about bundle size. The backend audit reported zero vulnerabilities; the unchanged root dependency install reported four high severity vulnerabilities.
 - Next: review and commit the change, then verify startup and authentication on Vercel using a supported Node runtime.
+
+## Follow-up - Use supplied logo assets on public screens (2027-01-01)
+
+- Updated the Login and Customer Usage headers to use the supplied light-background, icon-only SVG from `src/assets`, replacing the generic Wi-Fi icon. The logo sits on each screen's white card, so the light-background variant applies.
+- Checks: `npm run tokens:check` was attempted but stopped with `SecItemCopyMatching failed -50` before reporting token status. Build and lint are pending.
+- Next action: run build and lint when the local keychain issue no longer prevents project scripts from starting.
+
+## Follow-up - Subscriptions shared-table rollout (2027-01-02)
+
+### What changed
+
+- Started task branch `ui/subscriptions-table-rollout` from the current `feat/customers-table-controls` checkout, preserving all pre-existing uncommitted changes. Nothing was pushed.
+- Replaced the legacy Subscriptions table with the existing shared `Table`, `TableToolbar`, `FilterPanel`, and `Pagination` components.
+- Added full, medium, and phone layouts for subscription ID, customer, plan, start/expiry dates, status, and actions. The phone list reuses `CustomerListItem`; admin Edit/Delete actions are in the shared phone action menu. Existing staff action hiding, edit modal, delete confirmation, disabled deleting state, and data source remain unchanged.
+- Added subscription-field search, dynamic status/plan filters based only on the loaded list, expiry latest/soonest and customer A–Z sorting, and 10-row pagination. Added all new interface labels in English and Myanmar; no additional data queries or bulk actions.
+- Added pure subscription table query rules and focused tests; updated the component inventory and design-system changelog.
+- The requested `docs/table-rollout-prompt.md` and referenced `docs/table-prompt.md` were absent; used the supplied attachment and existing component implementations. Figma search did not identify the table assets in the associated libraries, so visual parity is not claimed.
+
+### Checks run
+
+- `npm run tokens:check` - passed.
+- `npm run build` - passed; existing large-chunk warning.
+- `npm run lint` - passed with existing warnings.
+- `node --test tests/*.test.mjs`, `npm run test:staff`, and `npm run test:messaging` - passed.
+- Manual viewport checks at 390/800/1200/1920px and interactive verification as admin/staff were not run; no authenticated browser fixture was available in this task.
+
+### Next action
+
+For the next rollout page, first list its data-specific columns, actions, filters, and sort options and wait for user approval. Do not include the separate Part 1 phone-margin change unless requested.
+
+## Follow-up - Payments shared-table rollout (2027-01-02)
+
+### What changed
+
+- Replaced `PaymentsPage`'s legacy-only table rendering with the shared responsive `Table`, `TableToolbar`, `FilterPanel`, and `Pagination`.
+- Added full, medium, and phone layouts for the approved payment fields. Search covers payment ID, customer, plan, type, amount, method, date, and display status; dynamic filters use loaded status/method/type values; sorting defaults to descending payment ID with date-newest and amount-highest alternatives; page size remains 10.
+- Kept owner pending-payment Confirm, Edit, and Delete actions and staff Edit-only permission behavior (`collectPayments`) unchanged. Preserved the existing `confirmPayment`/key-delivery flow, edit modal, delete confirmation, loading states, and data source.
+- Added payment table query rules and offline tests in `src/domain/payments/tableRules.ts` and `tests/payments-table.test.mjs`; wired Payments' toolbar search through `src/App.tsx`; added English/Myanmar labels. Updated the component inventory and design-system changelog.
+- Figma search did not identify matching table components in the associated libraries. Existing code components were reused; no Figma parity claim is made.
+
+### Checks run
+
+- `npm run tokens:check` - passed before UI implementation.
+- `npm run build` - passed; existing large-chunk warning.
+- `npm run lint` - passed with existing warnings only.
+- `node --test tests/*.test.mjs` - 65/65 passed on final run. The first run exposed an incorrect test expectation about clamped pagination; the expectation was corrected to match the existing pagination contract.
+- `npm run test:staff` - 20/20 passed.
+- `npm run test:messaging` - 28/28 passed.
+- `git diff --check` - passed.
+
+### Known gaps and next action
+
+- No manual viewport or authenticated admin/staff browser checks were run; no suitable authenticated browser fixture was available.
+- Continue the table rollout on the next page only after presenting its columns, actions, filters, and sorts for approval. Do not include the separate Part 1 phone-margin change unless requested.
+
+## Follow-up - Access Keys shared-table rollout (2027-01-02)
+
+### What changed
+
+- Replaced the legacy Access Keys table with the shared responsive `Table`, `TableToolbar`, `FilterPanel`, and `Pagination`; the phone layout uses `CustomerListItem` and `PhoneActionMenu`.
+- Implemented the approved key fields and responsive presentation, dynamic loaded status/server filters, search across non-secret key data (excluding access URLs and public tokens), descending-ID/customer/usage sorting, and 10-row pagination.
+- Preserved owner/staff data sources and permissions, access-link copy, public usage-link generation/copy, staff edit, owner-only revoke/delete, confirmation, and existing edit modal.
+- Added pure query rules and focused tests in `src/domain/accessKeys/tableRules.ts` and `tests/access-keys-table.test.mjs`; wired Access Keys header search in `src/App.tsx`; added English/Myanmar labels and updated the component inventory/design-system changelog.
+- Figma search did not identify matching table components in the linked design libraries. Existing code components were reused; no Figma parity claim is made.
+
+### Checks run
+
+- `npm run tokens:check` - passed.
+- `npm run build` - passed; existing large-chunk warning.
+- `npm run lint` - passed with existing warnings only.
+- `node --test tests/*.test.mjs` - 69/69 passed.
+- `npm run test:staff` - 20/20 passed.
+- `git diff --check` - passed.
+
+### Known gaps and next action
+
+- No manual viewport or authenticated owner/staff browser checks were run; no suitable authenticated browser fixture was available.
+- Stop after this page rollout and wait for the next page request.

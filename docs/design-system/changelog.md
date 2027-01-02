@@ -4,6 +4,33 @@ Record only approved changes. Use ISO dates (`YYYY-MM-DD`).
 
 **Current status:** Approved changes are recorded below. Foundations and component work still in review are tracked in `05-step-by-step-next-actions.md` and `component-inventory.md`.
 
+## 2027-01-02 — Access Keys page adopts the shared responsive table
+
+- **Status:** Implemented per user-approved rollout
+- **Reason:** Bring Access Keys into the shared responsive table pattern while preserving owner/staff data access and existing key-management actions.
+- **Code changes:** `AccessKeysPage` now uses the shared `Table`, `TableToolbar`, `FilterPanel`, `Pagination`, `CustomerListItem`, and `PhoneActionMenu`; adds full, medium, and phone layouts, loaded status/server filters, search over non-secret key fields, descending-ID/customer/usage sorts, and 10-row pagination. Owner-only revoke/delete and staff edit/access rules remain unchanged, as do access-link copying, usage-link generation/copying, and the existing data source. Added bilingual labels and focused query-rule tests; no additional queries, row selection, or bulk actions.
+- **Affected screens/components:** Access Keys, shared compact list item and phone action menu, Access Keys route search wiring.
+- **Verification:** `npm run tokens:check`, `npm run build`, `npm run lint`, `node --test tests/*.test.mjs` (69/69), `npm run test:staff` (20/20), and `git diff --check` passed. Build retains the existing large-chunk warning; lint retains existing warnings. Figma search did not identify matching table assets in the linked design libraries; no Figma spec or visual-parity claim was made.
+- **Migration notes:** Keep key link URLs and public usage tokens excluded from search. Preserve the existing owner/staff data sources, permissions, and link-generation, edit, revoke, and delete flows.
+
+## 2027-01-02 — Payments page adopts the shared responsive table
+
+- **Status:** Implemented per user-approved rollout
+- **Reason:** Bring payments into the shared responsive table pattern while preserving its data source, permission-specific actions, and confirmation/provisioning workflow.
+- **Code changes:** `PaymentsPage` now uses the shared `Table`, `TableToolbar`, `FilterPanel`, and `Pagination`; searches the payment fields, filters by actual loaded status/method/type values, sorts by descending payment ID (default), latest date, or highest amount, and paginates 10 rows. Full, medium, and phone layouts preserve the existing payment fields. Admin Confirm/Edit/Delete and staff Edit permission behavior are unchanged; confirmation still opens `KeyDeliveryModal`. Added bilingual labels and focused pure table-query tests. No extra data queries, selection, or bulk actions.
+- **Affected screens/components:** Payments; shared compact list item; phone action menu; Payments route search wiring.
+- **Verification:** `npm run tokens:check`, `npm run build`, `npm run lint`, `node --test tests/*.test.mjs` (65/65), `npm run test:staff` (20/20), `npm run test:messaging` (28/28), and `git diff --check` passed. Build retains the existing large-chunk warning; lint retains existing warnings. Figma search did not identify matching table assets in the linked design libraries; no Figma spec or visual-parity claim was made.
+- **Migration notes:** Keep payment-specific filters, sort options, and permission-gated actions scoped to Payments; preserve the existing API ordering and all confirm/edit/delete flows.
+
+## 2027-01-02 — Subscriptions page adopts the shared responsive table
+
+- **Status:** Implemented per user-approved rollout
+- **Reason:** Bring subscriptions into the shared responsive table pattern without changing its data source, staff access, or edit/delete behavior.
+- **Code changes:** `SubscriptionsPage` now uses the shared `Table`, `TableToolbar`, `FilterPanel`, and `Pagination`; searches subscription fields, filters by actual loaded status/plan values, sorts by expiry or customer, and paginates 10 rows. The compact layout reuses `CustomerListItem` with subscription-specific period details and a shared phone action menu. Existing staff action hiding, confirmation, edit modal, and delete handling are preserved. Added bilingual labels for the new controls.
+- **Affected screens/components:** Subscriptions; shared compact list item; phone action menu.
+- **Verification:** `npm run tokens:check`, build, lint, core tests, staff tests, and messaging tests passed. Lint retains existing warnings. Figma search did not identify the table components in the linked design libraries; no new Figma spec or visual-parity claim was made.
+- **Migration notes:** Keep subscription-specific columns, filters, sort options, and row actions in the page/domain configuration; do not add subscription data queries or row selection.
+
 ## 2027-01-01 — Browser favicon uses provided light and dark assets
 
 - **Status:** Implemented per project request

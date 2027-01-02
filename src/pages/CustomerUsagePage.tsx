@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Wifi } from "lucide-react";
+import lightLogo from "../assets/Logo Only for Light bg.svg";
 import type { PublicUsageResponse } from "../types";
 import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
 import { useTranslation } from "../i18n/useTranslation";
@@ -69,9 +69,7 @@ export default function CustomerUsagePage({ token }: { token: string }) {
       <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-3 mb-6">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="rounded-xl bg-[var(--color-action-primary-default)] p-2.5 text-white">
-              <Wifi size={24} />
-            </div>
+            <img src={lightLogo} alt="" aria-hidden="true" className="h-11 w-11 shrink-0 object-contain" />
             <div className="min-w-0">
               <h1 className="text-xl font-bold">{t("usage.title")}</h1>
               <p className="text-sm text-slate-500">{t("usage.subtitle")}</p>
