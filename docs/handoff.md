@@ -1130,3 +1130,28 @@ Commit and push `refactor/plans-subscriptions` to merge into `development`, then
 ### Next action
 
 For the next rollout page, first list its data-specific columns, actions, filters, and sort options and wait for user approval. Do not include the separate Part 1 phone-margin change unless requested.
+
+## Follow-up - Payments shared-table rollout (2027-01-02)
+
+### What changed
+
+- Replaced `PaymentsPage`'s legacy-only table rendering with the shared responsive `Table`, `TableToolbar`, `FilterPanel`, and `Pagination`.
+- Added full, medium, and phone layouts for the approved payment fields. Search covers payment ID, customer, plan, type, amount, method, date, and display status; dynamic filters use loaded status/method/type values; sorting defaults to descending payment ID with date-newest and amount-highest alternatives; page size remains 10.
+- Kept owner pending-payment Confirm, Edit, and Delete actions and staff Edit-only permission behavior (`collectPayments`) unchanged. Preserved the existing `confirmPayment`/key-delivery flow, edit modal, delete confirmation, loading states, and data source.
+- Added payment table query rules and offline tests in `src/domain/payments/tableRules.ts` and `tests/payments-table.test.mjs`; wired Payments' toolbar search through `src/App.tsx`; added English/Myanmar labels. Updated the component inventory and design-system changelog.
+- Figma search did not identify matching table components in the associated libraries. Existing code components were reused; no Figma parity claim is made.
+
+### Checks run
+
+- `npm run tokens:check` - passed before UI implementation.
+- `npm run build` - passed; existing large-chunk warning.
+- `npm run lint` - passed with existing warnings only.
+- `node --test tests/*.test.mjs` - 65/65 passed on final run. The first run exposed an incorrect test expectation about clamped pagination; the expectation was corrected to match the existing pagination contract.
+- `npm run test:staff` - 20/20 passed.
+- `npm run test:messaging` - 28/28 passed.
+- `git diff --check` - passed.
+
+### Known gaps and next action
+
+- No manual viewport or authenticated admin/staff browser checks were run; no suitable authenticated browser fixture was available.
+- Continue the table rollout on the next page only after presenting its columns, actions, filters, and sorts for approval. Do not include the separate Part 1 phone-margin change unless requested.

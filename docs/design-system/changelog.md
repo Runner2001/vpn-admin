@@ -4,6 +4,15 @@ Record only approved changes. Use ISO dates (`YYYY-MM-DD`).
 
 **Current status:** Approved changes are recorded below. Foundations and component work still in review are tracked in `05-step-by-step-next-actions.md` and `component-inventory.md`.
 
+## 2027-01-02 — Payments page adopts the shared responsive table
+
+- **Status:** Implemented per user-approved rollout
+- **Reason:** Bring payments into the shared responsive table pattern while preserving its data source, permission-specific actions, and confirmation/provisioning workflow.
+- **Code changes:** `PaymentsPage` now uses the shared `Table`, `TableToolbar`, `FilterPanel`, and `Pagination`; searches the payment fields, filters by actual loaded status/method/type values, sorts by descending payment ID (default), latest date, or highest amount, and paginates 10 rows. Full, medium, and phone layouts preserve the existing payment fields. Admin Confirm/Edit/Delete and staff Edit permission behavior are unchanged; confirmation still opens `KeyDeliveryModal`. Added bilingual labels and focused pure table-query tests. No extra data queries, selection, or bulk actions.
+- **Affected screens/components:** Payments; shared compact list item; phone action menu; Payments route search wiring.
+- **Verification:** `npm run tokens:check`, `npm run build`, `npm run lint`, `node --test tests/*.test.mjs` (65/65), `npm run test:staff` (20/20), `npm run test:messaging` (28/28), and `git diff --check` passed. Build retains the existing large-chunk warning; lint retains existing warnings. Figma search did not identify matching table assets in the linked design libraries; no Figma spec or visual-parity claim was made.
+- **Migration notes:** Keep payment-specific filters, sort options, and permission-gated actions scoped to Payments; preserve the existing API ordering and all confirm/edit/delete flows.
+
 ## 2027-01-02 — Subscriptions page adopts the shared responsive table
 
 - **Status:** Implemented per user-approved rollout
