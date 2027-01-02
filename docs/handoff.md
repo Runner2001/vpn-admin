@@ -1108,6 +1108,12 @@ Commit and push `refactor/plans-subscriptions` to merge into `development`, then
 - Local checks used Node 22.20.0; Firebase packages request Node 24.12 or later. The build warned about bundle size. The backend audit reported zero vulnerabilities; the unchanged root dependency install reported four high severity vulnerabilities.
 - Next: review and commit the change, then verify startup and authentication on Vercel using a supported Node runtime.
 
+## Follow-up - Use supplied logo assets on public screens (2027-01-01)
+
+- Updated the Login and Customer Usage headers to use the supplied light-background, icon-only SVG from `src/assets`, replacing the generic Wi-Fi icon. The logo sits on each screen's white card, so the light-background variant applies.
+- Checks: `npm run tokens:check` was attempted but stopped with `SecItemCopyMatching failed -50` before reporting token status. Build and lint are pending.
+- Next action: run build and lint when the local keychain issue no longer prevents project scripts from starting.
+
 ## Follow-up - Subscriptions shared-table rollout (2027-01-02)
 
 ### What changed

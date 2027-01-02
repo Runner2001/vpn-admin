@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useState } from "react";
 
 export type TableLayout = "full" | "medium" | "phone";
 
@@ -16,13 +16,16 @@ export function tableLayoutForWidth(width: number): TableLayout {
  * Measures an element's own width (not the viewport) with `ResizeObserver`
  * and returns the matching table layout. The sidebar is excluded naturally
  * because only the table area is measured.
+ *
+ * The returned `ref` is a callback ref so measurement starts when the
+ * element mounts, even if the table area is rendered after a loading state.
  */
 export function useTableLayout() {
-  const ref = useRef<HTMLDivElement | null>(null);
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(0);
+  const ref = useCallback((node: HTMLDivElement | null) => setElement(node), []);
 
   useLayoutEffect(() => {
-    const element = ref.current;
     if (!element) return;
 
     const update = (nextWidth: number) => {
@@ -32,9 +35,8 @@ export function useTableLayout() {
     update(element.getBoundingClientRect().width);
 
     if (typeof ResizeObserver !== "undefined") {
-      const observer = new ResizeObserver((entries) => {
-        const entry = entries[0];
-        if (entry) update(entry.contentRect.width);
+      const observer = new ResizeObserver(() => {
+        update(element.getBoundingClientRect().width);
       });
       observer.observe(element);
       return () => observer.disconnect();
@@ -43,7 +45,7 @@ export function useTableLayout() {
     const handleResize = () => update(element.getBoundingClientRect().width);
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  }, [element]);
 
   return {
     ref,

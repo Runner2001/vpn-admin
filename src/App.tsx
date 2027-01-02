@@ -164,7 +164,7 @@ export default function App() {
         <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} staff={isStaff ? access.session : undefined} />
 
         <main className="min-w-0 flex-1">
-          <div className="mx-auto max-w-[1600px] space-y-ds-4 p-ds-5 min-[1200px]:p-ds-8">
+          <div className="mx-auto max-w-[1600px] space-y-ds-4 p-ds-3 min-[640px]:p-ds-6 min-[1200px]:p-ds-8">
             <h1 className={`${typographyClass(language, "headingSmall")} text-[var(--color-text-primary)]`}>
               {pageTitle}
             </h1>
@@ -186,6 +186,7 @@ export default function App() {
                   <CustomersPage
                     staff={isStaff ? access.session : undefined}
                     search={search}
+                    setSearch={setSearch}
                     onNotice={setNotice}
                     onError={setError}
                     onAuthError={handleLogout}

@@ -81,7 +81,6 @@ export function TableToolbar({
   const filtersButton = (
     <Button
       variant="secondary"
-      size="md"
       leadingIcon={<Filter size={16} />}
       onClick={onOpenFilters}
       aria-haspopup="dialog"
@@ -108,7 +107,6 @@ export function TableToolbar({
       />
       <Input
         type="text"
-        size="md"
         value={search}
         onChange={(event) => onSearchChange(event.target.value)}
         placeholder={searchPlaceholder}
@@ -122,14 +120,13 @@ export function TableToolbar({
   const sortSelect = (
     <Select
       aria-label={sortLabel}
-      size="md"
       value={sortValue}
       onChange={(event) => onSortChange(event.target.value)}
       containerClassName={compact ? "min-w-0 flex-1" : "w-[224px] shrink-0"}
     >
       {sortOptions.map((option) => (
         <option key={option.value} value={option.value}>
-          {compact ? option.label : `${t("common.sort")}: ${option.label}`}
+          {`${t("common.sort")}: ${option.label}`}
         </option>
       ))}
     </Select>
@@ -173,7 +170,6 @@ export function TableToolbar({
             <Select
               key={filter.key}
               aria-label={filter.label}
-              size="md"
               value={filter.value}
               onChange={(event) => onFilterChange?.(filter.key, event.target.value)}
               containerClassName="w-[152px] shrink-0"

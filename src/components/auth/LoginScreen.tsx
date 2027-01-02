@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { Wifi } from "lucide-react";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { api, type AuthUser } from "../../services/api";
@@ -7,6 +6,7 @@ import { isFirebaseConfigured } from "../../lib/firebase";
 import { LanguageSwitcher } from "../../i18n/LanguageSwitcher";
 import { useTranslation } from "../../i18n/useTranslation";
 import { translateError } from "../../i18n/errorMessages";
+import lightLogo from "../../assets/Logo Only for Light bg.svg";
 
 /**
  * Firebase Email/Password sign-in screen shown when no admin session is active.
@@ -37,9 +37,7 @@ export function LoginScreen({ onLoginSuccess }: { onLoginSuccess: (user: AuthUse
       <div className="bg-white rounded-2xl w-full max-w-md p-7 shadow-xl">
         <div className="flex items-start justify-between gap-3 mb-6">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="bg-[var(--color-action-primary-default)] text-white p-2.5 rounded-xl">
-              <Wifi size={22} />
-            </div>
+            <img src={lightLogo} alt="" aria-hidden="true" className="h-11 w-11 shrink-0 object-contain" />
             <div className="min-w-0">
               <h1 className="font-bold text-xl text-slate-800">{t("auth.welcomeTitle")}</h1>
               <p className="text-xs text-gray-500">{t("auth.welcomeSubtitle")}</p>
